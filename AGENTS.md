@@ -228,6 +228,20 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     danh mục ở Dashboard / Báo cáo Hàng hóa **không bị ảnh hưởng** vì chúng gọi thẳng API,
     không đi qua route này. Nếu cần bật lại: bỏ comment dòng menu và thêm lại route.
 
+20. **Kế thừa quyền theo vai trò (27/11/2026):** quyền của `manager` và `staff` thuộc về
+    VAI TRÒ, không thuộc từng tài khoản.
+    - Tab "Cấp phép & Phân quyền" hiện **banner vàng** "*Lưu ý: Thay đổi quyền của tài
+      khoản này sẽ được áp dụng cho TẤT CẢ tài khoản có cùng vai trò … Bạn có chắc chắn
+      muốn tiếp tục?*" (kèm số tài khoản đang dùng vai trò đó); vai trò `owner` hiện ghi
+      chú xám "không dùng kế thừa quyền".
+    - Bấm "Lưu thay đổi quyền" **mở `ConfirmDialog`** (`tone="warning"`, `icon="shield"`)
+      rồi mới gọi `PUT /users/{id}/permissions`; thành công hiện Toast
+      "*Đã cập nhật quyền cho X tài khoản [Vai trò] thành công.*"
+    - Modal "Thêm tài khoản mới" **ẩn toàn bộ công tắc quyền**, chỉ còn ghi chú "Quyền hạn
+      sẽ được tự động thiết lập theo Vai trò"; payload `POST /users` không gửi cờ quyền.
+    - Đổi Vai trò trong tab Phân quyền tự nạp bộ quyền của vai trò mới (`changeDraftRole`)
+      để không ghi đè vai trò mới bằng cờ cũ.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -624,6 +638,41 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Icon `pin` được thêm vào `components/common/Icon.jsx`** cho chip khoảng cách; bộ
   icon hiện tại là inline SVG, thêm icon mới chỉ cần thêm một entry vào `ICONS`.
 
+### Kế thừa quyền theo vai trò (27/11/2026)
+
+- **Bảng `users` KHÔNG đổi cấu trúc** — vẫn `role` + 7 cột `BIT`. Thay đổi nằm ở
+  procedure: quyền được coi là thuộc về VAI TRÒ, không thuộc về từng tài khoản.
+- **`sp_Users_UpdatePermissionsByRole`** (migration `018-rbac-inheritance.sql`) ghi dòng
+  đích rồi `UPDATE` mọi tài khoản `is_active = 1` cùng `role` (chỉ `manager` / `staff`),
+  trả thêm result set 2 `{affected_users, affected_role}` cho API.
+- **`owner` KHÔNG kế thừa:** hai owner không được ghi đè quyền của nhau (một owner có thể
+  tự khoá mình khỏi hệ thống); sửa owner chỉ ảnh hưởng chính tài khoản đó,
+  `affected_users = 1`.
+- **`sp_Users_Create` bỏ qua 7 tham số quyền** và lấy bộ quyền ĐANG DÙNG của vai trò
+  (đọc thành viên đang hoạt động đầu tiên); chỉ khi vai trò chưa có ai hoạt động mới dùng
+  bộ mặc định cứng. Nhờ vậy tài khoản tạo sau khi admin bật `can_view_report` cho staff
+  cũng có quyền đó — không sinh hai bộ quyền khác nhau cho cùng một vai trò.
+- **`POST /users` không nhận quyền:** `UserCreate` thôi kế thừa `UserPermissionFields`;
+  client cũ còn gửi kèm cờ thì bị bỏ qua (schema không `extra="forbid"`).
+- **`PUT /users/{id}/permissions` trả `UserPermissionsResult`** = `UserRead` +
+  `affected_users` + `affected_role`; frontend dùng để báo "Đã cập nhật quyền cho X tài
+  khoản Nhân viên thành công."
+- **Đổi vai trò trong tab Phân quyền nạp sẵn bộ quyền của vai trò mới** (`changeDraftRole`
+  đọc bộ quyền của một thành viên khác cùng vai trò, chưa có thì dùng `ROLE_DEFAULTS`),
+  nếu không lần lưu sẽ ghi đè vai trò mới bằng các cờ cũ.
+- **Tài khoản bị khoá giữ quyền cũ**, không nhận lan truyền; mở khoá xong sẽ đồng bộ ở
+  lần lưu kế tiếp của vai trò đó. `affected_users` đếm thành viên đang hoạt động **cộng**
+  chính tài khoản đích.
+- **Chuẩn hoá chỉ chạy một lần:** file 018 đồng bộ 7 cột theo vai trò ở lần chạy ĐẦU
+  (phát hiện bằng `OBJECT_ID('dbo.sp_Users_UpdatePermissionsByRole') IS NULL`, lưu vào
+  bảng tạm vì biến không qua được `GO`), nên chạy lại không ghi đè lựa chọn của admin.
+- **Modal "Thêm tài khoản mới" không còn công tắc quyền** — chỉ có ghi chú "Quyền hạn sẽ
+  được tự động thiết lập theo Vai trò". Tab Phân quyền có banner vàng khi vai trò là
+  `manager`/`staff`, và nút "Lưu thay đổi quyền" mở `ConfirmDialog` (tone `warning`,
+  icon `shield`) trước khi gọi API.
+- **3 chốt chống tự khoá mình vẫn giữ nguyên** ở cả `PUT /users/{id}` và
+  `PUT /users/{id}/permissions` (403 khi tự đổi vai trò, tự tắt quyền đang bật, tự khoá).
+
 ### Báo cáo rủi ro hao hụt · view `v_spoilage_risk` (23/11/2026)
 
 - **Một view giữ toàn bộ công thức, hai procedure chỉ lọc.** `v_spoilage_risk` trả **một
@@ -876,6 +925,26 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
 - [x] **BÁO CÁO HÀNG HÓA & RỦI RO HAO HỤT (23/11/2026)**: xoá mục "Đề xuất nhập hàng" ("SẮP RA MẮT") khỏi Sidebar, thay bằng **Báo cáo Hàng hóa** (`/reports/spoilage`, icon biểu đồ); migration `015-spoilage-risk-report.sql` (view `v_spoilage_risk` + `sp_Reports_SpoilageRisk` + `sp_Reports_SpoilageSummary`); 4 endpoint `GET /reports/spoilage`, `/spoilage/summary`, `/spoilage/advice` (Gemini 10 giây, fallback luật), `/spoilage/export?format=xlsx|pdf|csv` (kế thừa `can_view_report`); trang `SpoilageReportPage.jsx` có 4 thẻ KPI, biểu đồ cột chồng theo danh mục, biểu đồ đường xu hướng thất thoát, panel AI, bảng 500 lô và Drawer "Xử lý" (Khuyến mãi · Điều chuyển · Kiểm kê). Đo thực tế khung 30 ngày: **331.239 đơn vị · 8.877.108.500 đ tồn kho · 834.809.519 đ nguy cơ (9,4%) · 648 lô trong khung · 290 lô cần xử lý · 183 lô hết hạn · 261 lô nguy cơ cao** (7 danh mục, 28 điểm xu hướng, 5 lô rủi ro nhất); khung 7 ngày còn 797.213.585 đ (8,98%) / 363 lô, "Hôm nay" còn 233 lô. Trình duyệt: lọc danh mục + chi nhánh + mức rủi ro ra đúng 3 lô Fresh Food/CH Q.3; Drawer mở đúng, "Khuyến mãi" hiện kế hoạch giảm 50% cho lô quá hạn, "Điều chuyển" → `/transfers`, "Kiểm kê" → `/inventory`; tải XLSX 22.912 byte và PDF 95.771 byte. `npm run build` PASS (689 module), `npm run lint` 0 error
 - [x] **MẶT HÀNG BÁN CHẠY THEO NGÀY (24/11/2026)**: migration `016-top-selling.sql` (`sp_Reports_TopSelling @Date`, mặc định ngày bán gần nhất); `GET /reports/top-selling?date=YYYY-MM-DD` + `top_selling_schema.py` (kế thừa `can_view_report`); thanh tab dùng chung `components/reports/ReportTabs.jsx` gắn ở cả hai trang báo cáo; trang `TopSellingPage.jsx` kiểu app bán hàng (nút quay lại · kính lúp · phễu lọc; hàng ngày `‹ Thứ Sáu, 20/11/2026 ›` mở date picker; 3 ô tổng hợp; danh sách dọc tên + nhóm + doanh thu + SL), tìm kiếm bỏ dấu tiếng Việt, lọc sắp xếp (số lượng/doanh thu/tên) và giới hạn 10/20/50/tất cả. Đo thật qua API: 16/11 **50 sản phẩm · 26.441 đơn vị · 1.016.451.000 đ** (top Kẹo mút 888), 19/11 **31.741 / 1.223.421.000 đ** (top Cà phê sữa 1.104), 20/11 **21.165 / 817.332.500 đ**; ngày 21/11 trả rỗng và hiện đúng khung "Không có dữ liệu". Trình duyệt: mũi tên ‹ › đổi ngày đúng, tìm `sua` ra 5 sản phẩm, giới hạn 10 dòng, sắp theo doanh thu ra Thịt bò 90.045.000 đ, Dark Mode + khung 360 px không tràn. `npm run build` PASS (963,76 kB), `npm run lint` 0 error
 - [x] **GỢI Ý ĐIỀU CHUYỂN: MỨC KHẨN CẤP + KHOẢNG CÁCH + LÝ DO CHI TIẾT (27/11/2026)**: migration `017-smart-transfer-urgency.sql` thêm hàm `dbo.fn_StoreDistanceKm` (khoảng cách giả lập deterministic theo `store_id`, lưới 5 cột × 6 km / hàng × 9 km) và `CREATE OR ALTER sp_Transfer_SuggestAI` trả thêm `transfer_urgency` (`CRITICAL` < 3 ngày phủ · `WARNING` 3–7 · `NORMAL` còn lại) + `distance_km`; đổi `ORDER BY` từ `suggested_qty DESC` sang **urgency → `shortage_qty DESC` → `distance_km ASC`**. Router viết `reason` 4 câu tiếng Việt (389–407 ký tự), thêm `urgency_label` + `URGENCY_LABELS`/`URGENCY_CLOSING`. UI `AISuggestionsPanel`: badge đỏ/vàng/xanh, chip "Khoảng cách: X km" (icon `pin` mới), khối "Lý do gợi ý" nền xám, đếm số gợi ý theo mức; nút "Tạo yêu cầu" thêm tiền tố `[Gợi ý AI · <mức>]` vào ô Lý do. Đo thật (target 14 ngày, limit 20): **1 CRITICAL / 15 WARNING / 4 NORMAL**, dòng đầu Ruou dua co NH02→CH03 · 9,9 km · phủ 1,08 ngày · 122,667 chai; trình duyệt xác nhận badge + chip km + reason đúng dấu, form prefill 123 chai/`urgent`/ghi chú đầy đủ; `npm run build` PASS (957,47 kB), `npm run lint` 0 error
+- [x] **KẾ THỪA QUYỀN THEO VAI TRÒ — RBAC INHERITANCE (27/11/2026)**: migration
+      `018-rbac-inheritance.sql` thêm **`sp_Users_UpdatePermissionsByRole`** (ghi dòng đích
+      rồi `UPDATE` mọi tài khoản `is_active = 1` cùng `role` với `manager`/`staff`; `owner`
+      không kế thừa; trả thêm `affected_users` + `affected_role`) và viết lại
+      **`sp_Users_Create`** (bỏ qua 7 tham số quyền, lấy bộ quyền đang dùng của vai trò,
+      chỉ dùng bộ mặc định cứng khi vai trò chưa có ai hoạt động). **Không đổi cấu trúc
+      bảng `users`.** Backend: `PUT /users/{id}/permissions` gọi SP mới và trả
+      `UserPermissionsResult` (`UserRead` + `affected_users` + `affected_role`);
+      `UserCreate` thôi kế thừa `UserPermissionFields` nên `POST /users` bỏ qua cờ quyền;
+      `PUT /users/{id}` khi đổi vai trò thì nạp bộ quyền của vai trò mới (`_role_flags`).
+      Frontend: tab Phân quyền có **banner vàng** cảnh báo áp dụng cho toàn vai trò (kèm số
+      tài khoản), nút "Lưu thay đổi quyền" mở `ConfirmDialog` (`tone="warning"`,
+      `icon="shield"`) rồi mới gọi API, Toast "Đã cập nhật quyền cho X tài khoản [Vai trò]
+      thành công."; modal Thêm tài khoản **ẩn toàn bộ công tắc quyền** và chỉ ghi chú
+      "Quyền hạn sẽ được tự động thiết lập theo Vai trò"; đổi Vai trò tự nạp bộ quyền của
+      vai trò mới. Test: sqlcmd tạo staff/manager → đúng bộ mặc định; lan quyền
+      `can_view_report` cho 1 staff → **3/3 staff** nhận (affected_users=3), manager 2/2;
+      tạo staff sau khi đã bật quyền → kế thừa đúng (cả qua API); chốt tự khoá mình vẫn
+      **403**; đã xoá 6 tài khoản test, DB trở về 3 tài khoản gốc. `npm run build` PASS
+      (43,19 s), `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
