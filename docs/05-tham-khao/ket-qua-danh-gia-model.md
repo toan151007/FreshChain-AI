@@ -1,10 +1,28 @@
 # Kết quả đánh giá mô hình dự báo nhu cầu
 
-> **Ngày chạy:** 03/10/2026
-> **Phạm vi:** 100 cặp (10 sản phẩm × 10 cửa hàng) · 1.826 ngày · 2013-01-01 → 2017-12-31
-> **Tập đánh giá:** 92 ngày cuối (2017-10-01 → 2017-12-31)
-> **Script:** `ai-model/scripts/train_models.py`, `ai-model/scripts/tune_prophet.py`
-> **Dữ liệu thô:** `ai-model/outputs/model_metrics_all.csv`
+> **Ngày chạy đánh giá gốc:** 03/10/2026 · **Dời lịch dữ liệu:** 20/11/2026 · **Cập nhật tài liệu:** 30/11/2026
+> **Phạm vi:** 100 cặp (10 sản phẩm × 10 cửa hàng) · 1.826 ngày · **mốc hiện tại 2022-01-01 → 2026-12-31** (nguồn Kaggle gốc 2013-01-01 → 2017-12-31, dời +3.287 ngày ngày 20/11/2026)
+> **Tập đánh giá (backtest gốc):** 92 ngày cuối — trước dời lịch 2017-10-01 → 2017-12-31 (tương đương 2026-10-01 → 2026-12-31 sau dời lịch)
+> **Script:** `ai-model/scripts/train_models.py`, `ai-model/scripts/tune_prophet.py`, `scripts/shift_and_generate_2026.py`
+> **Dữ liệu thô:** `ai-model/outputs/model_metrics_all.csv` (số liệu gốc, **không tính lại** sau khi dời lịch)
+
+---
+
+## 0. Cập nhật thực tế 2026 — đọc trước khi dùng số liệu
+
+| Mục | Trước dời lịch (03/10/2026) | Hiện tại (sau 20/11/2026) |
+|-----|----------------------------|----------------------------|
+| Khung dữ liệu bán hàng | 2013-01-01 → 2017-12-31 | **2022-01-01 → 2026-11-20** |
+| `order_items` | **912.999** dòng (toàn bộ Kaggle) | **892.499** dòng |
+| `orders` | 18.260 đơn (1.826 ngày × 10 cửa hàng) | 17.850 đơn |
+| `forecasts` | 3.000 dòng · 2018-01-01 → 2018-01-30 | 3.000 dòng · **2026-11-21 → 2026-12-20** |
+| Chỉ số đánh giá | RMSE 9,97 · MAE 7,94 · MAPE 10,43% | **Giữ nguyên** (xem giải thích bên dưới) |
+
+**Chuyện gì đã xảy ra ngày 20/11/2026?** Script `scripts/shift_and_generate_2026.py` dời toàn bộ lịch sử Kaggle thêm **3.287 ngày** (một phép cộng hằng số, không dùng `DATEADD(YEAR, ...)` để tránh gộp 29/02 và 28/02 vào cùng một ngày). Khối năm 2017 sau dời lịch bị xoá và thay bằng dữ liệu bán hàng được sinh lại cho **01/01/2026 → 20/11/2026** (3.240 đơn · 162.000 dòng hàng) theo trung bình lịch sử cùng (cửa hàng, sản phẩm, tháng, thứ) cộng hệ số ngày lễ và nhiễu nhỏ. Vì vậy `912.999 − 182.500 + 162.000 = 892.499` dòng — con số hiện có trong CSDL.
+
+**Về việc chạy lại mô hình:** tính đến 30/11/2026, mô hình **chưa được huấn luyện lại và chưa backtest lại trên dữ liệu 2026**. Các con số RMSE 9,97 / MAE 7,94 / MAPE 10,43% cùng tỉ lệ thắng 97/100 trong tài liệu này vẫn là kết quả của lần chạy gốc 03/10/2026. Điều đó không làm sai số liệu vì phép dời lịch là **tịnh tiến ngày thuần tuý**: chuỗi giá trị doanh số không đổi, chỉ nhãn thời gian đổi từ 2013–2017 sang 2022–2026. Tuy nhiên, khi viết Chương 4 phải nói rõ đây **chưa phải kiểm chứng ngoài mẫu trên dữ liệu 2026** (xem mục 5.4).
+
+**Dự báo đã được làm mới ngày 05/11/2026:** `ai-model/scripts/forecast_next_month_sqlserver.py` sinh lại 3.000 dòng dự báo **theo từng ngày** (30 giá trị khác nhau cho mỗi cặp, không phải trung bình tháng chia đều). Ngày 20/11/2026 script dời lịch chỉ **đổi nhãn ngày** của khung dự báo sang 21/11–20/12/2026 và giữ nguyên số lượng, tên mô hình và chỉ số sai số do mô hình tạo ra. File `forecast_summary_30d.csv` là snapshot gốc, không bị ghi đè.
 
 ---
 
@@ -12,19 +30,21 @@
 
 ### 1.1 Chia tập theo mốc ngày, không dùng 80/20
 
-| Mục | Giá trị |
-|-----|---------|
-| Tập train | 1.734 ngày · 2013-01-01 → 2017-09-30 |
-| Tập test | 92 ngày · 2017-10-01 → 2017-12-31 |
-| Mốc chia | `2017-10-01` |
+| Mục | Mốc gốc (lúc đánh giá 03/10/2026) | Mốc hiện tại (sau dời lịch 20/11/2026) |
+|-----|-----------------------------------|----------------------------------------|
+| Tập train | 1.734 ngày · 2013-01-01 → 2017-09-30 | 1.734 ngày · 2022-01-01 → 2026-09-30* |
+| Tập test | 92 ngày · 2017-10-01 → 2017-12-31 | 92 ngày · 2026-10-01 → 2026-12-31* |
+| Mốc chia | `2017-10-01` | `2026-10-01`* |
 
-**Vì sao không chia 80/20?** Với dữ liệu nhiều năm, tỉ lệ 80/20 không bảo đảm tập test rơi vào một mùa cụ thể. Mốc `2017-10-01` đặt tập test vào quý IV — đúng mùa cao điểm của bán lẻ, dễ giải thích và đúng nghiệp vụ.
+\* Mốc hiện tại chỉ để đối chiếu lịch sau phép dời +3.287 ngày. Dữ liệu bán hàng thực tế đang dừng ở **20/11/2026**, nên tập test 2026 chưa đầy đủ và **chưa được đo lại**; mọi chỉ số trong tài liệu này vẫn lấy từ lần backtest gốc.
+
+**Vì sao không chia 80/20?** Với dữ liệu nhiều năm, tỉ lệ 80/20 không bảo đảm tập test rơi vào một mùa cụ thể. Mốc `2017-10-01` (nay là `2026-10-01`) đặt tập test vào quý IV — đúng mùa cao điểm của bán lẻ, dễ giải thích và đúng nghiệp vụ.
 
 **Vì sao không chia ngẫu nhiên?** Chuỗi thời gian có tính tự nhiên. Chia ngẫu nhiên đưa dữ liệu tương lai vào tập train, tạo rò rỉ thông tin và làm RMSE đẹp giả.
 
 ### 1.2 Reindex chuỗi thời gian trước khi huấn luyện
 
-View `v_daily_sales` chỉ trả về dòng cho **ngày có phát sinh giao dịch**. Cặp (product 4, store 6) thiếu ngày 15/01/2014 do dòng `sales = 0` đã bị loại khi import (vi phạm ràng buộc `CHECK (quantity > 0)`).
+View `v_daily_sales` chỉ trả về dòng cho **ngày có phát sinh giao dịch**. Cặp (product 4, store 6) thiếu ngày 15/01/2014 (sau khi dời lịch: **15/01/2023**) do dòng `sales = 0` đã bị loại khi import (vi phạm ràng buộc `CHECK (quantity > 0)`).
 
 Vì vậy mọi chuỗi đều được **reindex về đủ 1.826 ngày liên tục, ngày thiếu điền 0**. Không reindex thì các hàm lag và rolling lệch ngày, mô hình học sai lệch thời gian.
 
@@ -197,6 +217,8 @@ Mùa vụ của Walmart chạy theo thời tiết và ngày lễ quốc gia, tá
 
 Script dự báo chu kỳ 30 ngày và dùng **cơ chế đệ quy** cho XGBoost (lấy giá trị dự báo của ngày trước làm đầu vào cho ngày sau) — không dùng số thực tương lai, tránh rò rỉ dữ liệu. Chuỗi càng dài, sai lệch tích luỹ càng lớn. Chưa kiểm chứng độ chính xác ngoài 30 ngày.
 
+**Hệ quả sau khi dời lịch 2026:** bán hàng kết thúc ngày **20/11/2026**, dự báo bắt đầu ngày **21/11/2026** → hai khoảng vẫn **không giao nhau**. API `/dashboard/forecast-vs-actual` vì thế trả `mape: null` kèm thông báo giải thích, **không báo số sai**. RMSE 9,97 / MAPE 10,43% ở bảng trên là sai số trên **tập test nội bộ của mô hình**, không phải độ chính xác đo được trên dữ liệu thực tế tháng 11/2026.
+
 ---
 
 ## 6. Kết luận
@@ -209,8 +231,8 @@ Script dự báo chu kỳ 30 ngày và dùng **cơ chế đệ quy** cho XGBoost
 
 **Khuyến nghị:** triển khai Prophet làm mô hình dự báo chính. Với 100 cặp, độ chính xác đạt RMSE ≈ 10 sản phẩm/ngày trên quy mô bán ~1.000 sản phẩm/ngày — tương đương sai số khoảng **1%**, đủ hỗ trợ quyết định nhập hàng.
 
-Cần định kỳ chạy lại mô hình (ví dụ theo tháng) vì độ chính xác phụ thuộc vào việc dữ liệu mới có cùng phân bố mùa vụ với dữ liệu huấn luyện hay không.
+Cần định kỳ chạy lại mô hình (ví dụ theo tháng) vì độ chính xác phụ thuộc vào việc dữ liệu mới có cùng phân bố mùa vụ với dữ liệu huấn luyện hay không. **Tính đến 30/11/2026 việc huấn luyện lại chưa được thực hiện** — hệ thống mới chỉ dời lịch dữ liệu và dời khung dự báo; đây là việc cần làm ở giai đoạn tiếp theo.
 
 ---
 
-*Tài liệu được tạo tự động từ kết quả thực thi `train_models.py`. Mọi con số trong bảng lấy trực tiếp từ `ai-model/outputs/model_metrics_all.csv`.*
+*Số liệu trong các bảng đánh giá lấy trực tiếp từ `ai-model/outputs/model_metrics_all.csv` (kết quả chạy `train_models.py` ngày 03/10/2026). Tài liệu cập nhật ngày 30/11/2026 để phản ánh việc dời lịch dữ liệu sang 2022–2026; chỉ số sai số **không được tính lại** trong đợt cập nhật này.*
