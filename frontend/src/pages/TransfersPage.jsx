@@ -257,6 +257,10 @@ export default function TransfersPage() {
   /* Dien san form tu mot goi y AI, de nguoi dung chi can xac nhan. */
   const openCreateFromSuggestion = (suggestion) => {
     const tag = suggestion.urgency_label ? `[Gợi ý AI · ${suggestion.urgency_label}] ` : '[Gợi ý AI] '
+    /* The API caps `reason` at 500 characters; the generated text stays well
+       below it, but a longer model message must never turn the prefilled form
+       into a 422 the user cannot fix without rewriting the note. */
+    const reason = `${tag}${suggestion.reason || ''}`.trim().slice(0, 500)
     setForm({
       from_store_id: String(suggestion.from_store_id),
       to_store_id: String(suggestion.to_store_id),
@@ -264,7 +268,7 @@ export default function TransfersPage() {
       quantity: String(Math.max(1, Math.round(suggestion.suggested_qty))),
       expiry_date: '',
       priority: suggestion.priority,
-      reason: `${tag}${suggestion.reason || ''}`.trim(),
+      reason,
     })
     setFormError('')
     setFormOpen(true)
@@ -313,7 +317,12 @@ export default function TransfersPage() {
       setPage(1)
       setReloadKey((key) => key + 1)
     } catch (requestError) {
-      setFormError(getErrorMessage(requestError, 'Không tạo được yêu cầu điều chuyển.'))
+      const message = getErrorMessage(requestError, 'Không tạo được yêu cầu điều chuyển.')
+      /* Both channels on purpose: the inline box stays readable while the
+         administrator fixes the form, the toast makes sure a rejected
+         quantity is noticed even if the dialog is scrolled. */
+      setFormError(message)
+      setToast({ type: 'error', message })
     } finally {
       setSaving(false)
     }

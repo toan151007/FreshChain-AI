@@ -83,10 +83,73 @@ URGENCY_LABELS = {
 
 # Cau ket theo muc khan cap, de nguoi doc biet phai lam gi tiep theo.
 URGENCY_CLOSING = {
-    "CRITICAL": "Cần chuyển ngay trong hôm nay để tránh đứt gãy chuỗi cung ứng.",
-    "WARNING": "Nên điều chuyển trong 1-2 ngày tới để giữ mức phủ an toàn.",
-    "NORMAL": "Có thể gom vào chuyến điều chuyển gần nhất, chưa cần gấp.",
+    "CRITICAL": "Cần chuyển ngay trong hôm nay để tránh đứt gãy nguồn hàng.",
+    "WARNING": "Nên chuyển trong 1-2 ngày tới để giữ mức an toàn.",
+    "NORMAL": "Có thể gom vào chuyến điều chuyển gần nhất.",
 }
+
+# ---------------------------------------------------------------------------
+# Vietnamese wording for the English messages thrown by the transfer
+# procedures. The database stays ASCII (project rule), so translation happens
+# at the API boundary, right where `map_sqlserver_error` has already pulled the
+# message out of the pyodbc tuple.
+# ---------------------------------------------------------------------------
+TRANSFER_ERROR_VI = {
+    "the source store does not have enough stock for this transfer":
+        "Không đủ số lượng tồn kho tại cửa hàng gửi để thực hiện điều chuyển. "
+        "Vui lòng kiểm tra lại số lượng tồn thực tế.",
+    "the source store does not have enough stock any more":
+        "Không đủ số lượng tồn kho tại cửa hàng gửi để hoàn tất điều chuyển. "
+        "Vui lòng kiểm tra lại số lượng tồn thực tế.",
+    "the source batch does not have enough quantity":
+        "Lô hàng nguồn không còn đủ số lượng để điều chuyển. "
+        "Vui lòng chọn lô khác hoặc kiểm tra lại tồn kho.",
+    "the source batch for this transfer no longer exists":
+        "Lô hàng nguồn của yêu cầu này không còn tồn tại. "
+        "Vui lòng kiểm tra lại tồn kho.",
+    "transfer request not found": "Không tìm thấy yêu cầu điều chuyển.",
+    "only a proposed transfer can be submitted for approval":
+        "Chỉ yêu cầu ở trạng thái Đề xuất mới có thể gửi duyệt.",
+    "only a proposed or pending transfer can be approved":
+        "Chỉ yêu cầu ở trạng thái Đề xuất hoặc Chờ duyệt mới có thể duyệt.",
+    "only a proposed or pending transfer can be rejected":
+        "Chỉ yêu cầu ở trạng thái Đề xuất hoặc Chờ duyệt mới có thể từ chối.",
+    "only a proposed or pending transfer can be cancelled":
+        "Chỉ yêu cầu ở trạng thái Đề xuất hoặc Chờ duyệt mới có thể huỷ.",
+    "only an approved transfer can be shipped":
+        "Chỉ yêu cầu đã được duyệt mới có thể xác nhận giao hàng.",
+    "only a transfer in transit can be completed":
+        "Chỉ yêu cầu đang trên đường vận chuyển mới có thể xác nhận đã nhận.",
+    "from_store_id does not exist": "Cửa hàng gửi không tồn tại.",
+    "to_store_id does not exist": "Cửa hàng nhận không tồn tại.",
+    "from_store_id and to_store_id must be different":
+        "Cửa hàng gửi và cửa hàng nhận phải khác nhau.",
+    "product_id does not exist": "Sản phẩm không tồn tại.",
+    "quantity must be greater than 0": "Số lượng điều chuyển phải lớn hơn 0.",
+    "priority is not valid": "Mức ưu tiên không hợp lệ.",
+    "status is not valid": "Trạng thái không hợp lệ.",
+    "a transfer with this code already exists":
+        "Mã yêu cầu điều chuyển đã tồn tại.",
+}
+
+
+def _transfer_error(exc: Exception) -> HTTPException:
+    """
+    Map a pyodbc error to HTTP, then translate the message when it is one of
+    the known transfer messages.
+
+    Keeps `map_sqlserver_error` as the single place that decides status codes:
+    this wrapper only rewrites the wording, so an unknown error still falls
+    through unchanged instead of becoming a generic "something failed".
+    """
+    error = map_sqlserver_error(exc)
+    detail = error.detail
+    if isinstance(detail, str):
+        key = " ".join(detail.strip().rstrip(".").lower().split())
+        translated = TRANSFER_ERROR_VI.get(key)
+        if translated:
+            return HTTPException(status_code=error.status_code, detail=translated)
+    return error
 
 
 def _urgency_label(code: str | None) -> str:
@@ -98,16 +161,18 @@ def _build_reason(row: dict, urgency: str, numbers: dict) -> str:
     """
     Cau giai thich bang tieng Viet co dau cho moi goi y.
 
-    Bon y: tinh trang cua cua hang nhan, tinh trang cua cua hang gui, khuyen
-    nghi cu the (so luong + khoang cach + muc phu sau khi chuyen) va viec can
-    lam ngay hay khong. So lieu dung `_vi_num` nen dau phan cach la dau cham.
+    Ba ve theo dung thu tu nguoi doc can: tinh trang cua cua hang NHAN (con
+    duoc bao nhieu ngay), tinh trang cua cua hang GUI (du bao nhieu), roi moi
+    den de xuat cu the. Dung "kha nang dap ung" thay cho "so ngay phu" va
+    "muc ban ra" thay cho "nhu cau/ngay" de nguoi khong chuyen mon van hieu.
+
+    So lieu qua `_vi_num` nen dau phan cach la dau cham.
     """
     unit = numbers["unit"]
     target = numbers["target"]
     to_stock = numbers["to_stock"]
     to_daily = numbers["to_daily"]
     to_cover = numbers["to_cover"]
-    from_stock = numbers["from_stock"]
     from_cover = numbers["from_cover"]
     surplus = numbers["surplus"]
     suggested = numbers["suggested"]
@@ -119,18 +184,20 @@ def _build_reason(row: dict, urgency: str, numbers: dict) -> str:
     to_code = row.get("to_store_code") or f"CH{row['to_store_id']}"
 
     parts = [
-        f"{to_name} chỉ còn {_vi_num(to_cover, 1)} ngày phủ "
-        f"(tồn {_vi_num(to_stock)} {unit}, nhu cầu {_vi_num(to_daily, 1)} {unit}/ngày).",
-        f"{from_name} đang dư {_vi_num(surplus)} {unit} so với mức {target} ngày "
-        f"(tồn {_vi_num(from_stock)} {unit}, phủ {_vi_num(from_cover, 1)} ngày).",
+        f"{to_name} đang thiếu hụt: khả năng đáp ứng chỉ còn "
+        f"{_vi_num(to_cover, 1)} ngày (tồn {_vi_num(to_stock)} {unit}, "
+        f"mức bán ra {_vi_num(to_daily, 1)} {unit}/ngày).",
+        f"Trong khi {from_name} đang dư: khả năng đáp ứng "
+        f"{_vi_num(from_cover, 1)} ngày, vượt mức {target} ngày khoảng "
+        f"{_vi_num(surplus)} {unit}.",
     ]
 
-    move = f"Nên chuyển {_vi_num(suggested)} {unit} từ {from_code} sang {to_code}"
+    move = f"Đề xuất chuyển {_vi_num(suggested)} {unit} từ {from_code} sang {to_code}"
     if distance is not None:
-        move += f" (khoảng {_vi_num(distance, 1)} km)"
+        move += f" (cách {_vi_num(distance, 1)} km)"
     if to_daily > 0:
         after = (to_stock + suggested) / to_daily
-        move += f", đưa mức phủ của {to_code} lên khoảng {_vi_num(after, 1)} ngày."
+        move += f", đưa khả năng đáp ứng lên khoảng {_vi_num(after, 1)} ngày."
     else:
         move += "."
     parts.append(move)
@@ -165,7 +232,7 @@ def _get_row(db: DbSession, transfer_id: int) -> dict:
     try:
         row = db.one("sp_Transfer_Get", {"TransferId": transfer_id})
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
     if row is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -189,7 +256,7 @@ def _run_action(
     try:
         row = db.one(sp_name, payload)
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
     if row is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -209,7 +276,7 @@ def transfer_summary(db: DbSession = Depends(get_db)) -> TransferSummary:
     try:
         sets = db.call("sp_Transfer_Summary")
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
 
     counts = {code: 0 for code in STATUS_ORDER}
     for row in sets[0] if sets else []:
@@ -261,7 +328,7 @@ def transfer_suggestions(
             },
         )
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
 
     results: list[TransferSuggestion] = []
     for r in rows:
@@ -365,7 +432,7 @@ def list_transfers(
             },
         )
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
 
     total = int(sets[0][0]["total"]) if sets and sets[0] else 0
     items = [_to_read(row) for row in (sets[1] if len(sets) > 1 else [])]
@@ -412,7 +479,7 @@ def create_transfer(
             },
         )
     except PyodbcError as exc:
-        raise map_sqlserver_error(exc) from exc
+        raise _transfer_error(exc) from exc
     if row is None:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

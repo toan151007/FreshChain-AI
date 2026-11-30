@@ -47,6 +47,36 @@ function CardSkeleton() {
   )
 }
 
+/* Numbers carry the message in a suggestion (quantity, days, distance), so
+   they are bolded instead of leaving the reader to scan a full sentence.
+   Store codes (CH03, Q.3) are NOT bolded: they are identifiers, not figures. */
+const NUMBER_TOKEN = /(\d+(?:[.,]\d+)*)/g
+const LETTER_BEFORE_NUMBER = /[0-9A-Za-zÀ-ỹ]$/u
+const CODE_BEFORE_NUMBER = /[A-Za-zÀ-ỹ]\.$/u
+
+function ReasonText({ text }) {
+  const parts = String(text ?? '').split(NUMBER_TOKEN)
+
+  return (
+    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      {parts.map((part, index) => {
+        if (index % 2 === 0) return part
+
+        const before = parts[index - 1] || ''
+        if (LETTER_BEFORE_NUMBER.test(before) || CODE_BEFORE_NUMBER.test(before)) {
+          return part
+        }
+
+        return (
+          <strong key={index} className="font-semibold text-slate-800 dark:text-slate-100">
+            {part}
+          </strong>
+        )
+      })}
+    </p>
+  )
+}
+
 /**
  * Tab "Gợi ý từ AI": so sánh nhu cầu dự báo (Prophet) với tồn kho thật để
  * chỉ ra cặp cửa hàng dư → thiếu. Toàn bộ con số do
@@ -99,9 +129,9 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                 Gợi ý điều chuyển từ dự báo Prophet
               </h2>
               <p className="mt-0.5 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
-                So sánh nhu cầu dự báo với tồn kho thật của từng cặp sản phẩm × cửa hàng.
-                Cửa hàng còn nhiều hơn mức phục vụ mục tiêu được xem là dư; cửa hàng thấp hơn là thiếu.
-                Hệ thống ghép cặp dư → thiếu và lấy phần nhỏ hơn làm số lượng gợi ý.
+                Khả năng đáp ứng là số ngày tồn kho còn đủ bán theo mức bán ra dự báo. Cửa hàng có
+                khả năng đáp ứng dài hơn mức phục vụ mục tiêu được xem là dư, ngắn hơn là thiếu. Hệ
+                thống ghép cặp dư → thiếu và lấy phần nhỏ hơn làm số lượng gợi ý.
               </p>
             </div>
           </div>
@@ -248,32 +278,30 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       Lý do gợi ý
                     </p>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                      {item.reason}
-                    </p>
+                    <ReasonText text={item.reason} />
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
-                      <p className="text-slate-500 dark:text-slate-400">Kho gửi</p>
-                      <p className="mt-0.5 font-semibold text-slate-800 dark:text-slate-100">
-                        {formatNumber(item.from_stock)} {item.unit} · phủ {formatNumber(item.from_days_cover)} ngày
+                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                    <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/60">
+                      <p className="truncate text-slate-500 dark:text-slate-400">
+                        Kho gửi · {item.from_store_name}
+                      </p>
+                      <p className="mt-0.5 font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                        Có thể xuất: {formatNumber(Math.round(item.surplus_qty))} {item.unit}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
-                      <p className="text-slate-500 dark:text-slate-400">Kho nhận</p>
-                      <p className="mt-0.5 font-semibold text-slate-800 dark:text-slate-100">
-                        {formatNumber(item.to_stock)} {item.unit} · phủ {formatNumber(item.to_days_cover)} ngày
+                    <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2 dark:border-brand-900/50 dark:bg-brand-950/30">
+                      <p className="truncate text-slate-500 dark:text-slate-400">
+                        Kho nhận · {item.to_store_name}
+                      </p>
+                      <p className="mt-0.5 font-semibold tabular-nums text-brand-700 dark:text-brand-300">
+                        Cần nhập: {formatNumber(Math.round(item.shortage_qty))} {item.unit}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Mô hình {item.model_name === 'prophet' ? 'Prophet' : item.model_name} ·{' '}
-                      {item.horizon_days} ngày dự báo
-                    </p>
-                    {canManage && (
+                  {canManage && (
+                    <div className="mt-3 flex justify-end">
                       <button
                         type="button"
                         onClick={() => onCreate(item)}
@@ -282,8 +310,8 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                         <Icon name="plus" className="h-3.5 w-3.5" />
                         Tạo yêu cầu
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               )
             })}

@@ -79,6 +79,26 @@ export function formatDateTime(value) {
   )
 }
 
+/* Safety net for the ASCII messages thrown by the transfer procedures. The
+   transfer router already translates them, but a stale backend (or another
+   endpoint reusing the same procedure) must not show English text inside a
+   Vietnamese dialog. Keys are lowercase, without the trailing dot. */
+const SERVER_MESSAGE_VI = {
+  'the source store does not have enough stock for this transfer':
+    'Không đủ số lượng tồn kho tại cửa hàng gửi để thực hiện điều chuyển. Vui lòng kiểm tra lại số lượng tồn thực tế.',
+  'the source store does not have enough stock any more':
+    'Không đủ số lượng tồn kho tại cửa hàng gửi để hoàn tất điều chuyển. Vui lòng kiểm tra lại số lượng tồn thực tế.',
+  'the source batch does not have enough quantity':
+    'Lô hàng nguồn không còn đủ số lượng để điều chuyển. Vui lòng chọn lô khác hoặc kiểm tra lại tồn kho.',
+  'the source batch for this transfer no longer exists':
+    'Lô hàng nguồn của yêu cầu này không còn tồn tại. Vui lòng kiểm tra lại tồn kho.',
+}
+
+function translateServerMessage(text) {
+  const key = text.trim().replace(/\.$/, '').toLowerCase()
+  return SERVER_MESSAGE_VI[key] ?? text
+}
+
 /**
  * FastAPI returns `detail` either as a string or, for validation errors,
  * as a list of `{ loc, msg }` objects. Normalise both into one sentence
@@ -87,7 +107,7 @@ export function formatDateTime(value) {
 export function getErrorMessage(error, fallback = 'Đã có lỗi xảy ra. Vui lòng thử lại.') {
   const detail = error?.response?.data?.detail
 
-  if (typeof detail === 'string') return detail
+  if (typeof detail === 'string') return translateServerMessage(detail)
 
   if (Array.isArray(detail)) {
     return detail
