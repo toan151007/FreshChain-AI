@@ -37,6 +37,10 @@ const TARGET_OPTIONS = [
   { value: 30, label: '30 ngày' },
 ]
 
+/* Backend resolves the unit from the product name/category; this is only a
+   safety net for an old API response that omits it. */
+const FALLBACK_UNIT = 'sản phẩm'
+
 function CardSkeleton() {
   return (
     <div className="card animate-pulse space-y-3 p-4">
@@ -232,6 +236,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {suggestions.map((item) => {
               const urgency = urgencyMeta(item)
+              const unit = item.unit || FALLBACK_UNIT
               const key = `${item.product_id}-${item.from_store_id}-${item.to_store_id}`
               return (
                 <div key={key} className="card flex flex-col p-4">
@@ -268,7 +273,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                       <p className="text-lg font-bold tabular-nums text-brand-700 dark:text-brand-300">
                         {formatNumber(Math.round(item.suggested_qty))}{' '}
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                          {item.unit}
+                          {unit}
                         </span>
                       </p>
                     </div>
@@ -287,7 +292,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                         Kho gửi · {item.from_store_name}
                       </p>
                       <p className="mt-0.5 font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                        Có thể xuất: {formatNumber(Math.round(item.surplus_qty))} {item.unit}
+                        Có thể xuất: {formatNumber(Math.round(item.surplus_qty))} {unit}
                       </p>
                     </div>
                     <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2 dark:border-brand-900/50 dark:bg-brand-950/30">
@@ -295,7 +300,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                         Kho nhận · {item.to_store_name}
                       </p>
                       <p className="mt-0.5 font-semibold tabular-nums text-brand-700 dark:text-brand-300">
-                        Cần nhập: {formatNumber(Math.round(item.shortage_qty))} {item.unit}
+                        Cần nhập: {formatNumber(Math.round(item.shortage_qty))} {unit}
                       </p>
                     </div>
                   </div>

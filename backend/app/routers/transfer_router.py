@@ -17,6 +17,7 @@ Router nay khong tu tinh toan gi: moi thao tac chi la mot lan goi
 trong `app.database.map_sqlserver_error`.
 """
 
+import unicodedata
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -155,6 +156,77 @@ def _transfer_error(exc: Exception) -> HTTPException:
 def _urgency_label(code: str | None) -> str:
     """Ma khan cap (CRITICAL/WARNING/NORMAL) -> nhan tieng Viet."""
     return URGENCY_LABELS.get((code or "").upper(), URGENCY_LABELS["NORMAL"])
+
+
+# ---------------------------------------------------------------------------
+# Human friendly unit for a suggestion. The database already stores a short
+# ASCII `unit` code ("hop", "goi") and the seed product names have no tones
+# ("Nuoc sui 330ml"). Matching a tone-less key makes the same keyword work for
+# both the Vietnamese wording and the data actually stored. No SP/table change.
+# ---------------------------------------------------------------------------
+UNIT_LABELS = {
+    "chai": "chai",
+    "lon": "lon",
+    "kg": "kg",
+    "hop": "hộp",
+    "goi": "gói",
+    "cai": "cái",
+    "thung": "thùng",
+    "tube": "tuýp",
+    "bo": "bó",
+}
+DEFAULT_UNIT = "sản phẩm"
+
+
+def _unit_key(text: str | None) -> str:
+    """Lowercase and strip tones, so 'suối' and 'suoi' match the same rule."""
+    value = unicodedata.normalize("NFD", str(text or "").lower())
+    value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+    return value.replace("đ", "d")
+
+
+def _display_unit(row: dict) -> str:
+    """Resolve a display unit from the product name, category or stored code."""
+    name = _unit_key(row.get("product_name"))
+    category = _unit_key(row.get("category_name"))
+    stored_raw = str(row.get("unit") or "").strip()
+    stored = _unit_key(stored_raw)
+
+    # Drinks: a 330ml can is "lon", other water bottles are "chai".
+    if "bo huc" in name or "ngot" in name or "330ml" in name:
+        return "lon"
+    if "nuoc" in name or "suoi" in name:
+        return "chai"
+
+    # Meat is sold by weight. "bo huc" was matched above.
+    if "thit" in name or " heo" in name or " bo " in f" {name} ":
+        return "kg"
+
+    # Yogurt and ice cream go by box. Toothpaste/sunscreen also contain
+    # "kem" but are not food; their stored unit is kept below.
+    if "sua chua" in name or ("kem" in name and "dairy" in category):
+        return UNIT_LABELS["hop"]
+
+    # Bakery, candy and dry snacks go by pack.
+    if "banh" in name or "keo" in name or " mi" in f" {name} " or "hat " in f"{name} ":
+        return UNIT_LABELS["goi"]
+
+    # A stored code is more precise than a generic category guess.
+    if stored in UNIT_LABELS:
+        return UNIT_LABELS[stored]
+    if stored_raw:
+        return stored_raw
+
+    # Category fallback, then the neutral wording requested for unknown items.
+    for keyword, code in (
+        ("fresh food", "kg"),
+        ("beverages", "chai"),
+        ("dairy", "hop"),
+        ("snacks", "goi"),
+    ):
+        if keyword in category:
+            return UNIT_LABELS[code]
+    return DEFAULT_UNIT
 
 
 def _build_reason(row: dict, urgency: str, numbers: dict) -> str:
@@ -341,7 +413,7 @@ def transfer_suggestions(
         surplus = _f(r["surplus_qty"])
         shortage = _f(r["shortage_qty"])
         suggested = _f(r["suggested_qty"])
-        unit = (r.get("unit") or "sản phẩm").strip()
+        unit = _display_unit(r)
         target = int(r["target_days"])
         distance = None if r.get("distance_km") is None else _f(r["distance_km"])
         urgency = (r.get("transfer_urgency") or "").upper()
@@ -375,7 +447,7 @@ def transfer_suggestions(
                 product_id=r["product_id"],
                 product_code=r["product_code"],
                 product_name=r["product_name"],
-                unit=r.get("unit"),
+                unit=unit,
                 from_store_id=r["from_store_id"],
                 from_store_code=r.get("from_store_code"),
                 from_store_name=r["from_store_name"],
