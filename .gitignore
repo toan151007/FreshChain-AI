@@ -37,3 +37,6 @@ backend/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Bao cao mau cua truong (chi de tham khao bo cuc, ~14 MB, khong commit)
+docs/BaoCao_GymMaster_v2.docx

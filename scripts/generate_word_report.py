@@ -1,11 +1,14 @@
-"""Generate the Word project report from the Markdown outline.
+"""Generate the official Word report from the Markdown chapter files.
 
 Usage:
     python scripts/generate_word_report.py
-    python scripts/generate_word_report.py --input <file.md> --output <file.docx>
+    python scripts/generate_word_report.py --input-dir docs/02-bao-cao/noi-dung
+    python scripts/generate_word_report.py --output docs/02-bao-cao/Bao_Cao_Chinh_Thuc.docx
 
-The script keeps the section hierarchy, renders Markdown tables, and replaces
-every [Hinh ...] marker with a prominent placeholder for manual image pasting.
+The document starts with two cover pages, a generated list of figures, the
+abbreviation table and a Word table of contents field. Every chapter then
+starts on a new page and every [Hinh ...] marker becomes a red placeholder
+for manual image pasting.
 """
 from __future__ import annotations
 
@@ -15,6 +18,8 @@ import sys
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_SECTION
+from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -24,15 +29,18 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INPUT = ROOT / "docs" / "02-bao-cao" / "DAN-Y-BAO-CAO.md"
-DEFAULT_OUTPUT = ROOT / "docs" / "02-bao-cao" / "Bao_Cao_Do_An_FreshChain.docx"
+DEFAULT_INPUT_DIR = ROOT / "docs" / "02-bao-cao" / "noi-dung"
+DEFAULT_OUTPUT = ROOT / "docs" / "02-bao-cao" / "Bao_Cao_Chinh_Thuc.docx"
+LOGO_PATH = ROOT / "docs" / "images" / "logo_lhu.png"
 
 FONT_NAME = "Times New Roman"
 BODY_SIZE = Pt(13)
+TABLE_SIZE = Pt(12)
 LINE_SPACING = 1.5
 BLACK = RGBColor(0, 0, 0)
 RED = RGBColor(255, 0, 0)
 BLUE = RGBColor(31, 56, 100)
+GREY = RGBColor(90, 90, 90)
 HEADING_SIZES = {1: 16, 2: 15, 3: 14, 4: 13, 5: 13, 6: 13}
 
 INLINE_RE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*]+\*)")
@@ -45,6 +53,41 @@ BULLET_RE = re.compile(r"^(\s*)[-*]\s+(.*)$")
 NUMBER_RE = re.compile(r"^(\s*)(\d+)\.\s+(.*)$")
 QUOTE_RE = re.compile(r"^(\s*)>\s?(.*)$")
 TABLE_SEP_RE = re.compile(r"\s*\|?[\s:|-]+\|?\s*")
+
+ABBREVIATIONS = [
+    ("AI", "Trí tuệ nhân tạo (Artificial Intelligence)"),
+    ("API", "Giao diện lập trình ứng dụng (Application Programming Interface)"),
+    ("ARIMA", "Mô hình tự hồi quy tích hợp trung bình động"),
+    ("CRUD", "Thêm, đọc, sửa, xóa (Create, Read, Update, Delete)"),
+    ("CSDL", "Cơ sở dữ liệu"),
+    ("CSV", "Định dạng tệp giá trị phân cách bằng dấu phẩy"),
+    ("ĐVT", "Đơn vị tính"),
+    ("ERD", "Sơ đồ thực thể kết hợp (Entity Relationship Diagram)"),
+    ("FEFO", "Hàng hết hạn trước xuất trước (First Expired First Out)"),
+    ("FIFO", "Hàng nhập trước xuất trước (First In First Out)"),
+    ("GVHD", "Giảng viên hướng dẫn"),
+    ("HTTP", "Giao thức truyền tải siêu văn bản"),
+    ("JSON", "Định dạng trao đổi dữ liệu dạng văn bản"),
+    ("JWT", "Thẻ xác thực dạng JSON (JSON Web Token)"),
+    ("KPI", "Chỉ số đo lường hiệu quả công việc"),
+    ("LLM", "Mô hình ngôn ngữ lớn (Large Language Model)"),
+    ("MAE", "Sai số tuyệt đối trung bình (Mean Absolute Error)"),
+    ("MAPE", "Sai số phần trăm tuyệt đối trung bình"),
+    ("ODBC", "Chuẩn kết nối cơ sở dữ liệu mở"),
+    ("ORM", "Ánh xạ quan hệ đối tượng (Object Relational Mapping)"),
+    ("PDF", "Định dạng tài liệu di động (Portable Document Format)"),
+    ("PK", "Khóa chính (Primary Key)"),
+    ("FK", "Khóa ngoại (Foreign Key)"),
+    ("RBAC", "Phân quyền dựa trên vai trò (Role Based Access Control)"),
+    ("RMSE", "Căn bậc hai sai số bình phương trung bình"),
+    ("SP", "Thủ tục lưu trữ (Stored Procedure)"),
+    ("SQL", "Ngôn ngữ truy vấn có cấu trúc"),
+    ("SVTH", "Sinh viên thực hiện"),
+    ("UI", "Giao diện người dùng (User Interface)"),
+    ("UML", "Ngôn ngữ mô hình hóa thống nhất"),
+    ("XLSX", "Định dạng tệp bảng tính Microsoft Excel"),
+    ("XGBoost", "Thuật toán tăng cường gradient có tối ưu hóa"),
+]
 
 
 # ---------------------------------------------------------------------------
@@ -114,38 +157,55 @@ def setup_document(doc: Document) -> None:
         style.paragraph_format.line_spacing = LINE_SPACING
         style.paragraph_format.space_before = Pt(12)
         style.paragraph_format.space_after = Pt(6)
+        style.paragraph_format.keep_with_next = True
         set_rfonts(style.element, FONT_NAME)
 
-    doc.core_properties.title = "Báo cáo đồ án - Supply Chain Spoilage Predictor"
-    doc.core_properties.subject = "Generated from docs/02-bao-cao/DAN-Y-BAO-CAO.md"
+    doc.core_properties.title = "Báo cáo tốt nghiệp - FreshChain AI"
+    doc.core_properties.subject = "Nền tảng điều phối chuỗi cung ứng thông minh"
+    doc.core_properties.author = "Sinh viên thực hiện"
 
 
-def add_page_number_footer(doc: Document) -> None:
-    """Add a centered PAGE field to every section footer (best effort)."""
+def add_page_number_footer(section) -> None:
+    """Add a centered PAGE field to one section footer."""
     try:
-        for section in doc.sections:
-            paragraph = section.footer.paragraphs[0]
-            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run = paragraph.add_run("Trang ")
-            set_run_font(run, size=Pt(10))
-            field_run = paragraph.add_run()
-            set_run_font(field_run, size=Pt(10))
-            begin = OxmlElement("w:fldChar")
-            begin.set(qn("w:fldCharType"), "begin")
-            instruction = OxmlElement("w:instrText")
-            instruction.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-            instruction.text = " PAGE "
-            end = OxmlElement("w:fldChar")
-            end.set(qn("w:fldCharType"), "end")
-            field_run._r.append(begin)
-            field_run._r.append(instruction)
-            field_run._r.append(end)
+        section.footer.is_linked_to_previous = False
+        paragraph = section.footer.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = paragraph.add_run("Trang ")
+        set_run_font(run, size=Pt(10))
+        field_run = paragraph.add_run()
+        set_run_font(field_run, size=Pt(10))
+        begin = OxmlElement("w:fldChar")
+        begin.set(qn("w:fldCharType"), "begin")
+        instruction = OxmlElement("w:instrText")
+        instruction.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        instruction.text = " PAGE "
+        end = OxmlElement("w:fldChar")
+        end.set(qn("w:fldCharType"), "end")
+        field_run._r.append(begin)
+        field_run._r.append(instruction)
+        field_run._r.append(end)
     except Exception:  # noqa: BLE001 - footer is cosmetic only
         pass
 
 
+def start_body_section(doc: Document) -> None:
+    """Start a new section with its own footer and page numbering at 1."""
+    section = doc.add_section(WD_SECTION.NEW_PAGE)
+    section.top_margin = Cm(2)
+    section.bottom_margin = Cm(2)
+    section.left_margin = Cm(3)
+    section.right_margin = Cm(2)
+    add_page_number_footer(section)
+
+    sect_pr = section._sectPr
+    pg_num = OxmlElement("w:pgNumType")
+    pg_num.set(qn("w:start"), "1")
+    sect_pr.append(pg_num)
+
+
 def add_heading(doc: Document, level: int, text: str) -> None:
-    """Create a real Word Heading N paragraph."""
+    """Create a real Word Heading N paragraph (feeds the TOC field)."""
     paragraph = doc.add_paragraph(style=f"Heading {level}")
     paragraph.paragraph_format.line_spacing = LINE_SPACING
     add_inline(paragraph, text, size=Pt(HEADING_SIZES[level]), bold=True)
@@ -180,6 +240,7 @@ def add_placeholder(doc: Document, label: str, description: str) -> None:
     paragraph.paragraph_format.line_spacing = LINE_SPACING
     paragraph.paragraph_format.space_before = Pt(6)
     paragraph.paragraph_format.space_after = Pt(6)
+    paragraph.paragraph_format.keep_together = True
     run = paragraph.add_run(text)
     set_run_font(run, size=BODY_SIZE, bold=True, color=RED)
 
@@ -208,18 +269,191 @@ def add_horizontal_rule(doc: Document) -> None:
     paragraph._p.get_or_add_pPr().append(borders)
 
 
+def shade_cell(cell, hex_color: str) -> None:
+    """Fill one table cell background."""
+    tc_pr = cell._tc.get_or_add_tcPr()
+    shading = OxmlElement("w:shd")
+    shading.set(qn("w:val"), "clear")
+    shading.set(qn("w:color"), "auto")
+    shading.set(qn("w:fill"), hex_color)
+    tc_pr.append(shading)
+
+
 def add_markdown_table(doc: Document, rows: list[list[str]]) -> None:
     """Render a Markdown pipe table as a Word grid table."""
     table = doc.add_table(rows=len(rows), cols=len(rows[0]))
-    try:
-        table.style = "Table Grid"
-    except KeyError:
-        pass
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
     for row_index, row in enumerate(rows):
         for col_index, value in enumerate(row):
             paragraph = table.cell(row_index, col_index).paragraphs[0]
-            paragraph.paragraph_format.line_spacing = LINE_SPACING
-            add_inline(paragraph, value, bold=row_index == 0)
+            paragraph.paragraph_format.line_spacing = 1.15
+            paragraph.paragraph_format.space_after = Pt(2)
+            add_inline(paragraph, value, size=TABLE_SIZE, bold=row_index == 0)
+            if row_index == 0:
+                shade_cell(table.cell(row_index, col_index), "D9E2F3")
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                paragraph.paragraph_format.space_before = Pt(2)
+
+
+def add_simple_table(doc: Document, header: list[str], rows: list[tuple], widths=None) -> None:
+    """Render a pre-built table (figure list, abbreviations)."""
+    table = doc.add_table(rows=1, cols=len(header))
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for index, title in enumerate(header):
+        cell = table.rows[0].cells[index]
+        paragraph = cell.paragraphs[0]
+        paragraph.paragraph_format.line_spacing = 1.15
+        run = paragraph.add_run(title)
+        set_run_font(run, size=TABLE_SIZE, bold=True)
+        shade_cell(cell, "D9E2F3")
+    for values in rows:
+        cells = table.add_row().cells
+        for index, value in enumerate(values):
+            paragraph = cells[index].paragraphs[0]
+            paragraph.paragraph_format.line_spacing = 1.15
+            paragraph.paragraph_format.space_after = Pt(2)
+            add_inline(paragraph, str(value), size=TABLE_SIZE)
+    if widths:
+        for row in table.rows:
+            for index, width in enumerate(widths):
+                row.cells[index].width = Cm(width)
+
+
+# ---------------------------------------------------------------------------
+# Front matter
+# ---------------------------------------------------------------------------
+def add_logo(doc: Document, width_cm: float = 3.9) -> None:
+    """Place the university logo centered at the top of the cover."""
+    paragraph = doc.add_paragraph()
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_after = Pt(6)
+    if LOGO_PATH.exists():
+        run = paragraph.add_run()
+        run.add_picture(str(LOGO_PATH), width=Cm(width_cm))
+    else:
+        run = paragraph.add_run("[LOGO]")
+        set_run_font(run, size=Pt(12), bold=True, color=GREY)
+
+
+def add_blank(doc: Document, count: int = 1, size: int = 13) -> None:
+    """Insert empty spacer paragraphs."""
+    for _ in range(count):
+        paragraph = doc.add_paragraph()
+        paragraph.paragraph_format.space_after = Pt(0)
+        run = paragraph.add_run("")
+        set_run_font(run, size=Pt(size))
+
+
+def add_centered_line(doc: Document, text: str, size: int, bold=True, space_after=6) -> None:
+    paragraph = doc.add_paragraph()
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_after = Pt(space_after)
+    run = paragraph.add_run(text)
+    set_run_font(run, size=Pt(size), bold=bold)
+
+
+def add_cover(doc: Document, primary: bool = True) -> None:
+    """Build one cover page, mimicking the university template."""
+    add_logo(doc, 3.9 if primary else 3.4)
+    add_centered_line(doc, "TRƯỜNG ĐẠI HỌC LẠC HỒNG", 15)
+    add_centered_line(doc, "KHOA CÔNG NGHỆ THÔNG TIN", 15, space_after=18)
+
+    add_blank(doc, 2 if primary else 1)
+    add_centered_line(doc, "BÁO CÁO TỐT NGHIỆP", 28 if primary else 24, space_after=18)
+
+    add_blank(doc, 2 if primary else 1)
+    paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.left_indent = Cm(1.5)
+    paragraph.paragraph_format.space_after = Pt(6)
+    run = paragraph.add_run("ĐỀ TÀI:")
+    set_run_font(run, size=Pt(16 if primary else 14), bold=True)
+
+    add_centered_line(doc, "FRESHCHAIN AI", 26 if primary else 22, space_after=4)
+    add_centered_line(
+        doc,
+        "NỀN TẢNG ĐIỀU PHỐI CHUỖI CUNG ỨNG THÔNG MINH",
+        18 if primary else 15,
+        space_after=24,
+    )
+
+    add_blank(doc, 4 if primary else 3)
+    for label in (
+        "GVHD: ................................................",
+        "SVTH: ................................................",
+        "LỚP: .................................................",
+    ):
+        add_centered_line(doc, label, 14 if primary else 13, space_after=6)
+
+    add_blank(doc, 3 if primary else 2)
+    add_centered_line(doc, "ĐỒNG NAI, THÁNG 12 NĂM 2026", 14 if primary else 13, space_after=0)
+
+
+def add_figure_list(doc: Document, figures: list[tuple[str, str]]) -> None:
+    """Generate DANH MỤC HÌNH ẢNH from the [Hinh ...] markers."""
+    add_heading(doc, 1, "DANH MỤC HÌNH ẢNH")
+    note = doc.add_paragraph()
+    note.paragraph_format.space_after = Pt(8)
+    run = note.add_run(
+        "Lưu ý: Hình X.Y, trong đó X là số thứ tự chương, Y là số thứ tự hình trong chương. "
+        "Danh mục được sinh tự động từ các placeholder trong nội dung."
+    )
+    set_run_font(run, size=Pt(11), italic=True, color=GREY)
+
+    rows = [(index, label, description) for index, (label, description) in enumerate(figures, start=1)]
+    add_simple_table(doc, ["STT", "Hình ảnh", "Mô tả"], rows, widths=[1.5, 3.0, 11.0])
+
+
+def add_abbreviations(doc: Document) -> None:
+    """Generate DANH MỤC TỪ VIẾT TẮT."""
+    add_heading(doc, 1, "DANH MỤC TỪ VIẾT TẮT")
+    rows = [(index, key, value) for index, (key, value) in enumerate(ABBREVIATIONS, start=1)]
+    add_simple_table(doc, ["STT", "Từ viết tắt", "Giải thích"], rows, widths=[1.5, 3.5, 10.5])
+
+
+def add_toc(doc: Document) -> None:
+    """Insert a Word TOC field (levels 1-3) with an update-on-open flag."""
+    title = doc.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(12)
+    run = title.add_run("MỤC LỤC")
+    set_run_font(run, size=Pt(16), bold=True)
+
+    paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.line_spacing = LINE_SPACING
+    run = paragraph.add_run()
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    begin.set(qn("w:dirty"), "true")
+    instruction = OxmlElement("w:instrText")
+    instruction.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    instruction.text = ' TOC \\o "1-3" \\h \\z \\u '
+    separate = OxmlElement("w:fldChar")
+    separate.set(qn("w:fldCharType"), "separate")
+    placeholder = OxmlElement("w:t")
+    placeholder.text = "Nhấn chuột phải và chọn Update Field (hoặc F9) để cập nhật mục lục."
+    end = OxmlElement("w:fldChar")
+    end.set(qn("w:fldCharType"), "end")
+    run._r.append(begin)
+    run._r.append(instruction)
+    run._r.append(separate)
+    run._r.append(placeholder)
+    run._r.append(end)
+
+    note = doc.add_paragraph()
+    note.paragraph_format.space_before = Pt(12)
+    run = note.add_run("Mục lục và số trang sẽ được Word cập nhật khi mở tệp hoặc khi nhấn F9.")
+    set_run_font(run, size=Pt(11), italic=True, color=GREY)
+
+    # Ask Word to refresh fields as soon as the document is opened.
+    settings = doc.settings.element
+    update = OxmlElement("w:updateFields")
+    update.set(qn("w:val"), "true")
+    settings.append(update)
 
 
 # ---------------------------------------------------------------------------
@@ -288,14 +522,65 @@ def add_content_segments(doc: Document, content: str, kind: str, prefix: str, in
         add_body_paragraph(doc, tail, kind="normal", indent=indent, quote=quote)
 
 
-def convert(markdown_path: Path, output_path: Path) -> dict:
-    """Convert one Markdown file into a formatted Word document."""
-    lines = markdown_path.read_text(encoding="utf-8").splitlines()
+def collect_markers(lines: list[str], label: str) -> list[tuple[str, str]]:
+    """Collect unique (label, description) pairs for one marker kind."""
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for line in lines:
+        for match in MARKER_RE.finditer(mask_code_spans(line)):
+            if match.group(1) != label:
+                continue
+            key = f"{match.group(1)} {match.group(2)}"
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append((key, plain_text(line[match.start(3):match.end(3)])))
+    return found
+
+
+def read_inputs(inputs: list[Path]) -> list[str]:
+    """Read every Markdown part in order and join them with blank lines."""
+    lines: list[str] = []
+    for path in inputs:
+        if not path.exists():
+            raise FileNotFoundError(path)
+        lines.extend(path.read_text(encoding="utf-8").splitlines())
+        lines.append("")
+    return lines
+
+
+def collect_inputs(input_dir: Path, single_input: Path | None) -> list[Path]:
+    """Return the ordered list of Markdown parts to render."""
+    if single_input is not None:
+        return [single_input]
+    parts = sorted(input_dir.glob("*.md"))
+    if not parts:
+        raise FileNotFoundError(f"No .md files in {input_dir}")
+    return parts
+
+
+def convert(inputs: list[Path], output_path: Path) -> dict:
+    """Convert the Markdown parts into the formatted official Word report."""
+    lines = read_inputs(inputs)
+    figures = collect_markers(lines, "Hình")
+
     doc = Document()
     setup_document(doc)
-    add_page_number_footer(doc)
+
+    add_cover(doc, primary=True)
+    doc.add_page_break()
+    add_cover(doc, primary=False)
+    doc.add_page_break()
+    add_figure_list(doc, figures)
+    doc.add_page_break()
+    add_abbreviations(doc)
+    doc.add_page_break()
+    add_toc(doc)
+
+    start_body_section(doc)
 
     index = 0
+    first_heading = True
     while index < len(lines):
         line = lines[index].rstrip()
 
@@ -324,7 +609,11 @@ def convert(markdown_path: Path, output_path: Path) -> dict:
 
         heading = HEADING_RE.match(line)
         if heading:
-            add_heading(doc, len(heading.group(1)), heading.group(2))
+            level = len(heading.group(1))
+            if level == 1 and not first_heading:
+                doc.add_page_break()
+            first_heading = False
+            add_heading(doc, level, heading.group(2))
             index += 1
             continue
 
@@ -351,27 +640,22 @@ def convert(markdown_path: Path, output_path: Path) -> dict:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(output_path)
 
+    headings = [p.style.name for p in doc.paragraphs if p.style and p.style.name.startswith("Heading")]
     return {
+        "parts": len(inputs),
         "paragraphs": len(doc.paragraphs),
         "tables": len(doc.tables),
-        "images": count_markers(lines, "Hình"),
-        "tables_to_insert": count_markers(lines, "Bảng"),
+        "images": len(figures),
+        "tables_to_insert": len(collect_markers(lines, "Bảng")),
+        "headings": len(headings),
+        "characters": sum(len(p.text) for p in doc.paragraphs),
+        "sections": len(doc.sections),
     }
-
-
-def count_markers(lines: list[str], label: str) -> int:
-    """Count markers of one kind, ignoring those written inside code spans."""
-    total = 0
-    for line in lines:
-        for match in MARKER_RE.finditer(mask_code_spans(line)):
-            if match.group(1) == label:
-                total += 1
-    return total
 
 
 def verify_output(path: Path, expected_images: int) -> None:
     """Re-open the generated file and assert the required formatting."""
-    assert path.exists() and path.stat().st_size > 10_000, "Output file is missing or too small"
+    assert path.exists() and path.stat().st_size > 40_000, "Output file is missing or too small"
 
     doc = Document(path)
     placeholders = [p for p in doc.paragraphs if p.text.startswith(">>> (CHÈN ẢNH TẠI ĐÂY:")]
@@ -399,25 +683,45 @@ def verify_output(path: Path, expected_images: int) -> None:
     assert sample.runs and sample.runs[0].bold is True, "Placeholder is not bold"
     assert sample.runs[0].font.color.rgb == RED, "Placeholder is not red"
 
+    first_texts = [p.text for p in doc.paragraphs[:20]]
+    assert any("TRƯỜNG ĐẠI HỌC LẠC HỒNG" in text for text in first_texts), "Missing university name on cover"
+    assert any("FRESHCHAIN AI" in text for text in first_texts), "Missing project name on cover"
+
+    xml = doc.element.xml
+    assert "TOC \\o" in xml, "Missing TOC field"
+    assert "DANH MỤC HÌNH ẢNH" in styles or any(
+        p.text == "DANH MỤC HÌNH ẢNH" for p in doc.paragraphs
+    ), "Missing figure list heading"
+    assert any(p.text == "DANH MỤC TỪ VIẾT TẮT" for p in doc.paragraphs), "Missing abbreviation heading"
+    assert len(doc.sections) >= 2, "Body section with page numbering was not created"
+
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate the Word report from the Markdown outline")
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT, help="Source Markdown file")
+    parser = argparse.ArgumentParser(description="Generate the official Word report from Markdown")
+    parser.add_argument("--input", type=Path, default=None, help="Single Markdown file (optional)")
+    parser.add_argument("--input-dir", type=Path, default=DEFAULT_INPUT_DIR, help="Folder of Markdown parts")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Target .docx file")
     args = parser.parse_args()
 
-    if not args.input.exists():
-        print(f"ERROR: input file not found: {args.input}")
+    try:
+        inputs = collect_inputs(args.input_dir, args.input)
+    except FileNotFoundError as error:
+        print(f"ERROR: input not found: {error}")
         return 1
 
-    stats = convert(args.input, args.output)
+    stats = convert(inputs, args.output)
     verify_output(args.output, stats["images"])
 
-    print(f"Input            : {args.input}")
+    print(f"Input parts      : {stats['parts']}")
+    for path in inputs:
+        print(f"  - {path.name}")
     print(f"Output           : {args.output}")
     print(f"Size             : {args.output.stat().st_size:,} bytes")
     print(f"Paragraphs       : {stats['paragraphs']}")
     print(f"Tables           : {stats['tables']}")
+    print(f"Headings         : {stats['headings']}")
+    print(f"Characters       : {stats['characters']:,}")
+    print(f"Sections         : {stats['sections']}")
     print(f"Image placeholders: {stats['images']}")
     print(f"Table placeholders: {stats['tables_to_insert']}")
     print("Verification     : PASS")
