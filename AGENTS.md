@@ -841,6 +841,42 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Mốc "30 ngày gần nhất" phải neo vào ngày CÓ DỮ LIỆU, không phải `CURRENT_DATE`.** Và **phải lọc `status='completed' AND order_type='sale'`** — chỉ cần một đơn nháp tạo "hôm nay" cũng kéo mốc về hiện tại và **làm mọi số bán hàng về 0**. Đã dính lỗi này ở B10.
 - **Không đọc tuple kết quả query bằng chỉ số vị trí.** Ở B10 đã đọc nhầm `row[10]` (unit_cost) thay cho `row[11]` (total_value), báo giá trị lô sai 350 lần mà không báo lỗi. Đã chuyển sang **unpack theo tên**.
 
+### Tìm kiếm cảnh báo theo sản phẩm / cửa hàng (04/12/2026)
+
+- **`sp_Alerts_List` nhận thêm `@Search NVARCHAR(200) = NULL`, đặt CUỐI danh sách tham số.**
+  Tham số có giá trị mặc định buộc phải nằm cuối; thêm vào giữa sẽ làm mọi lời gọi
+  đặt vị trí (`EXEC sp_Alerts_List 1, 2, ...`) lệch nghĩa mà không báo lỗi. Backend gọi
+  bằng tham số đặt tên nên an toàn, nhưng `chat_router.py` (dòng gọi `sp_Alerts_List`
+  với `IsResolved`/`Page`/`PageSize`) cũng không phải sửa gì.
+- **Câu COUNT cũng phải JOIN `stores` + `products`.** Nếu chỉ JOIN ở câu lấy dữ liệu,
+  `total` vẫn là 275 trong khi trang chỉ có 20 dòng đã lọc → thanh phân trang hiện
+  "Trang 1 / 14" nhưng bấm sang trang 2 thì rỗng.
+- **Phải dùng `COLLATE Latin1_General_CI_AI`, TUYỆT ĐỐI không dùng `Vietnamese_CI_AI`.**
+  Collation tiếng Việt xếp `u` và `ư` thành **hai chữ khác nhau**, nên
+  `N'Nước' COLLATE Vietnamese_CI_AI = N'Nuoc'` trả **0** (đã đo trên SQL Server 2025)
+  → gõ "Nước" sẽ không tìm ra "Nuoc loc 500ml". `Latin1_General_CI_AI` bỏ dấu đúng
+  (trả 1), nên "sua", "Sua", "Sữa" đều khớp "Sua chua 500g".
+- **Dữ liệu mẫu lưu tên KHÔNG dấu** (`Sua chua 500g`, `Cua hang tien loi Q.3`), còn DB
+  đang ở collation `SQL_Latin1_General_CP1_CI_AS` (accent-**sensitive**). Vì vậy nếu
+  không có `COLLATE ..._CI_AI` thì người dùng gõ đúng tiếng Việt có dấu sẽ ra **0 kết quả**
+  trong khi gõ không dấu lại ra kết quả — ngược với thói quen người dùng.
+- **`@Search` được `NULLIF(LTRIM(RTRIM(@Search)), N'')`** để chuỗi rỗng hoặc toàn khoảng
+  trắng xử lý y hệt "không lọc". Nếu bỏ bước này, `search=` trên URL sẽ lọc
+  `LIKE '%%'` — kết quả giống nhưng vẫn quét toàn bảng, và `search=   ` (toàn space)
+  thì ra 0 dòng, rất khó hiểu cho người dùng.
+- **`search` khai báo `Query(None, max_length=200)`** khớp độ dài cột tham số. Gửi 201
+  ký tự trả **422** thay vì để SQL Server cắt ngầm.
+- **`search=sua` trong đề bài trả 0 dòng, và đó là đúng dữ liệu**: 5 sản phẩm chứa "sua"
+  (Sữa chua, Sữa tắm…) đều **không có cảnh báo nào**; 275 cảnh báo chỉ phủ 12 sản phẩm
+  (rượu, bánh, trứng, rau…). Dùng `search=nuoc` (55) hoặc `search=banh` (54) để demo.
+- **Frontend tách `searchInput` (gõ) và `search` (đã debounce 300 ms)** rồi đưa `search`
+  vào mảng phụ thuộc của effect tải dữ liệu. Nếu debounce thẳng vào state dùng cho URL,
+  mỗi ký tự vẫn gọi API; nếu đưa `searchInput` vào mảng phụ thuộc, request bắn theo từng
+  phím. Cùng công thức đã dùng ở `ProductsPage`.
+- **`setPage(1)` phải nằm trong effect phụ thuộc `[alertType, severity, unreadOnly,
+  storeId, search]`.** Đổi bộ lọc khi đang ở trang 5 mà không reset sẽ gọi trang 5 của
+  tập kết quả mới (thường rỗng) và người dùng tưởng "không có dữ liệu".
+
 ## ⛔ Quyết định đã chốt 03/10/2026 — KHÔNG sửa, ghi chú vào Chương 4
 
 ### 1. KHÔNG sửa Chương 2. Giữ nguyên "XGBoost = mô hình chính"
@@ -945,6 +981,15 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       tạo staff sau khi đã bật quyền → kế thừa đúng (cả qua API); chốt tự khoá mình vẫn
       **403**; đã xoá 6 tài khoản test, DB trở về 3 tài khoản gốc. `npm run build` PASS
       (43,19 s), `npm run lint` 0 error
+- [x] **TÌM KIẾM + LỌC CỬA HÀNG CHO TRANG CẢNH BÁO (04/12/2026)**: migration
+      `019-alerts-search-filter.sql` thêm tham số `@Search NVARCHAR(200)` cho
+      `sp_Alerts_List` (không đổi cấu trúc bảng `alerts`); `GET /alerts` và
+      `GET /alerts/unread` nhận thêm `search` (chuỗi ≤ 200 ký tự); `AlertsPage.jsx` có ô
+      tìm kiếm debounce 300 ms + dropdown cửa hàng (`/stores?page_size=100`), cả hai chạy
+      song song với 4 pill và ô mức độ. Test HTTP: không lọc 275 · `store_id=1` 31 ·
+      `search=nuoc` 55 (khớp cả khi gõ "Nước") · `search=banh` 54 · `expired` 133 ·
+      `expired+store_id=1+search=banh` 3 · `search=zzzz` 0 · `search=` (rỗng) 275.
+      `npm run build` PASS (963,28 kB)
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

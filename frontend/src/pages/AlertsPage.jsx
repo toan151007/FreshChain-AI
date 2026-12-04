@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
@@ -32,6 +32,10 @@ const TITLE_MAP = {
   forecast_anomaly: 'Bất thường dự báo',
 }
 
+/* Wait for the user to stop typing before hitting the API. 300 ms is short
+   enough to feel instant and long enough to skip the intermediate keystrokes. */
+const SEARCH_DEBOUNCE_MS = 300
+
 function TableSkeleton({ cols }) {
   return (
     <>
@@ -54,15 +58,44 @@ export default function AlertsPage() {
   const [alertType, setAlertType] = useState('')
   const [severity, setSeverity] = useState('')
   const [unreadOnly, setUnreadOnly] = useState(false)
+  const [storeId, setStoreId] = useState('')
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
+  const [stores, setStores] = useState([])
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [actioning, setActioning] = useState(null)
   const [error, setError] = useState('')
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
 
+  /* Store list for the dropdown. Loaded once; a failure only leaves the
+     dropdown with "Tất cả cửa hàng", it must not break the page. */
+  useEffect(() => {
+    let cancelled = false
+    api
+      .get('/stores', { params: { page_size: 100 } })
+      .then((res) => {
+        if (!cancelled) setStores(res.data.items || [])
+      })
+      .catch(() => {
+        /* ignore - the filter simply has no options */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  /* Debounce the search box: one request after the user stops typing. */
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim())
+    }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
   useEffect(() => {
     setPage(1)
-  }, [alertType, severity, unreadOnly])
+  }, [alertType, severity, unreadOnly, storeId, search])
 
   useEffect(() => {
     let cancelled = false
@@ -75,6 +108,8 @@ export default function AlertsPage() {
           page_size: 20,
           severity: severity || undefined,
           alert_type: alertType || undefined,
+          store_id: storeId || undefined,
+          search: search || undefined,
         },
       })
       .then((res) => {
@@ -89,7 +124,7 @@ export default function AlertsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, alertType, severity, unreadOnly, reloadKey])
+  }, [page, alertType, severity, unreadOnly, storeId, search, reloadKey])
 
   const markRead = async (alertId) => {
     setActioning(alertId)
@@ -108,7 +143,22 @@ export default function AlertsPage() {
     setPage(next)
   }
 
+  const clearFilters = () => {
+    setAlertType('')
+    setSeverity('')
+    setUnreadOnly(false)
+    setStoreId('')
+    setSearchInput('')
+    setSearch('')
+  }
+
   const activeFilter = QUICK_FILTERS.find((item) => item.value === alertType)
+  const storeNameById = useMemo(() => {
+    const map = new Map()
+    stores.forEach((store) => map.set(store.store_id, store.store_name))
+    return map
+  }, [stores])
+  const hasFilters = Boolean(alertType || severity || unreadOnly || storeId || search)
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -133,45 +183,91 @@ export default function AlertsPage() {
         </button>
       </div>
 
-      {/* Quick filters: one click filters the table, no apply step. */}
-      <div className="flex flex-wrap gap-2">
-        {QUICK_FILTERS.map((filter) => {
-          const active = alertType === filter.value
-          return (
-            <button
-              key={filter.value || 'all'}
-              type="button"
-              onClick={() => setAlertType(filter.value)}
-              aria-pressed={active}
-              className={[
-                'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                active
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
-              ].join(' ')}
+      {/* Toolbar: free-text search + store dropdown on top, quick pills below.
+          Every control writes to its own state and the fetch effect reacts, so
+          the pills and the two new filters always stay in sync. */}
+      <div className="card space-y-3 p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Tìm tên sản phẩm hoặc cửa hàng..."
+              className="input pl-10"
+              aria-label="Tìm cảnh báo theo tên sản phẩm hoặc cửa hàng"
+            />
+          </div>
+          <div className="relative lg:w-64">
+            <Icon
+              name="box"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            />
+            <select
+              value={storeId}
+              onChange={(event) => setStoreId(event.target.value)}
+              className="input pl-10"
+              aria-label="Lọc theo cửa hàng"
             >
-              {filter.label}
-            </button>
-          )
-        })}
-      </div>
+              <option value="">Tất cả cửa hàng</option>
+              {stores.map((store) => (
+                <option key={store.store_id} value={store.store_id}>
+                  {store.store_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="input w-auto min-w-[140px]">
-          <option value="">Tất cả mức độ</option>
-          <option value="critical">Nghiêm trọng</option>
-          <option value="high">Cao</option>
-          <option value="medium">Trung bình</option>
-          <option value="low">Thấp</option>
-        </select>
-        <button
-          type="button"
-          onClick={() => setUnreadOnly((v) => !v)}
-          className={['btn-secondary px-3', unreadOnly ? 'border-brand-500 text-brand-700 dark:text-brand-300' : ''].join(' ')}
-        >
-          <Icon name="alerts" className="h-4 w-4" />
-          {unreadOnly ? 'Hiện tất cả' : 'Chỉ hiện chưa đọc'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK_FILTERS.map((filter) => {
+            const active = alertType === filter.value
+            return (
+              <button
+                key={filter.value || 'all'}
+                type="button"
+                onClick={() => setAlertType(filter.value)}
+                aria-pressed={active}
+                className={[
+                  'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
+                ].join(' ')}
+              >
+                {filter.label}
+              </button>
+            )
+          })}
+
+          <span className="mx-1 hidden h-5 w-px bg-slate-200 dark:bg-slate-700 sm:block" aria-hidden="true" />
+
+          <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="input w-auto min-w-[140px]">
+            <option value="">Tất cả mức độ</option>
+            <option value="critical">Nghiêm trọng</option>
+            <option value="high">Cao</option>
+            <option value="medium">Trung bình</option>
+            <option value="low">Thấp</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setUnreadOnly((v) => !v)}
+            className={['btn-secondary px-3', unreadOnly ? 'border-brand-500 text-brand-700 dark:text-brand-300' : ''].join(' ')}
+          >
+            <Icon name="alerts" className="h-4 w-4" />
+            {unreadOnly ? 'Hiện tất cả' : 'Chỉ hiện chưa đọc'}
+          </button>
+          {hasFilters && (
+            <button type="button" onClick={clearFilters} className="btn-secondary px-3 text-slate-500 dark:text-slate-400">
+              <Icon name="close" className="h-4 w-4" />
+              Xoá lọc
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="card overflow-hidden">
@@ -205,11 +301,25 @@ export default function AlertsPage() {
                     <tr>
                       <td colSpan={4} className="px-6 py-16 text-center">
                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-                          <Icon name="alerts" className="h-6 w-6" />
+                          <Icon name="search" className="h-6 w-6" />
                         </span>
                         <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
-                          {alertType ? `Không có cảnh báo "${activeFilter?.label}"` : 'Không có cảnh báo'}
+                          {search
+                            ? `Không tìm thấy cảnh báo nào khớp "${search}"`
+                            : alertType
+                              ? `Không có cảnh báo "${activeFilter?.label}"`
+                              : 'Không có cảnh báo'}
                         </p>
+                        {storeId && (
+                          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Đang lọc theo cửa hàng {storeNameById.get(Number(storeId)) || `#${storeId}`}
+                          </p>
+                        )}
+                        {hasFilters && (
+                          <button type="button" onClick={clearFilters} className="btn-secondary mt-4">
+                            Xoá bộ lọc
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ) : (

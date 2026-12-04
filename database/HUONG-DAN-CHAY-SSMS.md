@@ -2235,13 +2235,15 @@ CREATE OR ALTER PROCEDURE dbo.sp_Alerts_List
     @IsRead     BIT = NULL,
     @IsResolved BIT = NULL,
     @Page       INT = 1,
-    @PageSize   INT = 20
+    @PageSize   INT = 20,
+    @Search     NVARCHAR(200) = NULL   -- matches product_name OR store_name
 AS
 BEGIN
     SET NOCOUNT ON;
     IF @Page < 1 SET @Page = 1;
     IF @PageSize < 1 SET @PageSize = 20;
     IF @PageSize > 100 SET @PageSize = 100;
+    SET @Search = NULLIF(LTRIM(RTRIM(@Search)), N'');
     DECLARE @Offset INT = (@Page - 1) * @PageSize;
 
     BEGIN TRY
@@ -2249,12 +2251,17 @@ BEGIN
 
         SELECT COUNT(*) AS total
         FROM dbo.alerts a
+        LEFT JOIN dbo.stores s ON s.store_id = a.store_id
+        LEFT JOIN dbo.products p ON p.product_id = a.product_id
         WHERE (@StoreId IS NULL OR a.store_id = @StoreId)
           AND (@ProductId IS NULL OR a.product_id = @ProductId)
           AND (@AlertType IS NULL OR a.alert_type = @AlertType)
           AND (@Severity IS NULL OR a.severity = @Severity)
           AND (@IsRead IS NULL OR a.is_read = @IsRead)
-          AND (@IsResolved IS NULL OR a.is_resolved = @IsResolved);
+          AND (@IsResolved IS NULL OR a.is_resolved = @IsResolved)
+          AND (@Search IS NULL
+               OR p.product_name COLLATE Latin1_General_CI_AI LIKE N'%' + @Search + N'%'
+               OR s.store_name   COLLATE Latin1_General_CI_AI LIKE N'%' + @Search + N'%');
 
         SELECT a.alert_id, a.store_id, a.product_id, a.alert_type, a.severity,
                a.title, a.message, a.expiry_date, a.current_stock,
@@ -2271,6 +2278,9 @@ BEGIN
           AND (@Severity IS NULL OR a.severity = @Severity)
           AND (@IsRead IS NULL OR a.is_read = @IsRead)
           AND (@IsResolved IS NULL OR a.is_resolved = @IsResolved)
+          AND (@Search IS NULL
+               OR p.product_name COLLATE Latin1_General_CI_AI LIKE N'%' + @Search + N'%'
+               OR s.store_name   COLLATE Latin1_General_CI_AI LIKE N'%' + @Search + N'%')
         ORDER BY a.created_at DESC, a.alert_id
         OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
 

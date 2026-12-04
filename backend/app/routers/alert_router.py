@@ -44,7 +44,10 @@ def _paginate(
     severity: str | None = None,
     is_read: bool | None = None,
     is_resolved: bool | None = None,
+    search: str | None = None,
 ) -> AlertPage:
+    # `search` matches product_name OR store_name inside sp_Alerts_List.
+    # The procedure trims it and turns "" into NULL, so an empty box is a no-op.
     sets = db.call(
         "sp_Alerts_List",
         {
@@ -56,6 +59,7 @@ def _paginate(
             "IsResolved": as_bit(is_resolved),
             "Page": page,
             "PageSize": page_size,
+            "Search": search,
         },
     )
     total = int(sets[0][0]["total"]) if sets and sets[0] else 0
@@ -85,12 +89,13 @@ def list_unread_alerts(
     store_id: int | None = Query(None, gt=0),
     alert_type: str | None = Query(None, pattern=ALERT_TYPE_PATTERN),
     severity: str | None = Query(None, pattern=SEVERITY_PATTERN),
+    search: str | None = Query(None, max_length=200, description="Product or store name"),
 ) -> AlertPage:
     try:
         return _paginate(
             db, page, page_size,
             store_id=store_id, alert_type=alert_type, severity=severity,
-            is_read=False,
+            is_read=False, search=search,
         )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
@@ -129,12 +134,14 @@ def list_alerts(
     severity: str | None = Query(None, pattern=SEVERITY_PATTERN),
     is_read: bool | None = Query(None),
     is_resolved: bool | None = Query(None),
+    search: str | None = Query(None, max_length=200, description="Product or store name"),
 ) -> AlertPage:
     try:
         return _paginate(
             db, page, page_size,
             store_id=store_id, product_id=product_id, alert_type=alert_type,
             severity=severity, is_read=is_read, is_resolved=is_resolved,
+            search=search,
         )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
