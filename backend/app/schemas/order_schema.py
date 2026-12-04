@@ -54,7 +54,10 @@ class OrderCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     # `order_code` has a UNIQUE constraint; duplicates come back as 409.
-    order_code: Annotated[str, Field(min_length=1, max_length=50)]
+    # Left empty by the create-order dialog: the router then generates
+    # `ORD-YYYYMMDD-HHMMSS-XXXX`. Clients that already send a code keep
+    # working unchanged.
+    order_code: Annotated[str | None, Field(min_length=1, max_length=50)] = None
 
     store_id: Annotated[int, Field(gt=0)]
     order_type: OrderType = "sale"

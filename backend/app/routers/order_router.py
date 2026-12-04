@@ -18,12 +18,14 @@ Prices are MOCK values: the Kaggle dataset has no price column.
 """
 
 import json
+import secrets
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pyodbc import Error as PyodbcError
 
 from app.database import DbSession, get_db, map_sqlserver_error
-from app.dependencies import require_permission, require_role
+from app.dependencies import get_current_user, require_permission, require_role
 from app.schemas.order_item_schema import OrderItemRead
 from app.schemas.order_schema import (
     OrderCreate,
@@ -111,6 +113,20 @@ def _to_detail(db: DbSession, row: dict) -> dict:
     return data
 
 
+def _next_order_code() -> str:
+    """
+    Build an order code the dialog does not have to invent.
+
+    Seeded orders use `ORD-YYYYMMDD-S<store>`; a manual order has no store
+    slot, so it gets the creation time plus four random hex characters. The
+    random suffix matters: two staff members saving within the same second
+    would otherwise collide on the UNIQUE index and one of them would get a
+    409 for no reason of their own.
+    """
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    return f"ORD-{stamp}-{secrets.token_hex(2).upper()}"
+
+
 # --------------------------------------------------------------------------
 # Read endpoints
 # --------------------------------------------------------------------------
@@ -195,7 +211,11 @@ def list_order_items(order_id: int, db: DbSession = Depends(get_db)) -> list[dic
         Depends(require_permission("can_manage_order")),
     ],
 )
-def create_order(payload: OrderCreate, db: DbSession = Depends(get_db)) -> dict:
+def create_order(
+    payload: OrderCreate,
+    db: DbSession = Depends(get_db),
+    current: dict = Depends(get_current_user),
+) -> dict:
     """
     Insert an order and its lines in one transaction.
 
@@ -203,6 +223,9 @@ def create_order(payload: OrderCreate, db: DbSession = Depends(get_db)) -> dict:
     lines, then recomputes the header totals. If any line is rejected the
     whole transaction rolls back - an order holding half its lines would
     leave the counters disagreeing with the lines that do exist.
+
+    `order_code` is generated here when the client omits it, and `user_id`
+    defaults to the caller so every manual order records who rang it up.
     """
     items_json = json.dumps(
         [
@@ -220,14 +243,14 @@ def create_order(payload: OrderCreate, db: DbSession = Depends(get_db)) -> dict:
         row = db.one(
             "sp_Orders_Create",
             {
-                "OrderCode": payload.order_code,
+                "OrderCode": payload.order_code or _next_order_code(),
                 "StoreId": payload.store_id,
                 "OrderType": payload.order_type,
                 "OrderDate": payload.order_date,
                 "Status": payload.status,
                 "PaymentMethod": payload.payment_method,
                 "CustomerName": payload.customer_name,
-                "UserId": payload.user_id,
+                "UserId": payload.user_id or current["user_id"],
                 "Note": payload.note,
                 "ItemsJson": items_json,
             },

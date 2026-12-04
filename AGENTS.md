@@ -877,6 +877,34 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
   storeId, search]`.** Đổi bộ lọc khi đang ở trang 5 mà không reset sẽ gọi trang 5 của
   tập kết quả mới (thường rỗng) và người dùng tưởng "không có dữ liệu".
 
+### Tạo đơn hàng thủ công (05/12/2026)
+
+- **KHÔNG cần procedure mới.** `sp_Orders_Create` đã nhận `@ItemsJson` (JSON các dòng),
+  INSERT `orders` → INSERT `order_items` → `UPDATE` lại `total_amount`/`total_quantity`
+  bằng `SUM` trong **cùng một transaction** có `TRY/CATCH`, nên `sp_Orders_CreateWithItems`
+  trong đề bài không phải viết. Cấu trúc `orders`/`order_items` giữ nguyên.
+- **`order_code` do server sinh khi client bỏ trống** (`ORD-YYYYMMDD-HHMMSS-XXXX`,
+  `secrets.token_hex(2)`): 4 ký tự ngẫu nhiên là để hai nhân viên lưu trong cùng một
+  giây không đụng UNIQUE rồi nhận 409 oan. Client cũ vẫn gửi mã riêng được.
+- **`user_id` mặc định = người đang đăng nhập** (`current["user_id"]`), nên đơn tạo tay
+  luôn truy được ai bán. Muốn ghi đè thì truyền `user_id` trong payload.
+- **`unit_cost` phải gửi kèm từ `products.unit_cost`.** Cột này cho phép NULL, nhưng thiếu
+  nó thì báo cáo lợi nhuận của đơn đó không tính được.
+- **Chọn trùng sản phẩm thì CỘNG số lượng, không thêm dòng.** `order_items` có UNIQUE
+  `(order_id, product_id)`; nếu để hai dòng thì backend trả 422
+  ("product_id X appears more than once").
+- **Công thức thành tiền ở frontend phải giống hệt generated column:**
+  `quantity * unit_price * (1 - discount_percent/100)`. Đổi một bên mà quên bên kia thì
+  số trên hộp thoại lệch với hoá đơn đã lưu.
+- **Toast 4,5 giây nên test tự động dễ "không thấy".** Khi kiểm bằng script, phải poll
+  `[role=status]` mỗi 50 ms ngay sau khi bấm Lưu; đọc sau vài giây sẽ thấy `null` và
+  tưởng tính năng hỏng. Ngoài ra **phải kiểm `select.value` đã đổi thật chưa** — nếu
+  options chưa tải xong, gán `value` sẽ rỗng và form báo "Vui lòng chọn cửa hàng."
+- **Đơn tạo tay ở trạng thái `pending`** nên không ảnh hưởng các báo cáo lọc
+  `status='completed'`; nhưng nó vẫn nằm đầu danh sách `sp_Orders_List` (sắp theo
+  `order_date DESC`). Dọn dữ liệu test bằng `DELETE /api/v1/orders/{id}`
+  (`sp_Orders_Delete` xoá dòng hàng trước) — đơn `completed` thì phải xoá bằng SQL.
+
 ## ⛔ Quyết định đã chốt 03/10/2026 — KHÔNG sửa, ghi chú vào Chương 4
 
 ### 1. KHÔNG sửa Chương 2. Giữ nguyên "XGBoost = mô hình chính"
@@ -990,6 +1018,28 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       `search=nuoc` 55 (khớp cả khi gõ "Nước") · `search=banh` 54 · `expired` 133 ·
       `expired+store_id=1+search=banh` 3 · `search=zzzz` 0 · `search=` (rỗng) 275.
       `npm run build` PASS (963,28 kB)
+- [x] **TẠO ĐƠN HÀNG THỦ CÔNG (05/12/2026)**: nối trang `/orders` với luồng bán hàng thật.
+      Backend `POST /api/v1/orders` đã có sẵn (gọi `sp_Orders_Create` với `@ItemsJson`);
+      bổ sung **tự sinh `order_code`** khi client bỏ trống (`ORD-YYYYMMDD-HHMMSS-XXXX`,
+      4 ký tự hex ngẫu nhiên chống trùng trong cùng giây) và **mặc định `user_id` = người
+      đang đăng nhập**, nên `OrderCreate.order_code` chuyển thành tuỳ chọn (client cũ vẫn
+      gửi mã riêng được, trùng mã vẫn 409). Frontend: `components/orders/OrderFormModal.jsx`
+      (modal `size="xl"` — thêm kích thước `xl: max-w-4xl` cho `Modal`): dropdown cửa hàng,
+      tên khách hàng (không bắt buộc), phương thức thanh toán, ghi chú, ô tìm sản phẩm
+      **bỏ dấu tiếng Việt** (gõ `rau muong` vẫn ra "Rau muong toi"), chọn là thêm dòng
+      (chọn lại thì cộng số lượng thay vì tạo dòng trùng), sửa được Đơn giá / Số lượng /
+      Giảm giá %, thành tiền và tổng thanh toán tính live. `OrdersPage` có nút
+      "Tạo đơn hàng" (chỉ hiện khi `can_manage_order`), Toast xanh
+      "Đã tạo đơn hàng … với N mặt hàng, tổng …", tự xoá lọc `purchase`/trạng thái khác
+      `pending`, về trang 1 và tải lại danh sách. Test API: đơn 2 dòng
+      (3 × 28.000 + 5 × 25.000 −10%) → `total_amount = 196.500`,
+      `total_quantity = 8`, khớp **tuyệt đối** với `SUM(line_total)`/`SUM(quantity)`
+      trong DB; 422 cho items rỗng / trùng sản phẩm / sản phẩm lạ / cửa hàng lạ /
+      số lượng âm / giảm giá 150; 401 khi chưa đăng nhập; 409 khi trùng `order_code`.
+      Trình duyệt: tạo đơn 2 mặt hàng (28.000 + 112.500 = **140.500 đ**, Toast hiện sau
+      ~350 ms, modal đóng, danh sách về trang 1) rồi xoá sạch 6 đơn test
+      (DB trở về 17.850 đơn, 0 `order_items` mồ côi). `npm run build` PASS (974,25 kB),
+      `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

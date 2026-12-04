@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
-import Spinner from '../components/common/Spinner.jsx'
+import Toast from '../components/common/Toast.jsx'
+import OrderFormModal from '../components/orders/OrderFormModal.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
 import { formatCurrency, formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
@@ -107,6 +108,8 @@ export default function OrdersPage() {
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
   const [detail, setDetail] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
+  const [toast, setToast] = useState({ type: 'success', message: '' })
 
   useEffect(() => {
     setPage(1)
@@ -156,6 +159,26 @@ export default function OrdersPage() {
     setPage(next)
   }
 
+  /**
+   * The new order is `sale` + `pending`, so a filter that excludes either
+   * would hide it and the toast would point at a row the user cannot see.
+   * Clear the filters that would hide it, then jump back to page 1.
+   */
+  const handleCreated = (order) => {
+    setFormOpen(false)
+    setType((current) => (current === 'purchase' ? '' : current))
+    setStatus((current) => (current && current !== 'pending' ? '' : current))
+    setPage(1)
+    setReloadKey((key) => key + 1)
+    setToast({
+      type: 'success',
+      message:
+        `Đã tạo đơn hàng ${order.order_code} với ` +
+        `${formatNumber(order.items?.length ?? order.line_count ?? 0)} mặt hàng, ` +
+        `tổng ${formatCurrency(order.total_amount)}.`,
+    })
+  }
+
   return (
     <div className="space-y-5 animate-fade-in">
       <div className="flex items-center gap-3">
@@ -174,9 +197,9 @@ export default function OrdersPage() {
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Theo dõi đơn bán hàng và đơn nhập hàng trên toàn chuỗi cửa hàng.</p>
         </div>
         {canManage && (
-          <button type="button" onClick={() => setError('Tính năng tạo đơn hàng đang được phát triển.')} className="btn-primary w-fit">
+          <button type="button" onClick={() => setFormOpen(true)} className="btn-primary w-fit">
             <Icon name="plus" className="h-4 w-4" />
-            Tạo đơn mới
+            Tạo đơn hàng
           </button>
         )}
       </div>
@@ -277,6 +300,16 @@ export default function OrdersPage() {
         )}
       </div>
       <DetailModal order={detail} onClose={() => setDetail(null)} />
+      <OrderFormModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onCreated={handleCreated}
+      />
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: 'success', message: '' })}
+      />
       {!canManage && (
         <p className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
           <Icon name="shield" className="h-4 w-4" />
