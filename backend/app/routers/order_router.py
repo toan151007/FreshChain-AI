@@ -17,11 +17,23 @@ owned by the procedures, not by this file:
 Prices are MOCK values: the Kaggle dataset has no price column.
 """
 
+import io
 import json
 import secrets
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+import pandas as pd
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
+from fastapi.responses import StreamingResponse
 from pyodbc import Error as PyodbcError
 
 from app.database import DbSession, get_db, map_sqlserver_error
@@ -35,7 +47,7 @@ from app.schemas.order_schema import (
     OrderStatusUpdate,
     OrderUpdate,
 )
-from app.sp_helpers import attach_product, attach_store
+from app.sp_helpers import as_bit, attach_product, attach_store
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -125,6 +137,435 @@ def _next_order_code() -> str:
     """
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     return f"ORD-{stamp}-{secrets.token_hex(2).upper()}"
+
+
+# --------------------------------------------------------------------------
+# Import an order from Excel / CSV
+# --------------------------------------------------------------------------
+# The upload only carries the products and quantities; price and cost come
+# from `products`, exactly like the create-order dialog fills them in. That
+# keeps a spreadsheet from inventing prices the catalogue does not use.
+ORDER_IMPORT_EXTENSIONS = {".csv", ".xlsx", ".xls"}
+ORDER_IMPORT_COLUMNS = ["product_code", "quantity", "discount_percent"]
+MAX_ORDER_IMPORT_BYTES = 5 * 1024 * 1024
+MAX_ORDER_IMPORT_ROWS = 500
+MAX_ORDER_IMPORT_ERRORS = 10
+
+XLSX_MAGIC = b"PK\x03\x04"
+XLS_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+
+
+def _blank(value) -> bool:
+    """True for None, empty string, whitespace and NaN/NaT."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return value.strip() == ""
+    try:
+        return bool(pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
+
+def _as_number(value):
+    """Coerce to float, or None. Accepts 10, '10', 10.0 from Excel."""
+    if _blank(value):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _read_order_file(upload: UploadFile) -> pd.DataFrame:
+    """
+    Decode the upload into a DataFrame.
+
+    Wrong extension, empty body, oversized file and bytes that do not match
+    the extension are all client mistakes, so they return 400 with a
+    Vietnamese message instead of a raw pandas traceback.
+    """
+    name = upload.filename or ""
+    suffix = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name else ""
+
+    if suffix not in ORDER_IMPORT_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Định dạng file '{suffix or name}' không được hỗ trợ. "
+                "Chỉ nhận file .xlsx, .xls hoặc .csv."
+            ),
+        )
+
+    raw = upload.file.read(MAX_ORDER_IMPORT_BYTES + 1)
+    if len(raw) > MAX_ORDER_IMPORT_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "File quá lớn. Kích thước tối đa là "
+                f"{MAX_ORDER_IMPORT_BYTES // (1024 * 1024)} MB."
+            ),
+        )
+    if not raw:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File tải lên đang rỗng.",
+        )
+
+    # Catching a renamed spreadsheet here turns an obscure UnicodeDecodeError
+    # into a message the user can act on.
+    if suffix == ".csv" and raw.startswith(XLSX_MAGIC):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "File có đuôi .csv nhưng nội dung là Excel. "
+                "Hãy đổi tên thành .xlsx hoặc lưu lại đúng định dạng CSV."
+            ),
+        )
+    if suffix == ".xlsx" and not raw.startswith(XLSX_MAGIC):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File có đuôi .xlsx nhưng không phải bảng tính Excel.",
+        )
+    if suffix == ".xls" and not raw.startswith(XLS_MAGIC):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "File có đuôi .xls nhưng không phải bảng tính Excel 97-2003. "
+                "Hãy lưu lại thành .xlsx."
+            ),
+        )
+
+    try:
+        if suffix == ".csv":
+            try:
+                frame = pd.read_csv(
+                    io.BytesIO(raw),
+                    dtype=str,
+                    keep_default_na=False,
+                    encoding="utf-8-sig",
+                )
+            except UnicodeDecodeError:
+                # Excel on a Vietnamese Windows saves CSV as cp1258 by
+                # default; retry with that before giving up.
+                frame = pd.read_csv(
+                    io.BytesIO(raw),
+                    dtype=str,
+                    keep_default_na=False,
+                    encoding="cp1258",
+                )
+        else:
+            frame = pd.read_excel(io.BytesIO(raw), dtype=str)
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Máy chủ thiếu thư viện đọc file .xls. "
+                "Hãy lưu file thành .xlsx hoặc .csv rồi tải lại."
+            ),
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Không đọc được nội dung file: {exc}",
+        ) from exc
+
+    if frame.empty:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File chỉ có dòng tiêu đề, không có dòng dữ liệu nào.",
+        )
+    if len(frame) > MAX_ORDER_IMPORT_ROWS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"File có {len(frame)} dòng, vượt quá giới hạn "
+                f"{MAX_ORDER_IMPORT_ROWS} dòng cho một đơn hàng."
+            ),
+        )
+
+    # Strip header whitespace and normalise 'Product Code' to product_code,
+    # so a hand-made spreadsheet is not rejected over capitalisation.
+    frame.columns = [
+        str(column).strip().lower().replace(" ", "_") for column in frame.columns
+    ]
+    return frame
+
+
+def _check_order_columns(frame: pd.DataFrame) -> None:
+    has_code = "product_code" in frame.columns
+    has_id = "product_id" in frame.columns
+    missing = []
+    if not has_code and not has_id:
+        missing.append("product_code (hoặc product_id)")
+    if "quantity" not in frame.columns:
+        missing.append("quantity")
+
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "File thiếu cột bắt buộc: "
+                + ", ".join(missing)
+                + ". Cột 'discount_percent' là tuỳ chọn "
+                "(mặc định 0%)."
+            ),
+        )
+
+
+def _products_by_code(db: DbSession) -> dict[str, dict]:
+    """Load every product once, keyed by upper-cased product_code."""
+    by_code: dict[str, dict] = {}
+    page = 1
+    while True:
+        sets = db.call(
+            "sp_Products_List",
+            {
+                "Search": None,
+                "CategoryId": None,
+                "IsActive": None,
+                "Page": page,
+                "PageSize": 100,
+            },
+        )
+        rows = sets[1] if len(sets) > 1 else []
+        for row in rows:
+            row = dict(row)
+            by_code[str(row["product_code"]).strip().upper()] = row
+        total = int(sets[0][0]["total"]) if sets and sets[0] else 0
+        if not rows or page * 100 >= total:
+            break
+        page += 1
+    return by_code
+
+
+def _items_from_frame(frame: pd.DataFrame, products: dict[str, dict]) -> list[dict]:
+    """
+    Turn every row into one order line, or collect a Vietnamese error.
+
+    Prices are taken from the catalogue, never from the file: the dialog does
+    the same, so an imported order totals the same as one typed by hand.
+    """
+    items: list[dict] = []
+    errors: list[str] = []
+    seen: dict[int, int] = {}
+    by_id = {int(row["product_id"]): row for row in products.values()}
+
+    for offset, (_, row) in enumerate(frame.iterrows()):
+        # Excel row 1 is the header, so the first data row is row 2 - the
+        # number the user sees in their spreadsheet.
+        row_number = offset + 2
+
+        code = "" if _blank(row.get("product_code")) else str(
+            row.get("product_code")
+        ).strip()
+        product = None
+        if code:
+            product = products.get(code.upper())
+            if product is None:
+                errors.append(
+                    f"Dòng {row_number}: mã sản phẩm '{code}' không tồn tại "
+                    "trong hệ thống."
+                )
+                continue
+        else:
+            raw_id = row.get("product_id")
+            try:
+                product_id = int(float(raw_id))
+            except (TypeError, ValueError):
+                errors.append(
+                    f"Dòng {row_number}: thiếu 'product_code' (hoặc "
+                    "'product_id' không hợp lệ)."
+                )
+                continue
+            product = by_id.get(product_id)
+            if product is None:
+                errors.append(
+                    f"Dòng {row_number}: product_id {product_id} không tồn "
+                    "tại trong hệ thống."
+                )
+                continue
+
+        product_id = int(product["product_id"])
+        label = code or str(product_id)
+
+        if not bool(product.get("is_active", True)):
+            errors.append(
+                f"Dòng {row_number}: sản phẩm '{label}' đã ngừng kinh doanh."
+            )
+            continue
+
+        quantity = _as_number(row.get("quantity"))
+        if quantity is None or quantity <= 0:
+            errors.append(
+                f"Dòng {row_number}: số lượng phải là số lớn hơn 0."
+            )
+            continue
+
+        discount = (
+            0.0
+            if _blank(row.get("discount_percent"))
+            else _as_number(row.get("discount_percent"))
+        )
+        if discount is None or not 0 <= discount <= 100:
+            errors.append(
+                f"Dòng {row_number}: giảm giá phải nằm trong khoảng 0–100%."
+            )
+            continue
+
+        if product_id in seen:
+            errors.append(
+                f"Dòng {row_number}: sản phẩm '{label}' bị lặp lại "
+                f"(đã có ở dòng {seen[product_id]}). Vui lòng gộp thành "
+                "một dòng."
+            )
+            continue
+        seen[product_id] = row_number
+
+        items.append(
+            {
+                "product_id": product_id,
+                "quantity": quantity,
+                "unit_price": float(product.get("selling_price") or 0),
+                "unit_cost": (
+                    None
+                    if product.get("unit_cost") is None
+                    else float(product["unit_cost"])
+                ),
+                "discount_percent": discount,
+            }
+        )
+
+    if errors:
+        shown = errors[:MAX_ORDER_IMPORT_ERRORS]
+        detail = " ".join(shown)
+        if len(errors) > len(shown):
+            detail += f" (còn {len(errors) - len(shown)} lỗi khác)"
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+
+    return items
+
+
+@router.get(
+    "/import-template",
+    summary="Download the CSV template for importing an order",
+)
+def download_order_import_template(db: DbSession = Depends(get_db)) -> StreamingResponse:
+    """
+    Return a ready-to-fill CSV with real product codes.
+
+    Real codes beat placeholders: the user can open the file and upload it
+    back unchanged to see the feature work.
+    """
+    try:
+        sets = db.call(
+            "sp_Products_List",
+            {
+                "Search": None,
+                "CategoryId": None,
+                "IsActive": as_bit(True),
+                "Page": 1,
+                "PageSize": 3,
+            },
+        )
+    except PyodbcError as exc:
+        raise map_sqlserver_error(exc) from exc
+
+    rows = sets[1] if len(sets) > 1 else []
+    sample = [
+        {
+            "product_code": row["product_code"],
+            "quantity": 10,
+            "discount_percent": 0,
+        }
+        for row in rows[:2]
+    ]
+    if not sample:
+        sample = [{"product_code": "SP0001", "quantity": 10, "discount_percent": 0}]
+
+    payload = pd.DataFrame(
+        sample, columns=ORDER_IMPORT_COLUMNS
+    ).to_csv(index=False).encode("utf-8-sig")
+    return StreamingResponse(
+        io.BytesIO(payload),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="mau_tao_don_hang.csv"'
+        },
+    )
+
+
+@router.post(
+    "/import-excel",
+    response_model=OrderDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create an order from an uploaded Excel/CSV file",
+    dependencies=[
+        Depends(require_role("owner", "manager", "staff")),
+        Depends(require_permission("can_manage_order")),
+    ],
+)
+def import_order_from_file(
+    file: UploadFile = File(..., description="Excel (.xlsx/.xls) or CSV file"),
+    store_id: int = Form(..., gt=0),
+    customer_name: str | None = Form(None),
+    db: DbSession = Depends(get_db),
+    current: dict = Depends(get_current_user),
+) -> dict:
+    """
+    Create one order from a spreadsheet.
+
+    The file lists products and quantities only. Prices and costs are read
+    from `products`, the rows are validated in memory, and only then does
+    `sp_Orders_Create` write the header and its lines in one transaction -
+    the same procedure the create-order dialog calls, so an imported order
+    and a hand-typed one cannot diverge.
+    """
+    try:
+        try:
+            store = db.one("sp_Stores_Get", {"StoreId": store_id})
+        except PyodbcError:
+            # `sp_Stores_Get` raises 50001 for a missing id; the form field
+            # is client input, so report it as 400 in Vietnamese rather than
+            # letting the procedure's "Store not found" surface as a 404.
+            store = None
+        if store is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Cửa hàng #{store_id} không tồn tại.",
+            )
+
+        frame = _read_order_file(file)
+        _check_order_columns(frame)
+        products = _products_by_code(db)
+        items = _items_from_frame(frame, products)
+
+        note = f"Nhập từ file {file.filename}" if file.filename else None
+        row = db.one(
+            "sp_Orders_Create",
+            {
+                "OrderCode": _next_order_code(),
+                "StoreId": store_id,
+                "OrderType": "sale",
+                "OrderDate": None,
+                "Status": "pending",
+                "PaymentMethod": None,
+                "CustomerName": (customer_name or "").strip() or None,
+                "UserId": current["user_id"],
+                "Note": note[:2000] if note else None,
+                "ItemsJson": json.dumps(items),
+            },
+        )
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Đã tạo đơn hàng nhưng không đọc lại được dữ liệu.",
+            )
+        return _to_detail(db, row)
+    except HTTPException:
+        raise
+    except PyodbcError as exc:
+        raise map_sqlserver_error(exc) from exc
 
 
 # --------------------------------------------------------------------------

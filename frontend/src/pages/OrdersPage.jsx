@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '../components/common/Icon.jsx'
 import Toast from '../components/common/Toast.jsx'
 import OrderFormModal from '../components/orders/OrderFormModal.jsx'
+import OrderImportModal from '../components/orders/OrderImportModal.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
 import { formatCurrency, formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
@@ -109,6 +110,7 @@ export default function OrdersPage() {
   const [detail, setDetail] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [toast, setToast] = useState({ type: 'success', message: '' })
 
   useEffect(() => {
@@ -164,8 +166,7 @@ export default function OrdersPage() {
    * would hide it and the toast would point at a row the user cannot see.
    * Clear the filters that would hide it, then jump back to page 1.
    */
-  const handleCreated = (order) => {
-    setFormOpen(false)
+  const applyCreatedOrder = (order) => {
     setType((current) => (current === 'purchase' ? '' : current))
     setStatus((current) => (current && current !== 'pending' ? '' : current))
     setPage(1)
@@ -177,6 +178,16 @@ export default function OrdersPage() {
         `${formatNumber(order.items?.length ?? order.line_count ?? 0)} mặt hàng, ` +
         `tổng ${formatCurrency(order.total_amount)}.`,
     })
+  }
+
+  const handleCreated = (order) => {
+    setFormOpen(false)
+    applyCreatedOrder(order)
+  }
+
+  const handleImported = (order) => {
+    setImportOpen(false)
+    applyCreatedOrder(order)
   }
 
   return (
@@ -197,10 +208,16 @@ export default function OrdersPage() {
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Theo dõi đơn bán hàng và đơn nhập hàng trên toàn chuỗi cửa hàng.</p>
         </div>
         {canManage && (
-          <button type="button" onClick={() => setFormOpen(true)} className="btn-primary w-fit">
-            <Icon name="plus" className="h-4 w-4" />
-            Tạo đơn hàng
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setImportOpen(true)} className="btn-secondary w-fit">
+              <Icon name="file" className="h-4 w-4" />
+              Tạo từ Excel
+            </button>
+            <button type="button" onClick={() => setFormOpen(true)} className="btn-primary w-fit">
+              <Icon name="plus" className="h-4 w-4" />
+              Tạo đơn hàng
+            </button>
+          </div>
         )}
       </div>
 
@@ -304,6 +321,11 @@ export default function OrdersPage() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         onCreated={handleCreated}
+      />
+      <OrderImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={handleImported}
       />
       <Toast
         type={toast.type}

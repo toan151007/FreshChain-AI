@@ -242,6 +242,20 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - Đổi Vai trò trong tab Phân quyền tự nạp bộ quyền của vai trò mới (`changeDraftRole`)
       để không ghi đè vai trò mới bằng cờ cũ.
 
+21. **Tạo đơn hàng từ file Excel/CSV (05/12/2026):** trang `/orders` có thêm nút
+    **"Tạo từ Excel"** (`OrderImportModal.jsx`) bên cạnh "Tạo đơn hàng".
+    - File chỉ cần 3 cột: `product_code` (hoặc `product_id`), `quantity`,
+      `discount_percent` (tuỳ chọn). Nhận `.xlsx`, `.xls`, `.csv`, tối đa 5 MB / 500 dòng.
+    - **Đơn giá và giá vốn lấy từ `products`**, không lấy từ file — nhờ vậy đơn nhập
+      từ Excel và đơn gõ tay ra cùng một số tiền.
+    - Modal có dropdown Cửa hàng, ô Tên khách hàng, vùng kéo thả file, nút
+      **"Tải file mẫu"** (CSV mã sản phẩm thật) và bảng mô tả cấu trúc file.
+    - Thành công → Toast xanh + tải lại danh sách + xoá lọc `purchase`/trạng thái khác
+      `pending` để đơn mới hiện ngay; lỗi → chữ đỏ ngay trong modal bằng tiếng Việt.
+    - Backend: `POST /api/v1/orders/import-excel` (multipart) và
+      `GET /api/v1/orders/import-template`, **dùng lại `sp_Orders_Create`** — không thêm
+      procedure, không đổi schema.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -905,6 +919,43 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
   `order_date DESC`). Dọn dữ liệu test bằng `DELETE /api/v1/orders/{id}`
   (`sp_Orders_Delete` xoá dòng hàng trước) — đơn `completed` thì phải xoá bằng SQL.
 
+### Tạo đơn hàng từ file Excel/CSV (05/12/2026)
+
+- **Không thêm procedure, không đổi schema.** Endpoint import dựng `ItemsJson` rồi gọi
+  đúng `sp_Orders_Create` như form gõ tay, nên hai đường tạo đơn không thể lệch nhau.
+- **Giá lấy từ `products`, không lấy từ file.** File chỉ có mã sản phẩm + số lượng +
+  giảm giá; `unit_price = products.selling_price`, `unit_cost = products.unit_cost`.
+  Nếu cho file gửi giá thì một bảng tính sai có thể tạo hoá đơn sai giá.
+- **`sp_Stores_Get` `THROW 50001` khi cửa hàng không tồn tại** → `map_sqlserver_error`
+  biến thành **404 "Store not found"** (tiếng Anh). Vì `store_id` là ô nhập của người
+  dùng nên router **bắt `PyodbcError` và trả 400 tiếng Việt** thay vì để lỗi thô lọt ra.
+- **Route `/import-template` và `/import-excel` phải khai báo TRƯỚC `GET /{order_id}`**,
+  cùng lý do đã gặp ở `/forecasts/latest`: nếu không, `"import-template"` bị parse thành
+  `int` và trả 422.
+- **Kiểm magic bytes trước khi đọc.** `.csv` mà bắt đầu bằng `PK\x03\x04` là file Excel
+  đổi tên; `.xlsx` mà không bắt đầu bằng `PK\x03\x04`, `.xls` mà không bắt đầu bằng
+  `D0 CF 11 E0` → trả 400 kèm hướng dẫn, thay vì để pandas ném lỗi khó hiểu.
+- **CSV đọc `utf-8-sig` rồi fallback `cp1258`.** Excel trên Windows tiếng Việt lưu CSV
+  mặc định theo bảng mã ANSI; chỉ thử `utf-8` sẽ hỏng dấu ở tên sản phẩm/khách hàng.
+- **`.xls` (Excel 97-2003) cần `xlrd`, không phải `openpyxl`.** Đã thêm `xlrd==2.0.2`
+  vào `backend/requirements.txt`; thiếu nó thì `pd.read_excel` báo
+  "Missing optional dependency 'xlrd'" ngay khi người dùng chọn file `.xls`.
+- **Chặn trùng sản phẩm trong file bằng lỗi rõ ràng**, yêu cầu gộp dòng — vì
+  `order_items` có UNIQUE `(order_id, product_id)`. Nếu để DB chặn thì thông báo là
+  `IntegrityError` khó hiểu, còn người dùng chỉ cần cộng hai dòng lại.
+- **Số dòng trong thông báo lỗi là số dòng Excel thật** (`offset + 2`, vì dòng 1 là
+  tiêu đề) — người dùng mở file ra là thấy đúng dòng được nhắc.
+- **`api.js` đặt `Content-Type: application/json` mặc định → axios biến FormData thành
+  JSON.** Vì vậy modal import dùng `fetch` trực tiếp cho cả upload và tải file mẫu, để
+  trình duyệt tự viết `multipart/form-data; boundary=...` và tự nhận `blob`.
+- **Không đọc được file trong trình duyệt test thì copy vào `frontend/public/`** rồi
+  `fetch('/ten_file.xlsx')` để dựng `File` + `DataTransfer` gán vào `input[type=file]`
+  (input là `sr-only` nên không có ref trong accessibility snapshot). Nhớ xoá file tạm
+  khỏi `public/` sau khi test.
+- **Toast chỉ sống ~4,5 giây**; muốn chắc chắn bắt được thì chạy một script async ngay
+  trong page context: bấm Lưu rồi `setTimeout` 100 ms/lần đọc `[role=status]` (đo thật:
+  toast hiện sau **208 ms**). Gọi `evaluate` từng lần bên ngoài thì dễ trượt mất toast.
+
 ## ⛔ Quyết định đã chốt 03/10/2026 — KHÔNG sửa, ghi chú vào Chương 4
 
 ### 1. KHÔNG sửa Chương 2. Giữ nguyên "XGBoost = mô hình chính"
@@ -1040,6 +1091,24 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       ~350 ms, modal đóng, danh sách về trang 1) rồi xoá sạch 6 đơn test
       (DB trở về 17.850 đơn, 0 `order_items` mồ côi). `npm run build` PASS (974,25 kB),
       `npm run lint` 0 error
+- [x] **TẠO ĐƠN HÀNG TỪ FILE EXCEL/CSV (05/12/2026)**: thêm nút "Tạo từ Excel" cạnh
+      "Tạo đơn hàng" ở `/orders` (`components/orders/OrderImportModal.jsx` — dropdown cửa
+      hàng, ô tên khách hàng, vùng kéo thả `.xlsx/.xls/.csv`, nút "Tải file mẫu", bảng mô
+      tả cấu trúc file, lỗi đỏ tiếng Việt trong modal). Backend: `POST
+      /api/v1/orders/import-excel` (multipart, `store_id` bắt buộc, `customer_name` tuỳ
+      chọn) + `GET /api/v1/orders/import-template` (CSV mã sản phẩm thật, UTF-8 BOM);
+      đọc file bằng pandas (magic bytes, `utf-8-sig` → `cp1258`, tối đa 5 MB / 500 dòng),
+      giá và giá vốn lấy từ `products`, rồi gọi lại `sp_Orders_Create` — **không thêm
+      procedure, không đổi schema**. Thêm `xlrd==2.0.2` cho `.xls`; thêm icon `file`,
+      `download`, `upload` vào `Icon.jsx`. Test API: xlsx + csv 2 dòng → 201,
+      `total_amount = 196.500` khớp `SUM(line_total)`; 400 tiếng Việt cho thiếu cột
+      `quantity`, mã `SP9999`, trùng sản phẩm, số lượng âm, file `.txt`, file rỗng, cửa
+      hàng không tồn tại; 401 khi chưa đăng nhập; file mẫu 69 byte đúng 3 cột. Trình
+      duyệt: upload `valid_2_products.xlsx` → Toast "Đã tạo đơn hàng … với 2 mặt hàng,
+      tổng 196.500 đ" sau **208 ms**, đơn #18276 đúng 2 dòng (84.000 + 112.500); upload
+      file thiếu cột → chữ đỏ "File thiếu cột bắt buộc: quantity…"; upload CSV → đơn
+      #18277/#18278. Đã xoá 4 đơn test, DB về **17.850 đơn / 892.499 `order_items` / 0
+      dòng mồ côi**. `npm run build` PASS (982,70 kB), `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

@@ -34,6 +34,9 @@ python-multipart==0.0.32
 # openpyxl: engine doc file .xlsx cho pandas.read_excel().
 # pandas tu chon openpyxl khi khong chi dinh engine.
 openpyxl==3.1.5
+# xlrd: engine doc file .xls (dinh dang Excel 97-2003) cho
+# POST /api/v1/orders/import-excel. openpyxl KHONG doc duoc .xls.
+xlrd==2.0.2
 # Doc CSV va Excel trong router import (app/routers/import_router.py).
 pandas==3.0.6
 
