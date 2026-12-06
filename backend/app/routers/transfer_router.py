@@ -82,13 +82,6 @@ URGENCY_LABELS = {
     "NORMAL": "Bình thường",
 }
 
-# Cau ket theo muc khan cap, de nguoi doc biet phai lam gi tiep theo.
-URGENCY_CLOSING = {
-    "CRITICAL": "Cần chuyển ngay trong hôm nay để tránh đứt gãy nguồn hàng.",
-    "WARNING": "Nên chuyển trong 1-2 ngày tới để giữ mức an toàn.",
-    "NORMAL": "Có thể gom vào chuyến điều chuyển gần nhất.",
-}
-
 # ---------------------------------------------------------------------------
 # Vietnamese wording for the English messages thrown by the transfer
 # procedures. The database stays ASCII (project rule), so translation happens
@@ -229,53 +222,72 @@ def _display_unit(row: dict) -> str:
     return DEFAULT_UNIT
 
 
-def _build_reason(row: dict, urgency: str, numbers: dict) -> str:
+def _build_reason(row: dict, numbers: dict) -> str:
     """
-    Cau giai thich bang tieng Viet co dau cho moi goi y.
+    Cau giai thich ngan gon (vai chu so, khong phai doan van) cho moi goi y.
 
-    Ba ve theo dung thu tu nguoi doc can: tinh trang cua cua hang NHAN (con
-    duoc bao nhieu ngay), tinh trang cua cua hang GUI (du bao nhieu), roi moi
-    den de xuat cu the. Dung "kha nang dap ung" thay cho "so ngay phu" va
-    "muc ban ra" thay cho "nhu cau/ngay" de nguoi khong chuyen mon van hieu.
+    Man hinh khong con hien khoi "Ly do goi y" dai dong: nguoi dung doc the
+    nhan (xem `_build_tags`) la du hieu, con day la cau tom tat de luu vao
+    ghi chu khi tao yeu cau dieu chuyen.
 
-    So lieu qua `_vi_num` nen dau phan cach la dau cham.
+    Truong hop dac biet "noi nhan ban rat chay, noi gui ban rat cham" dung
+    dung cau nghiep vu: day la ly do thuong mai, khong chi la cuu kho thieu.
     """
     unit = numbers["unit"]
     target = numbers["target"]
-    to_stock = numbers["to_stock"]
     to_daily = numbers["to_daily"]
     to_cover = numbers["to_cover"]
-    from_cover = numbers["from_cover"]
     surplus = numbers["surplus"]
     suggested = numbers["suggested"]
     distance = numbers["distance"]
+    from_category = numbers["from_category"]
+    to_category = numbers["to_category"]
 
-    from_name = row["from_store_name"]
-    to_name = row["to_store_name"]
     from_code = row.get("from_store_code") or f"CH{row['from_store_id']}"
     to_code = row.get("to_store_code") or f"CH{row['to_store_id']}"
 
-    parts = [
-        f"{to_name} đang thiếu hụt: khả năng đáp ứng chỉ còn "
-        f"{_vi_num(to_cover, 1)} ngày (tồn {_vi_num(to_stock)} {unit}, "
-        f"mức bán ra {_vi_num(to_daily, 1)} {unit}/ngày).",
-        f"Trong khi {from_name} đang dư: khả năng đáp ứng "
-        f"{_vi_num(from_cover, 1)} ngày, vượt mức {target} ngày khoảng "
-        f"{_vi_num(surplus)} {unit}.",
-    ]
+    if to_category == "HIGH" and from_category == "LOW":
+        return (
+            f"{to_code} đang bán rất chạy mặt hàng này "
+            f"({_vi_num(to_daily, 1)} {unit}/ngày), trong khi {from_code} bán rất chậm "
+            f"({_vi_num(numbers['from_daily'], 1)} {unit}/ngày). "
+            "Nên điều chuyển để tối ưu doanh thu."
+        )
 
-    move = f"Đề xuất chuyển {_vi_num(suggested)} {unit} từ {from_code} sang {to_code}"
+    head = f"{to_code} chỉ còn đủ bán {_vi_num(to_cover, 1)} ngày"
+    body = f"{from_code} dư {_vi_num(surplus)} {unit} so với mức {target} ngày"
+    tail = f"Nên chuyển {_vi_num(suggested)} {unit}"
     if distance is not None:
-        move += f" (cách {_vi_num(distance, 1)} km)"
-    if to_daily > 0:
-        after = (to_stock + suggested) / to_daily
-        move += f", đưa khả năng đáp ứng lên khoảng {_vi_num(after, 1)} ngày."
-    else:
-        move += "."
-    parts.append(move)
+        tail += f" (cách {_vi_num(distance, 1)} km)"
+    return f"{head}; {body}. {tail}."
 
-    parts.append(URGENCY_CLOSING.get(urgency, URGENCY_CLOSING["NORMAL"]))
-    return " ".join(parts)
+
+def _build_tags(row: dict, urgency: str, numbers: dict) -> list[str]:
+    """
+    Nhan ngan gon cho giao dien the (badge). Thu tu co y nghia: muc do khan
+    cap truoc, roi tinh trang ton kho, roi toc do ban cua hai dau.
+
+    Nhan "Ton kho cao" chi hien khi kho gui du tu 2 lan muc phuc vu muc tieu
+    tro len - neu gan cho moi goi y (moi goi y deu du it nhat @TargetDays) thi
+    the nay vo nghia.
+    """
+    tags: list[str] = []
+    if urgency == "CRITICAL":
+        tags.append("Khẩn cấp")
+    elif urgency == "WARNING":
+        tags.append("Cảnh báo")
+
+    if numbers["from_cover"] >= numbers["target"] * 2:
+        tags.append("Tồn kho cao")
+
+    from_code = row.get("from_store_code") or f"CH{row['from_store_id']}"
+    to_code = row.get("to_store_code") or f"CH{row['to_store_id']}"
+
+    if numbers["to_category"] == "HIGH":
+        tags.append(f"Bán rất chạy tại {to_code}")
+    if numbers["from_category"] == "LOW":
+        tags.append(f"Bán chậm tại {from_code}")
+    return tags
 
 
 def _to_read(row: dict) -> dict:
@@ -424,23 +436,27 @@ def transfer_suggestions(
                 else "NORMAL"
             )
 
-        reason = _build_reason(
-            r,
-            urgency,
-            {
-                "unit": unit,
-                "target": target,
-                "from_stock": from_stock,
-                "from_daily": from_daily,
-                "from_cover": from_cover,
-                "to_stock": to_stock,
-                "to_daily": to_daily,
-                "to_cover": to_cover,
-                "surplus": surplus,
-                "suggested": suggested,
-                "distance": distance,
-            },
-        )
+        from_category = (r.get("demand_category_from") or "MEDIUM").upper()
+        to_category = (r.get("demand_category_to") or "MEDIUM").upper()
+
+        numbers = {
+            "unit": unit,
+            "target": target,
+            "from_stock": from_stock,
+            "from_daily": from_daily,
+            "from_cover": from_cover,
+            "to_stock": to_stock,
+            "to_daily": to_daily,
+            "to_cover": to_cover,
+            "surplus": surplus,
+            "suggested": suggested,
+            "distance": distance,
+            "from_category": from_category,
+            "to_category": to_category,
+        }
+
+        reason = _build_reason(r, numbers)
+        tags = _build_tags(r, urgency, numbers)
 
         results.append(
             TransferSuggestion(
@@ -462,6 +478,8 @@ def transfer_suggestions(
                 to_predicted_qty=_f(r["to_predicted_qty"]),
                 to_daily_demand=to_daily,
                 to_days_cover=to_cover,
+                demand_category_from=from_category,
+                demand_category_to=to_category,
                 surplus_qty=surplus,
                 shortage_qty=shortage,
                 suggested_qty=suggested,
@@ -470,6 +488,7 @@ def transfer_suggestions(
                 target_days=target,
                 priority=_priority_for_days(to_cover),
                 reason=reason,
+                tags=tags,
                 transfer_urgency=urgency,
                 urgency_label=_urgency_label(urgency),
                 distance_km=distance,

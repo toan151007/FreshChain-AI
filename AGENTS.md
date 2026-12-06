@@ -321,6 +321,41 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       cả 5 endpoint dashboard đều có `store_id=1`; Rủi ro hao hụt và Cảnh báo vẫn hiện
       đủ 11 lựa chọn.
 
+24. **Gợi ý điều chuyển: Thẻ lý do + tiêu chí tốc độ bán (06/12/2026):** migration
+    `022-smart-transfer-insights.sql` chỉ `CREATE OR ALTER` **`sp_Transfer_SuggestAI`**
+    (không đổi bảng, không thêm procedure).
+    - Thêm **`demand_category_from` / `demand_category_to`** (`HIGH` / `MEDIUM` / `LOW`):
+      so nhu cầu/ngày của từng cửa hàng với **mức trung bình của chính sản phẩm đó trên
+      toàn chuỗi**. `>= 115%` là `HIGH`, `<= 85%` là `LOW`, còn lại `MEDIUM` — nhờ vậy
+      "bán chạy / bán chậm" là tương đối giữa các chi nhánh, không phụ thuộc sản phẩm bán
+      nhiều hay ít tuyệt đối.
+    - **Đẩy `transfer_urgency` lên `CRITICAL`** khi `to = HIGH` và `from = LOW` (nơi nhận
+      bán rất chạy, nơi gửi bán rất chậm) — tiêu chí thương mại, tối ưu doanh thu chứ
+      không chỉ cứu kho thiếu. `ORDER BY` đặt nhóm này lên đầu, rồi mới tới
+      `< 3 ngày` / `<= 7 ngày` / còn lại, sau đó `shortage_qty DESC`, `distance_km ASC`.
+    - Router `transfer_router.py`: `reason` rút từ **~400 ký tự xuống 161–165 ký tự**, ví
+      dụ *"CH03 đang bán rất chạy mặt hàng này (76,1 chai/ngày), trong khi NH02 bán rất
+      chậm (46,2 chai/ngày). Nên điều chuyển để tối ưu doanh thu."*; trường hợp thường
+      dùng câu ngắn *"CH05 chỉ còn đủ bán 4,3 ngày; CH01 dư 673 chai so với mức 14 ngày.
+      Nên chuyển 673 chai (cách 10,5 km)."*.
+    - Thêm mảng **`tags`** (`list[str]` trong `TransferSuggestion`), thứ tự cố định: mức
+      khẩn cấp → `Tồn kho cao` (chỉ khi kho gửi đủ từ **2 lần** mức phục vụ mục tiêu, nếu
+      không nhãn này vô nghĩa vì gợi ý nào cũng dư ít nhất `@TargetDays`) → `Bán rất chạy
+      tại <mã>` / `Bán chậm tại <mã>`. FE có fallback tự dựng `tags` từ các cột số nếu
+      gặp payload cache cũ.
+    - `AISuggestionsPanel.jsx`: bỏ khối "Lý do gợi ý" dài, thay bằng hàng badge nhỏ
+      (Khẩn cấp đỏ · Cảnh báo vàng · Tồn kho cao xanh dương · Bán rất chạy xanh lá · Bán
+      chậm tím), câu giải thích đầy đủ nằm ở **tooltip** `title` của hàng badge. Bỏ hàm
+      `ReasonText` và biến thể badge mức khẩn cấp riêng ở đầu thẻ (đã nằm trong `tags`).
+    - Đo thật `GET /api/v1/transfers/suggestions?target_days=14&limit=20&model_name=prophet`:
+      **20 gợi ý = 8 CRITICAL + 9 WARNING + 3 NORMAL**, cả 8 CRITICAL đều là cặp
+      `LOW → HIGH` (phủ 1,08–11,62 ngày, tức có cặp vượt 7 ngày vẫn CRITICAL đúng thiết
+      kế); dòng đầu `SP0025` NH02 → CH03 · 1,08 ngày phủ · thiếu 983 · chuyển 122,667
+      (hiển thị 123) · 9,9 km · tags `["Khẩn cấp","Bán rất chạy tại CH03","Bán chậm tại
+      NH02"]`.
+    - `npm run lint` exit 0 (chỉ còn warning `set-state-in-effect` có sẵn), `npm run build`
+      PASS (986,91 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -498,7 +533,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 sau file hướng dẫn.
+- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/convert_seed_to_sqlserver.py` (sinh `database/02-seed/seed-sqlserver.sql`) rồi `python scripts/load_sqlserver_data.py`. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (khôi phục `ON DELETE CASCADE` của PostgreSQL). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
@@ -703,8 +738,8 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **`reason` do router Python viết thành 4 câu** (tình trạng kho nhận → kho gửi →
   khuyến nghị kèm km và mức phủ sau khi chuyển → câu kết theo urgency). Đo thực tế
   **389–407 ký tự**, cộng tiền tố `[Gợi ý AI · Khẩn cấp] ` vẫn dưới `max_length=500`
-  của `TransferCreate.reason` — nếu sau này thêm câu, phải nâng giới hạn hoặc cắt bớt,
-  không thì `POST /transfers` trả 422.
+  của `TransferCreate.reason`. **Từ 06/12/2026 (migration 022) đã rút còn 161–165 ký
+  tự** — xem mục dưới.
 - **Số lượng hiển thị phải làm tròn ở CẢ HAI nơi.** `suggested_qty` là `DECIMAL(15,3)`
   (vd `122.667`); `formatNumber` mặc định 1 chữ số thập phân nên thẻ hiện "122,7 chai"
   trong khi `_vi_num(..., 0)` trong lý do và ô Số lượng của form đều là **123**. Đã
@@ -716,6 +751,34 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
   ước "SQL ASCII, tiếng Việt ở Python".
 - **Icon `pin` được thêm vào `components/common/Icon.jsx`** cho chip khoảng cách; bộ
   icon hiện tại là inline SVG, thêm icon mới chỉ cần thêm một entry vào `ICONS`.
+
+### Gợi ý điều chuyển: thẻ lý do + tốc độ bán (06/12/2026)
+
+- **Migration `022-smart-transfer-insights.sql` không thêm bảng/procedure**, chỉ
+  `CREATE OR ALTER sp_Transfer_SuggestAI` nên DB vẫn **95 Stored Procedure**.
+- **`demand_category_*` là chỉ số TƯƠNG ĐỐI, không phải ngưỡng tuyệt đối.** Mẫu số là
+  nhu cầu/ngày trung bình của **chính sản phẩm đó trên tất cả cửa hàng** (`>= 115%` →
+  `HIGH`, `<= 85%` → `LOW`). Nếu so với ngưỡng tuyệt đối thì sản phẩm bán 800/ngày sẽ
+  "HIGH" ở mọi chi nhánh và nhãn mất ý nghĩa — đúng bài học của chỉ số mùa vụ.
+- **Nhóm `to = HIGH AND from = LOW` lên `CRITICAL` bất kể số ngày phủ.** Vì vậy có cặp
+  phủ 11,62 ngày vẫn CRITICAL (bản chất là cơ hội doanh thu, không phải nguy cơ thiếu
+  hàng). Đừng "sửa" thành chỉ dựa trên `days_cover` khi viết báo cáo.
+- **`ORDER BY` lặp lại đúng biểu thức `CASE`** thay vì dùng alias `transfer_urgency`
+  (câu có `TOP` không dùng alias trong `ORDER BY` được).
+- **`tags` dựng ở router, không ở SQL**, để SQL vẫn ASCII và câu tiếng Việt nằm một chỗ.
+  Nhãn "Tồn kho cao" chỉ thêm khi `from_days_cover >= target_days * 2` — mọi gợi ý đều
+  dư ít nhất `@TargetDays`, gắn nhãn cho tất cả thì nhãn vô nghĩa.
+- **`reason` ngắn là câu lưu vào ghi chú khi tạo yêu cầu**, không phải nội dung chính
+  trên thẻ. Đừng đưa lại khối văn dài vào `AISuggestionsPanel`; câu đầy đủ nằm ở
+  tooltip `title` của hàng badge.
+- **FE có fallback dựng `tags` từ các cột số** (`suggestionTags`) cho payload cache cũ
+  chưa có mảng `tags`, tránh thẻ trống sau khi backend mới lên mà trình duyệt còn giữ
+  response cũ.
+- **Màu badge khớp theo tiền tố, không theo chuỗi đầy đủ** (`startsWith`) vì nhãn có
+  kèm mã cửa hàng ("Bán rất chạy tại CH03"); thêm loại nhãn mới thì thêm một entry vào
+  `TAG_TONES`, không cần sửa chỗ render.
+- **`TransferSuggestion.tags` mặc định `[]`**, không phải `None`, để FE không phải kiểm
+  tra null và schema cũ vẫn đọc được.
 
 ### Kế thừa quyền theo vai trò (27/11/2026)
 
@@ -1269,6 +1332,23 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       `?store_id=1`; Dashboard đổi 5 endpoint; Mặt hàng bán chạy 21.165 → 1.893. Phải khởi
       động lại Vite vì cache module cũ báo `StoreFilter is not defined`.
       `npm run build` PASS (985,74 kB), `npm run lint` 0 error
+- [x] **GỢI Ý ĐIỀU CHUYỂN: THẺ LÝ DO + TIÊU CHÍ TỐC ĐỘ BÁN (06/12/2026)**: migration
+      `022-smart-transfer-insights.sql` chỉ `CREATE OR ALTER` **`sp_Transfer_SuggestAI`**
+      — thêm `demand_category_from` / `demand_category_to` (`HIGH` khi nhu cầu/ngày
+      `>= 115%` mức trung bình của cùng sản phẩm trên toàn chuỗi, `LOW` khi `<= 85%`) và
+      **đẩy `transfer_urgency` lên `CRITICAL`** khi nơi nhận `HIGH` còn nơi gửi `LOW`;
+      `ORDER BY` đặt nhóm này lên đầu rồi mới tới số ngày phủ, lượng thiếu, khoảng cách.
+      Router `transfer_router.py` rút `reason` từ ~400 xuống **161–165 ký tự** (câu mẫu
+      "CH03 đang bán rất chạy … trong khi NH02 bán rất chậm … Nên điều chuyển để tối ưu
+      doanh thu.") và trả thêm mảng `tags`; schema `TransferSuggestion` thêm
+      `demand_category_from/to` + `tags: list[str] = []`. `AISuggestionsPanel.jsx` bỏ khối
+      "Lý do gợi ý" dài, thay bằng hàng badge màu (Khẩn cấp đỏ · Cảnh báo vàng · Tồn kho
+      cao xanh dương · Bán rất chạy xanh lá · Bán chậm tím), câu đầy đủ nằm ở tooltip.
+      Đo thật `GET /transfers/suggestions?target_days=14&limit=20&model_name=prophet`:
+      **20 gợi ý = 8 CRITICAL + 9 WARNING + 3 NORMAL**, cả 8 CRITICAL đều `LOW → HIGH`
+      (phủ 1,08–11,62 ngày); dòng đầu `SP0025` NH02 → CH03 · 122,667 (hiển thị 123) ·
+      9,9 km · tags `["Khẩn cấp","Bán rất chạy tại CH03","Bán chậm tại NH02"]`.
+      `npm run build` PASS (986,91 kB), `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

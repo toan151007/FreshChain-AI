@@ -27,15 +27,69 @@ const URGENCY_META = {
   },
 }
 
-const urgencyMeta = (item) =>
-  URGENCY_META[item.transfer_urgency] ?? URGENCY_META.NORMAL
-
 const TARGET_OPTIONS = [
   { value: 7, label: '7 ngày' },
   { value: 14, label: '14 ngày' },
   { value: 21, label: '21 ngày' },
   { value: 30, label: '30 ngày' },
 ]
+
+/* Mau theo nhom nhan do backend tra ve. Dung `startsWith` de nhan co kem ma
+   cua hang ("Bán rất chạy tại CH03") van khop mau, khong phu thuoc ma cu the. */
+const TAG_TONES = [
+  {
+    prefix: 'Khẩn cấp',
+    className:
+      'bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-900',
+  },
+  {
+    prefix: 'Cảnh báo',
+    className:
+      'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900',
+  },
+  {
+    prefix: 'Tồn kho cao',
+    className:
+      'bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900',
+  },
+  {
+    prefix: 'Bán rất chạy',
+    className:
+      'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900',
+  },
+  {
+    prefix: 'Bán chậm',
+    className:
+      'bg-violet-50 text-violet-700 ring-1 ring-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-900',
+  },
+]
+
+const DEFAULT_TAG_TONE =
+  'bg-slate-100 text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
+
+const tagTone = (tag) =>
+  TAG_TONES.find((tone) => String(tag).startsWith(tone.prefix))?.className ?? DEFAULT_TAG_TONE
+
+/* Fallback for an API response cached before migration 022 (no `tags`): build
+   the same labels from the numeric fields so the card never looks empty. */
+function suggestionTags(item) {
+  if (item.tags?.length) return item.tags
+
+  const tags = []
+  if (item.transfer_urgency === 'CRITICAL') tags.push('Khẩn cấp')
+  else if (item.transfer_urgency === 'WARNING') tags.push('Cảnh báo')
+
+  const target = item.target_days || 14
+  if (item.from_days_cover >= target * 2) tags.push('Tồn kho cao')
+
+  if (item.demand_category_to === 'HIGH') {
+    tags.push(`Bán rất chạy tại ${item.to_store_code || 'kho nhận'}`)
+  }
+  if (item.demand_category_from === 'LOW') {
+    tags.push(`Bán chậm tại ${item.from_store_code || 'kho gửi'}`)
+  }
+  return tags
+}
 
 /* Backend resolves the unit from the product name/category; this is only a
    safety net for an old API response that omits it. */
@@ -51,33 +105,29 @@ function CardSkeleton() {
   )
 }
 
-/* Numbers carry the message in a suggestion (quantity, days, distance), so
-   they are bolded instead of leaving the reader to scan a full sentence.
-   Store codes (CH03, Q.3) are NOT bolded: they are identifiers, not figures. */
-const NUMBER_TOKEN = /(\d+(?:[.,]\d+)*)/g
-const LETTER_BEFORE_NUMBER = /[0-9A-Za-zÀ-ỹ]$/u
-const CODE_BEFORE_NUMBER = /[A-Za-zÀ-ỹ]\.$/u
-
-function ReasonText({ text }) {
-  const parts = String(text ?? '').split(NUMBER_TOKEN)
+/* One badge per insight the backend returned. The full sentence explaining the
+   pair is still available as a native tooltip so a reader who wants detail can
+   hover, without the card repeating a whole paragraph every time. */
+function SuggestionTags({ tags, reason }) {
+  if (!tags.length) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
+        Tồn kho cân bằng
+      </span>
+    )
+  }
 
   return (
-    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-      {parts.map((part, index) => {
-        if (index % 2 === 0) return part
-
-        const before = parts[index - 1] || ''
-        if (LETTER_BEFORE_NUMBER.test(before) || CODE_BEFORE_NUMBER.test(before)) {
-          return part
-        }
-
-        return (
-          <strong key={index} className="font-semibold text-slate-800 dark:text-slate-100">
-            {part}
-          </strong>
-        )
-      })}
-    </p>
+    <div className="flex flex-wrap items-center gap-1.5" title={reason || undefined}>
+      {tags.map((tag) => (
+        <span
+          key={tag}
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tagTone(tag)}`}
+        >
+          {tag}
+        </span>
+      ))}
+    </div>
   )
 }
 
@@ -135,7 +185,8 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
               <p className="mt-0.5 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
                 Khả năng đáp ứng là số ngày tồn kho còn đủ bán theo mức bán ra dự báo. Cửa hàng có
                 khả năng đáp ứng dài hơn mức phục vụ mục tiêu được xem là dư, ngắn hơn là thiếu. Hệ
-                thống ghép cặp dư → thiếu và lấy phần nhỏ hơn làm số lượng gợi ý.
+                thống ghép cặp dư → thiếu và lấy phần nhỏ hơn làm số lượng gợi ý. Cặp mà nơi nhận
+                bán rất chạy còn nơi gửi bán rất chậm được đẩy lên mức khẩn cấp để tối ưu doanh thu.
               </p>
             </div>
           </div>
@@ -235,8 +286,8 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {suggestions.map((item) => {
-              const urgency = urgencyMeta(item)
               const unit = item.unit || FALLBACK_UNIT
+              const tags = suggestionTags(item)
               const key = `${item.product_id}-${item.from_store_id}-${item.to_store_id}`
               return (
                 <div key={key} className="card flex flex-col p-4">
@@ -246,10 +297,6 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                         <p className="font-semibold text-slate-900 dark:text-white">{item.product_name}</p>
                         <span className="font-mono text-xs text-slate-400 dark:text-slate-500">
                           {item.product_code}
-                        </span>
-                        <span className={`badge ${urgency.badge}`}>
-                          <span className={`mr-1.5 h-1.5 w-1.5 rounded-full ${urgency.dot}`} />
-                          {item.urgency_label || urgency.label}
                         </span>
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
@@ -279,11 +326,8 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
                     </div>
                   </div>
 
-                  <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                      Lý do gợi ý
-                    </p>
-                    <ReasonText text={item.reason} />
+                  <div className="mt-3">
+                    <SuggestionTags tags={tags} reason={item.reason} />
                   </div>
 
                   <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">

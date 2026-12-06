@@ -131,6 +131,11 @@ class TransferSuggestion(BaseModel):
     to_daily_demand: float
     to_days_cover: float
 
+    # Added with migration 022: selling speed of each side relative to the same
+    # product's average across the chain (HIGH / MEDIUM / LOW).
+    demand_category_from: str | None = None
+    demand_category_to: str | None = None
+
     surplus_qty: float
     shortage_qty: float
     suggested_qty: float
@@ -141,6 +146,9 @@ class TransferSuggestion(BaseModel):
 
     priority: TransferPriority
     reason: str
+    # Short Vietnamese labels rendered as badges by the transfer suggestions
+    # panel ("Khẩn cấp", "Tồn kho cao", "Bán rất chạy tại CH03", ...).
+    tags: list[str] = []
 
     # Added with migration 017: urgency of the RECEIVING store and a simulated
     # distance between the two stores (the schema has no GPS coordinates).
