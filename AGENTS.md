@@ -87,8 +87,8 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
    "Dự báo theo mùa" (`components/forecasts/SeasonalPanel.jsx`). Tab mùa vụ **tự động
    gọi lại API mỗi 5 phút** (`REFRESH_MS = 5 * 60 * 1000`) và hiện đồng hồ đếm ngược,
    giờ cập nhật, nút "Làm mới ngay". Không cần F5.
-10. **Việc còn lại:** nối Dashboard với API thật, tạo đơn hàng mới và hoàn thiện các mẫu
-    báo cáo CSV/XLSX/PDF còn lại. Mục "Đề xuất nhập hàng" **đã bỏ khỏi Sidebar** và thay
+10. **Việc còn lại:** tạo đơn hàng mới (đã xong 05/12/2026) và hoàn thiện các mẫu
+    báo cáo CSV/XLSX/PDF còn lại. Dashboard **đã nối API thật** từ 06/12/2026 (mục 22). Mục "Đề xuất nhập hàng" **đã bỏ khỏi Sidebar** và thay
     bằng trang Báo cáo Hàng hóa (xem mục 17); các endpoint đề xuất nhập hàng ở backend
     vẫn giữ nguyên.
 11. **Tinh giản giao diện + Lọc nhanh cảnh báo (10/11/2026):**
@@ -255,6 +255,31 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - Backend: `POST /api/v1/orders/import-excel` (multipart) và
       `GET /api/v1/orders/import-template`, **dùng lại `sp_Orders_Create`** — không thêm
       procedure, không đổi schema.
+
+22. **Bộ lọc Cửa hàng đồng bộ cho Báo cáo & Phân tích (06/12/2026):** cùng một dropdown
+    "Tất cả chi nhánh" ở góc trên bên phải cho Dashboard, Rủi ro hao hụt và Mặt hàng bán
+    chạy (trang Cảnh báo đã có từ 04/12). Không đổi cấu trúc bảng, không thêm procedure —
+    migration `020-store-filters.sql` chỉ `CREATE OR ALTER` lại 3 procedure đã có.
+    - `sp_Reports_TopSelling` + `@StoreId`: filter áp vào **cả câu fallback
+      `MAX(order_date)`** lẫn câu SELECT, nếu không chọn một cửa hàng không bán được gì
+      trong ngày bán gần nhất của toàn hệ thống sẽ ra bảng rỗng vô lý.
+    - `sp_Dashboard_Overview` + `@StoreId`: doanh thu · đơn hàng · tồn kho · cảnh báo chưa
+      đọc tính lại theo cửa hàng; `total_products` đổi nghĩa thành "số sản phẩm đang có tồn
+      kho ở cửa hàng đó", `total_stores` = 1 (0 nếu id không tồn tại) thay vì đếm cả chuỗi.
+    - `sp_Dashboard_Revenue` + `@StoreId`: filter đặt ở `WHERE`, ngoài `CROSS APPLY` dựng
+      bucket, nên ranh giới ngày/tuần/tháng/năm không đổi — chỉ số bên trong đổi.
+    - `sp_Reports_SpoilageRisk` / `SpoilageSummary`, `sp_Dashboard_TopProducts` /
+      `Expiring` / `AlertsSummary` / `LowStock` **đã có `@StoreId` từ trước**, không sửa.
+    - Router: `store_id: int | None = Query(None, gt=0)` cho `/dashboard/overview`,
+      `/dashboard/revenue`, `/reports/top-selling`; Dashboard gửi **cùng một `scope`** cho
+      cả 5 endpoint (`overview`, `revenue`, `top-products`, `expiring`, `alerts-summary`).
+    - `DashboardPage.jsx` **thôi dùng số mockup**: lần đầu nối API thật (4 thẻ KPI, biểu đồ
+      doanh thu 12 tháng, top sản phẩm, cảnh báo theo loại, bảng lô sắp hết hạn). Khối "Độ
+      chính xác dự báo 30 ngày" vẫn là hằng số của lần huấn luyện nên **không** lọc theo
+      cửa hàng — đã ghi chú ngay trên thẻ.
+    - Đổi cửa hàng ở trang Mặt hàng bán chạy phải `setDate(null)` để API tự chọn ngày bán
+      gần nhất **của cửa hàng đó**; giữ ngày của toàn chuỗi có thể rơi đúng ngày chi nhánh
+      không có đơn.
 
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
@@ -433,7 +458,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 sau file hướng dẫn.
+- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/convert_seed_to_sqlserver.py` (sinh `database/02-seed/seed-sqlserver.sql`) rồi `python scripts/load_sqlserver_data.py`. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (khôi phục `ON DELETE CASCADE` của PostgreSQL). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
@@ -956,6 +981,29 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
   trong page context: bấm Lưu rồi `setTimeout` 100 ms/lần đọc `[role=status]` (đo thật:
   toast hiện sau **208 ms**). Gọi `evaluate` từng lần bên ngoài thì dễ trượt mất toast.
 
+### Bộ lọc cửa hàng cho báo cáo & phân tích (06/12/2026)
+
+- **`@StoreId` phải nằm CUỐI danh sách tham số** (`sp_Reports_TopSelling @Date, @StoreId`).
+  Tham số có default buộc phải đứng cuối; chèn vào giữa làm mọi lời gọi đặt vị trí lệch
+  nghĩa mà không báo lỗi. Router gọi bằng tham số đặt tên nên an toàn.
+- **Fallback ngày của `sp_Reports_TopSelling` cũng phải lọc theo cửa hàng.** Nếu chỉ lọc ở
+  câu SELECT, chọn một chi nhánh không bán được gì trong ngày bán gần nhất của toàn chuỗi
+  sẽ ra bảng rỗng — người dùng tưởng tính năng hỏng. Vì vậy `MAX(o.order_date)` cũng có
+  `(@StoreId IS NULL OR o.store_id = @StoreId)`.
+- **`total_stores` trả 1 (hoặc 0) khi lọc là chủ ý**, không phải lỗi: đang xem phạm vi một
+  cửa hàng thì "số cửa hàng" trong phạm vi là một. `total_products` cũng đổi nghĩa thành
+  số sản phẩm đang có tồn kho ở chi nhánh đó.
+- **`DashboardPage` gửi cùng một object `scope` cho cả 5 endpoint**; nếu chỉ truyền
+  `store_id` cho `/overview` mà quên `/revenue` hay `/expiring` thì các khối trên cùng
+  trang sẽ nói hai chuyện khác nhau.
+- **Dropdown Dashboard nằm trong `div.relative` có icon `box` đè lên** (`pl-9` cho select)
+  để không lệch hàng với badge "Giá mô phỏng"; ba trang còn lại dùng `input` trơn.
+- **Chọn cửa hàng bằng `evaluate` trong lúc test phải chờ danh sách cửa hàng tải xong.**
+  Lúc mới vào trang, `<select>` chỉ có 1 option "Tất cả chi nhánh"; gán `value = '1'` trước
+  khi option tồn tại thì React trả về `""` và trông như bộ lọc không chạy. Dùng native
+  setter `HTMLSelectElement.prototype.value` + `dispatchEvent(new Event('change'))`, và
+  gọi lại lần thứ hai sau khi `options.length` = 11.
+
 ## ⛔ Quyết định đã chốt 03/10/2026 — KHÔNG sửa, ghi chú vào Chương 4
 
 ### 1. KHÔNG sửa Chương 2. Giữ nguyên "XGBoost = mô hình chính"
@@ -1109,6 +1157,26 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       file thiếu cột → chữ đỏ "File thiếu cột bắt buộc: quantity…"; upload CSV → đơn
       #18277/#18278. Đã xoá 4 đơn test, DB về **17.850 đơn / 892.499 `order_items` / 0
       dòng mồ côi**. `npm run build` PASS (982,70 kB), `npm run lint` 0 error
+- [x] **BỘ LỌC CỬA HÀNG ĐỒNG BỘ TRÊN BÁO CÁO & PHÂN TÍCH (06/12/2026)**: migration
+      `020-store-filters.sql` `CREATE OR ALTER` **3 procedure** (`sp_Reports_TopSelling`,
+      `sp_Dashboard_Overview`, `sp_Dashboard_Revenue`) thêm `@StoreId INT = NULL` — không
+      đổi bảng, không thêm procedure; `sp_Reports_SpoilageRisk/SpoilageSummary` và
+      `sp_Dashboard_TopProducts/Expiring/AlertsSummary/LowStock` đã có `@StoreId` từ trước.
+      Router thêm `store_id` cho `/dashboard/overview`, `/dashboard/revenue`,
+      `/reports/top-selling` (spoilage + alerts đã có). `DashboardPage.jsx` **nối API thật
+      lần đầu** (bỏ toàn bộ số mockup): 4 thẻ KPI, biểu đồ doanh thu 12 tháng, top sản phẩm,
+      cảnh báo theo loại, bảng lô sắp hết hạn + dropdown "Tất cả chi nhánh" ở góc trên phải;
+      `TopSellingPage.jsx` thêm dropdown cạnh ô ngày (đổi cửa hàng thì `setDate(null)` để
+      lấy ngày bán gần nhất của chi nhánh đó). Đo thật: `sp_Reports_TopSelling @StoreId=1`
+      ngày 20/11 → **50 sản phẩm · 1.893 đơn vị · 73.852.000 đ** so với toàn chuỗi
+      **21.165 · 817.332.500 đ**; `/dashboard/overview?store_id=1` → 1.785 đơn ·
+      157.944.368.000 đ · 893.767.500 đ tồn kho · 31 cảnh báo (toàn chuỗi 17.850 đơn ·
+      1.746.973.089.000 đ · 275 cảnh báo); `/reports/spoilage/summary?days=30&store_id=1`
+      → 36.142 đơn vị · 934.465.500 đ · 179.692.169,5 đ nguy cơ (toàn chuỗi 331.239 ·
+      8.877.108.500 · 2.122.041.387). Trình duyệt: Dashboard đổi 4 thẻ KPI + 2 biểu đồ, top
+      sản phẩm và bảng lô sắp hết hạn theo chi nhánh; Mặt hàng bán chạy đổi 21.165 → 1.893;
+      Rủi ro hao hụt đổi 331.239 → 36.142 đơn vị; Cảnh báo đổi 275 → "Trang 1 / 2 · Tổng 31
+      cảnh báo". `npm run build` PASS (985,94 kB), `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

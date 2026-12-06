@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useState } from 'react'
+
 import {
   Area,
   AreaChart,
@@ -12,182 +14,241 @@ import {
 } from 'recharts'
 
 import Icon from '../components/common/Icon.jsx'
+import Spinner from '../components/common/Spinner.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
-import { formatCurrency, formatCompactCurrency } from '../utils/format.js'
+import api from '../services/api.js'
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  formatNumber,
+  getErrorMessage,
+} from '../utils/format.js'
 
-/* ------------------------------------------------------------------ */
-/* Static mockup data. The dashboard is wired to the real API in a     */
-/* later step; the numbers below only exist to shape the interface.    */
-/* ------------------------------------------------------------------ */
+const BAR_COLORS = ['#2a5aaa', '#3b7bdb', '#5b95e3', '#8ab4ee', '#c3d8f7']
 
-const REVENUE_BY_MONTH = [
-  { month: 'T1', revenue: 820 },
-  { month: 'T2', revenue: 905 },
-  { month: 'T3', revenue: 1010 },
-  { month: 'T4', revenue: 980 },
-  { month: 'T5', revenue: 1075 },
-  { month: 'T6', revenue: 1160 },
-  { month: 'T7', revenue: 1240 },
-  { month: 'T8', revenue: 1195 },
-  { month: 'T9', revenue: 1280 },
-  { month: 'T10', revenue: 1345 },
-  { month: 'T11', revenue: 1410 },
-  { month: 'T12', revenue: 1520 },
-]
+/* Alert types are stored as ASCII keys; the UI never shows the raw key. */
+const ALERT_TYPE_LABELS = {
+  expired: 'Đã hết hạn',
+  expiring_soon: 'Sắp hết hạn',
+  low_stock: 'Tồn kho thấp',
+  over_stock: 'Tồn kho cao',
+}
 
-const TOP_PRODUCTS = [
-  { name: 'Cà phê sữa', revenue: 148 },
-  { name: 'Kẹo mút', revenue: 132 },
-  { name: 'Sữa chua', revenue: 118 },
-  { name: 'Nước suối', revenue: 104 },
-  { name: 'Khăn ướt', revenue: 96 },
-]
-
-const KPIS = [
-  {
-    label: 'Doanh thu 30 ngày',
-    value: 1420000000,
-    change: '+12,4%',
-    positive: true,
-    hint: 'so với 30 ngày trước',
-    icon: 'reports',
-    tone: 'brand',
-  },
-  {
-    label: 'Giá trị tồn kho',
-    value: 842000000,
-    change: '+3,1%',
-    positive: true,
-    hint: '1.330 lô hàng đang theo dõi',
-    icon: 'inventory',
-    tone: 'sky',
-  },
-  {
-    label: 'Lô sắp hết hạn',
-    value: '37 lô',
-    change: '−8 lô',
-    positive: true,
-    hint: 'trong vòng 7 ngày tới',
-    icon: 'clock',
-    tone: 'amber',
-  },
-  {
-    label: 'Tỷ lệ lãng phí',
-    value: '2,8%',
-    change: '−0,6 điểm phần trăm',
-    positive: true,
-    hint: 'mục tiêu dưới 3,0%',
-    icon: 'leaf',
-    tone: 'rose',
-  },
-]
-
-const ALERTS = [
-  {
-    id: 1,
-    level: 'high',
-    title: '18 lô sữa chua hết hạn trong 3 ngày tới',
-    time: '12 phút trước',
-    store: 'Cửa hàng Quận 1',
-  },
-  {
-    id: 2,
-    level: 'medium',
-    title: 'Nước suối 330ml dưới ngưỡng đặt hàng lại',
-    time: '1 giờ trước',
-    store: 'Cửa hàng Thủ Đức',
-  },
-  {
-    id: 3,
-    level: 'low',
-    title: 'Dự báo tuần tới tăng 9% so với tuần này',
-    time: '3 giờ trước',
-    store: 'Toàn hệ thống',
-  },
-]
-
-const EXPIRING_BATCHES = [
-  { product: 'Sữa chua 500g', batch: 'SC-2401', store: 'Quận 1', days: 2, quantity: 180 },
-  { product: 'Thịt bò', batch: 'TB-1187', store: 'Quận 3', days: 3, quantity: 64 },
-  { product: 'Kem đánh răng', batch: 'KR-0922', store: 'Thủ Đức', days: 5, quantity: 210 },
-  { product: 'Cà phê sữa', batch: 'CF-3310', store: 'Bình Thạnh', days: 6, quantity: 96 },
-]
+const ALERT_SEVERITY_STYLES = {
+  critical: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  high: 'bg-orange-50 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
+  medium: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  low: 'bg-sky-50 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+}
 
 const TONES = {
   brand: {
     icon: 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300',
-    bar: 'bg-brand-500',
   },
   sky: {
     icon: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
-    bar: 'bg-sky-500',
   },
   amber: {
     icon: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-    bar: 'bg-amber-500',
   },
   rose: {
     icon: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
-    bar: 'bg-rose-500',
   },
 }
 
-const ALERT_STYLES = {
-  high: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300',
-  medium: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-  low: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
-}
-
-const BAR_COLORS = ['#2a5aaa', '#3b7bdb', '#5b95e3', '#8ab4ee', '#c3d8f7']
-
-function ChartTooltip({ active, payload, label, unit = '' }) {
+function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800">
       <p className="font-semibold text-slate-700 dark:text-slate-200">{label}</p>
       <p className="mt-0.5 text-brand-600 dark:text-brand-400">
-        {payload[0].value}
-        {unit}
+        {formatCurrency(payload[0].value)}
       </p>
     </div>
   )
 }
 
-function KpiCard({ kpi }) {
-  const tone = TONES[kpi.tone]
-  const isIncrease = kpi.change.startsWith('+')
+function KpiCard({ label, value, hint, icon, tone, loading }) {
+  const style = TONES[tone] || TONES.brand
 
   return (
     <div className="card p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone.icon}`}>
-          <Icon name={kpi.icon} className="h-5 w-5" />
-        </div>
-        <span
-          className={[
-            'badge',
-            kpi.positive
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-              : 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-          ].join(' ')}
-        >
-          <Icon name={isIncrease ? 'arrowUp' : 'arrowDown'} className="h-3 w-3" />
-          {kpi.change}
-        </span>
+      <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${style.icon}`}>
+        <Icon name={icon} className="h-5 w-5" />
       </div>
       <p className="mt-4 whitespace-nowrap text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white">
-        {typeof kpi.value === 'number' ? formatCurrency(kpi.value) : kpi.value}
+        {loading ? '—' : typeof value === 'number' ? formatCurrency(value) : value}
       </p>
-      <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-300">{kpi.label}</p>
-      <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{kpi.hint}</p>
+      <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-300">{label}</p>
+      <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">{hint}</p>
     </div>
   )
+}
+
+function monthLabel(periodStart) {
+  const date = new Date(`${periodStart}T00:00:00`)
+  const month = date.getMonth() + 1
+  const year = String(date.getFullYear()).slice(-2)
+  return `T${month}/${year}`
+}
+
+function shortName(value, max = 20) {
+  const text = String(value ?? '')
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
 export default function DashboardPage() {
   const { user } = useAuth()
   const displayName = user?.full_name || user?.username || 'bạn'
+
+  const [stores, setStores] = useState([])
+  const [storeId, setStoreId] = useState('')
+
+  const [overview, setOverview] = useState(null)
+  const [revenue, setRevenue] = useState([])
+  const [topProducts, setTopProducts] = useState([])
+  const [expiring, setExpiring] = useState([])
+  const [alertSummary, setAlertSummary] = useState(null)
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  /* Reference data: one request, independent of the selected branch. */
+  useEffect(() => {
+    let cancelled = false
+
+    api
+      .get('/stores', { params: { page_size: 100 } })
+      .then((response) => {
+        if (!cancelled) setStores(response.data.items || [])
+      })
+      .catch(() => {
+        if (!cancelled) setStores([])
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError('')
+
+    const scope = storeId ? { store_id: storeId } : {}
+
+    Promise.all([
+      api.get('/dashboard/overview', { params: scope }),
+      api.get('/dashboard/revenue', { params: { ...scope, period: 'month' } }),
+      api.get('/dashboard/top-products', { params: { ...scope, limit: 6 } }),
+      api.get('/dashboard/expiring', { params: { ...scope, days: 7 } }),
+      api.get('/dashboard/alerts-summary', { params: scope }),
+    ])
+      .then(([overviewResponse, revenueResponse, productsResponse, expiringResponse, alertResponse]) => {
+        if (!active) return
+        setOverview(overviewResponse.data)
+        /* Only the last 12 months are drawn: the data spans several years and
+           a 60-point axis is unreadable on a dashboard card. */
+        setRevenue((revenueResponse.data.points || []).slice(-12))
+        setTopProducts(productsResponse.data || [])
+        setExpiring(expiringResponse.data || [])
+        setAlertSummary(alertResponse.data)
+      })
+      .catch((requestError) => {
+        if (!active) return
+        setError(
+          getErrorMessage(
+            requestError,
+            'Không tải được số liệu tổng quan. Vui lòng thử lại.',
+          ),
+        )
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [storeId, reloadKey])
+
+  const storeNameById = useMemo(() => {
+    const map = new Map()
+    stores.forEach((store) => map.set(store.store_id, store.store_name))
+    return map
+  }, [stores])
+
+  const revenueData = useMemo(
+    () =>
+      revenue.map((point) => ({
+        label: monthLabel(point.period_start),
+        revenue: Number(point.revenue || 0),
+      })),
+    [revenue],
+  )
+
+  const productData = useMemo(
+    () =>
+      topProducts.map((product) => ({
+        name: shortName(product.product_name),
+        revenue: Number(product.total_revenue || 0),
+      })),
+    [topProducts],
+  )
+
+  const expiringRows = useMemo(
+    () =>
+      [...expiring]
+        .sort((a, b) => a.days_to_expiry - b.days_to_expiry)
+        .slice(0, 6),
+    [expiring],
+  )
+
+  const alertTypes = useMemo(
+    () =>
+      [...(alertSummary?.by_type || [])]
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 4),
+    [alertSummary],
+  )
+
+  const kpis = [
+    {
+      label: 'Tổng doanh thu',
+      value: overview?.total_revenue ?? 0,
+      hint: `${formatNumber(overview?.total_orders ?? 0)} đơn hàng đã ghi nhận`,
+      icon: 'reports',
+      tone: 'brand',
+    },
+    {
+      label: 'Giá trị tồn kho',
+      value: overview?.total_inventory_value ?? 0,
+      hint: `${formatNumber(overview?.total_products ?? 0)} sản phẩm đang kinh doanh`,
+      icon: 'inventory',
+      tone: 'sky',
+    },
+    {
+      label: 'Lô sắp hết hạn',
+      value: `${formatNumber(expiring.length)} lô`,
+      hint: 'trong vòng 7 ngày tới',
+      icon: 'clock',
+      tone: 'amber',
+    },
+    {
+      label: 'Cảnh báo chưa đọc',
+      value: formatNumber(overview?.total_alerts_unread ?? 0),
+      hint: `${formatNumber(alertSummary?.critical_unread ?? 0)} cảnh báo nghiêm trọng`,
+      icon: 'alerts',
+      tone: 'rose',
+    },
+  ]
+
+  const scopeLabel = storeId
+    ? storeNameById.get(Number(storeId)) || `Cửa hàng #${storeId}`
+    : 'toàn chuỗi'
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -198,87 +259,163 @@ export default function DashboardPage() {
             Xin chào, {displayName} 👋
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Đây là tình hình chuỗi cung ứng trong 30 ngày gần nhất.
+            Tình hình chuỗi cung ứng của {scopeLabel}.
           </p>
         </div>
-        <span className="badge w-fit bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800/60">
-          <Icon name="info" className="h-3.5 w-3.5" />
-          Số liệu minh hoạ giao diện
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="badge w-fit bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:ring-amber-800/60">
+            <Icon name="info" className="h-3.5 w-3.5" />
+            Giá mô phỏng theo nhóm hàng
+          </span>
+
+          <div className="relative">
+            <Icon
+              name="box"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            />
+            <select
+              value={storeId}
+              onChange={(event) => setStoreId(event.target.value)}
+              className="input w-auto min-w-[190px] py-2 pl-9 text-sm"
+              aria-label="Lọc số liệu theo cửa hàng"
+            >
+              <option value="">Tất cả chi nhánh</option>
+              {stores.map((store) => (
+                <option key={store.store_id} value={store.store_id}>
+                  {store.store_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="btn-secondary px-3 py-2"
+            disabled={loading}
+            aria-label="Làm mới số liệu"
+          >
+            {loading ? <Spinner label="" /> : <Icon name="refresh" className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
+
+      {error && (
+        <div className="card flex flex-col items-start gap-2 border border-red-200 p-4 dark:border-red-900/60 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm font-medium text-red-700 dark:text-red-300">
+            <Icon name="warning" className="h-4 w-4" />
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="btn-secondary px-3 py-1.5 text-sm"
+          >
+            <Icon name="refresh" className="h-4 w-4" />
+            Thử lại
+          </button>
+        </div>
+      )}
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {KPIS.map((kpi) => (
-          <KpiCard key={kpi.label} kpi={kpi} />
+        {kpis.map((kpi) => (
+          <KpiCard key={kpi.label} {...kpi} loading={loading && !overview} />
         ))}
       </div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="card p-5 xl:col-span-2">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
-              <h2 className="font-semibold text-slate-900 dark:text-white">Doanh thu theo tháng</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Đơn vị: triệu đồng</p>
-            </div>
-            <span className="badge bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-              <Icon name="arrowUp" className="h-3 w-3" />
-              +18,6% so với năm trước
-            </span>
+          <div className="mb-5">
+            <h2 className="font-semibold text-slate-900 dark:text-white">Doanh thu 12 tháng gần nhất</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {storeId ? `Chi nhánh ${scopeLabel}` : 'Toàn chuỗi cửa hàng'}
+            </p>
           </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={REVENUE_BY_MONTH} margin={{ top: 5, right: 8, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3b7bdb" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#3b7bdb" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<ChartTooltip unit=" triệu đ" />} cursor={{ stroke: '#3b7bdb', strokeDasharray: '4 4' }} />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="#2a5aaa"
-                  strokeWidth={2.5}
-                  fill="url(#revenueGradient)"
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="h-64 w-full" aria-busy={loading}>
+            {revenueData.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={revenueData} margin={{ top: 5, right: 8, left: -8, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#3b7bdb" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#3b7bdb" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                    minTickGap={12}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={56}
+                    tickFormatter={(value) => formatCompactCurrency(value)}
+                  />
+                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#3b7bdb', strokeDasharray: '4 4' }} />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="#2a5aaa"
+                    strokeWidth={2.5}
+                    fill="url(#revenueGradient)"
+                    activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-slate-400 dark:text-slate-500">
+                {loading ? 'Đang tải biểu đồ…' : 'Chưa có đơn hàng trong phạm vi này.'}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="card p-5">
           <div className="mb-5">
             <h2 className="font-semibold text-slate-900 dark:text-white">Top sản phẩm</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Doanh thu tháng này · triệu đồng</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Xếp theo số lượng bán ra</p>
           </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={TOP_PRODUCTS} layout="vertical" margin={{ top: 0, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={82}
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip content={<ChartTooltip unit=" triệu đ" />} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-                <Bar dataKey="revenue" radius={[0, 6, 6, 0]} barSize={16}>
-                  {TOP_PRODUCTS.map((entry, index) => (
-                    <Cell key={entry.name} fill={BAR_COLORS[index % BAR_COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="h-64 w-full" aria-busy={loading}>
+            {productData.length ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={productData} layout="vertical" margin={{ top: 0, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(value) => formatCompactCurrency(value)}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={96}
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
+                  <Bar dataKey="revenue" radius={[0, 6, 6, 0]} barSize={16}>
+                    {productData.map((entry, index) => (
+                      <Cell key={entry.name} fill={BAR_COLORS[index % BAR_COLORS.length]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-slate-400 dark:text-slate-500">
+                {loading ? 'Đang tải biểu đồ…' : 'Chưa có dữ liệu bán hàng.'}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -286,25 +423,38 @@ export default function DashboardPage() {
       {/* Bottom widgets */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="card p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900 dark:text-white">Cảnh báo gần đây</h2>
-            <span className="badge bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300">3 cảnh báo mới</span>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="font-semibold text-slate-900 dark:text-white">Cảnh báo theo loại</h2>
+            <span className="badge bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300">
+              {formatNumber(overview?.total_alerts_unread ?? 0)} chưa đọc
+            </span>
           </div>
-          <ul className="space-y-3">
-            {ALERTS.map((alert) => (
-              <li key={alert.id} className="flex gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${ALERT_STYLES[alert.level]}`}>
-                  <Icon name={alert.level === 'low' ? 'info' : 'warning'} className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium leading-snug text-slate-800 dark:text-slate-100">{alert.title}</p>
-                  <p className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500">
-                    {alert.store} · {alert.time}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {alertTypes.length ? (
+            <ul className="space-y-3">
+              {alertTypes.map((item) => (
+                <li
+                  key={item.alert_type}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                      {ALERT_TYPE_LABELS[item.alert_type] || item.alert_type}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                      {formatNumber(item.unresolved)} chưa xử lý
+                    </p>
+                  </div>
+                  <span className="badge shrink-0 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {formatNumber(item.count)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-500">
+              {loading ? 'Đang tải cảnh báo…' : 'Không có cảnh báo nào.'}
+            </p>
+          )}
         </div>
 
         <div className="card p-5 xl:col-span-2">
@@ -330,33 +480,56 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {EXPIRING_BATCHES.map((batch) => (
-                  <tr key={batch.batch}>
-                    <td className="px-1 py-3 font-medium text-slate-800 dark:text-slate-100">{batch.product}</td>
-                    <td className="px-1 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">{batch.batch}</td>
-                    <td className="px-1 py-3 text-slate-500 dark:text-slate-400">{batch.store}</td>
-                    <td className="px-1 py-3 text-right text-slate-700 dark:text-slate-300">{batch.quantity}</td>
-                    <td className="px-1 py-3 text-right">
-                      <span
-                        className={[
-                          'badge',
-                          batch.days <= 3
-                            ? 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-                            : 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-                        ].join(' ')}
-                      >
-                        {batch.days} ngày
-                      </span>
+                {expiringRows.length ? (
+                  expiringRows.map((batch) => (
+                    <tr key={batch.inventory_id}>
+                      <td className="px-1 py-3 font-medium text-slate-800 dark:text-slate-100">
+                        {batch.product_name}
+                      </td>
+                      <td className="px-1 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
+                        {batch.batch_code || `#${batch.inventory_id}`}
+                      </td>
+                      <td className="px-1 py-3 text-slate-500 dark:text-slate-400">
+                        {storeNameById.get(batch.store_id) || `#${batch.store_id}`}
+                      </td>
+                      <td className="px-1 py-3 text-right text-slate-700 dark:text-slate-300">
+                        {formatNumber(batch.quantity)}
+                      </td>
+                      <td className="px-1 py-3 text-right">
+                        <span
+                          className={[
+                            'badge',
+                            batch.days_to_expiry <= 0
+                              ? ALERT_SEVERITY_STYLES.critical
+                              : batch.days_to_expiry <= 3
+                                ? ALERT_SEVERITY_STYLES.high
+                                : ALERT_SEVERITY_STYLES.medium,
+                          ].join(' ')}
+                        >
+                          {batch.days_to_expiry < 0
+                            ? `Quá ${Math.abs(batch.days_to_expiry)} ngày`
+                            : batch.days_to_expiry === 0
+                              ? 'Hôm nay'
+                              : `${batch.days_to_expiry} ngày`}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="px-1 py-8 text-center text-sm text-slate-400 dark:text-slate-500">
+                      {loading ? 'Đang tải danh sách lô…' : 'Không có lô nào sắp hết hạn trong 7 ngày.'}
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      {/* Forecast summary */}
+      {/* Forecast summary - a fixed result from the training run, not a live
+          figure, so it carries no store filter. */}
       <div className="card overflow-hidden">
         <div className="grid gap-6 p-5 sm:grid-cols-3 sm:items-center">
           <div className="sm:col-span-2">
@@ -376,9 +549,11 @@ export default function DashboardPage() {
           </div>
           <div className="rounded-2xl bg-slate-50 p-4 text-center dark:bg-slate-800/60">
             <p className="text-3xl font-bold tracking-tight text-brand-600 dark:text-brand-400">97/100</p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">cặp sản phẩm × cửa hàng Prophet thắng XGBoost</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              cặp sản phẩm × cửa hàng Prophet thắng XGBoost
+            </p>
             <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
-              {formatCompactCurrency(1420000000)} doanh thu minh hoạ 30 ngày
+              Kết quả huấn luyện, không phụ thuộc bộ lọc cửa hàng
             </p>
           </div>
         </div>

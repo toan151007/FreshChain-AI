@@ -1120,15 +1120,25 @@ def top_selling(
         alias="date",
         description="Sale date (YYYY-MM-DD); defaults to the latest day with sales",
     ),
+    store_id: int | None = Query(
+        None, gt=0,
+        description="Only count sales of this store. Omit for the whole chain.",
+    ),
 ) -> list[TopSellingRow]:
     """
     Products sold on one day, best sellers first.
 
     Without `date` the procedure falls back to the latest day that actually
     has completed sales, so the page opens on data instead of an empty today.
+    With `store_id` that fallback is also per store: a branch may have had
+    no sales on the chain-wide latest day, and an empty page then looks like
+    a bug rather than a quiet day.
     """
     try:
-        rows = db.rows("sp_Reports_TopSelling", {"Date": sale_date})
+        rows = db.rows(
+            "sp_Reports_TopSelling",
+            {"Date": sale_date, "StoreId": store_id},
+        )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
 

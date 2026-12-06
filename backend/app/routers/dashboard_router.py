@@ -51,16 +51,27 @@ def _f(value) -> float:
 
 
 @router.get("/overview", response_model=OverviewResponse, summary="Dashboard totals")
-def dashboard_overview(db: DbSession = Depends(get_db)) -> OverviewResponse:
+def dashboard_overview(
+    db: DbSession = Depends(get_db),
+    store_id: int | None = Query(
+        None, gt=0,
+        description="Restrict every figure to one store. Omit for the whole chain.",
+    ),
+) -> OverviewResponse:
     """
     Headline figures for the home screen, aggregated in one procedure.
 
     `total_revenue` sums `orders.total_amount` directly - summing the same
     column across a join with `order_items` would multiply it by roughly 50,
     one row per product per order.
+
+    With `store_id` the figures narrow to that branch: revenue, inventory
+    value and unread alerts are recalculated in SQL rather than scaled down
+    in Python, and `total_products` becomes the number of products stocked
+    there instead of the whole catalogue.
     """
     try:
-        row = db.one("sp_Dashboard_Overview") or {}
+        row = db.one("sp_Dashboard_Overview", {"StoreId": store_id}) or {}
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
 
@@ -83,6 +94,10 @@ def dashboard_revenue(
         None, ge=1900, le=2999,
         description="Restrict to one calendar year. Omit for all years.",
     ),
+    store_id: int | None = Query(
+        None, gt=0,
+        description="Restrict the series to one store. Omit for the whole chain.",
+    ),
 ) -> RevenueResponse:
     """
     Revenue series grouped into day, week, month or year buckets.
@@ -92,9 +107,15 @@ def dashboard_revenue(
 
     `year=2017` still returns one point per bucket inside 2017; the filter
     narrows the range, it does not collapse the range into a single bucket.
+
+    `store_id` narrows the series to one branch; the bucket boundaries stay
+    the same, only the orders inside them change.
     """
     try:
-        rows = db.rows("sp_Dashboard_Revenue", {"Period": period, "Year": year})
+        rows = db.rows(
+            "sp_Dashboard_Revenue",
+            {"Period": period, "Year": year, "StoreId": store_id},
+        )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
 
