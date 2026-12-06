@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
 import Spinner from '../components/common/Spinner.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import api from '../services/api.js'
 import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
 
@@ -202,25 +203,13 @@ export default function AlertsPage() {
               aria-label="Tìm cảnh báo theo tên sản phẩm hoặc cửa hàng"
             />
           </div>
-          <div className="relative lg:w-64">
-            <Icon
-              name="box"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            />
-            <select
-              value={storeId}
-              onChange={(event) => setStoreId(event.target.value)}
-              className="input pl-10"
-              aria-label="Lọc theo cửa hàng"
-            >
-              <option value="">Tất cả cửa hàng</option>
-              {stores.map((store) => (
-                <option key={store.store_id} value={store.store_id}>
-                  {store.store_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <StoreFilter
+            value={storeId}
+            onChange={setStoreId}
+            stores={stores}
+            className="lg:w-64"
+            minWidthClass="min-w-[190px] w-full"
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

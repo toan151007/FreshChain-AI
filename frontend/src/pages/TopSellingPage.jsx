@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import ReportTabs from '../components/reports/ReportTabs.jsx'
 import api from '../services/api.js'
 import {
@@ -112,7 +113,6 @@ export default function TopSellingPage() {
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
 
-  const [stores, setStores] = useState([])
   const [storeId, setStoreId] = useState('')
 
   const [searchOpen, setSearchOpen] = useState(false)
@@ -120,25 +120,6 @@ export default function TopSellingPage() {
   const [filterOpen, setFilterOpen] = useState(false)
   const [sortBy, setSortBy] = useState('quantity')
   const [limit, setLimit] = useState('all')
-
-  /* Store list for the filter. A failure here only leaves the dropdown
-     empty; the report itself still loads for the whole chain. */
-  useEffect(() => {
-    let cancelled = false
-
-    api
-      .get('/stores', { params: { page_size: 100 } })
-      .then((response) => {
-        if (!cancelled) setStores(response.data.items || [])
-      })
-      .catch(() => {
-        if (!cancelled) setStores([])
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -359,31 +340,17 @@ export default function TopSellingPage() {
 
       <div className="card p-3 sm:p-5">
         <div className="mb-3 flex items-center justify-end gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-          <label
-            htmlFor="top-selling-store"
-            className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
-          >
-            <Icon name="box" className="h-4 w-4" />
-            Cửa hàng
-          </label>
-          <select
+          <StoreFilter
             id="top-selling-store"
             value={storeId}
-            onChange={(event) => {
-              setStoreId(event.target.value)
+            onChange={(next) => {
+              setStoreId(next)
               /* Let the API pick that branch's latest day with sales: keeping
                  the chain-wide date can land on a day the branch had no order. */
               setDate(null)
             }}
-            className="input w-auto max-w-[190px] py-1.5 text-sm"
-          >
-            <option value="">Tất cả chi nhánh</option>
-            {stores.map((store) => (
-              <option key={store.store_id} value={store.store_id}>
-                {store.store_name}
-              </option>
-            ))}
-          </select>
+            minWidthClass="min-w-[190px] max-w-[240px]"
+          />
         </div>
 
         <div className="flex items-center justify-between gap-2">

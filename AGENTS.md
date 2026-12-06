@@ -281,6 +281,46 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       gần nhất **của cửa hàng đó**; giữ ngày của toàn chuỗi có thể rơi đúng ngày chi nhánh
       không có đơn.
 
+23. **Bộ lọc Cửa hàng cho Dự báo + component dùng chung (06/12/2026):** hoàn tất việc
+    đồng bộ bộ lọc cho **toàn bộ** trang phân tích. Không đổi cấu trúc bảng — migration
+    `021-forecast-store-filter.sql` chỉ `CREATE OR ALTER` **1 procedure**.
+    - `sp_Forecasts_Seasonal` + `@StoreId INT = NULL`: filter đặt ngay ở bước dựng
+      `#tagged`, nên mọi bảng tạm phía sau đều thu hẹp theo cửa hàng. Chỉ số mùa vụ được
+      **tính lại trong phạm vi cửa hàng** (tỷ trọng sản phẩm ÷ tỷ trọng của chính cửa
+      hàng đó), nên top "nên nhập / nên tránh" phản ánh đúng chi nhánh đang xem. Đo thật:
+      mùa Đông toàn chuỗi top 1 là "Bong bien sang" (1,0065) còn CH Q.3 top 1 là
+      "Nuoc tang rut" (1,0147).
+    - `sp_Forecasts_Latest` đã có `@StoreId` từ migration `014`, `sp_Reports_TopSelling`
+      có từ `020` — file `021` chỉ ghi chú lại, không viết lại.
+    - `services/seasonal.py`: `_CACHE` đổi từ 1 ô sang **dict theo `store_id`**
+      (`{None: {...}, 1: {...}}`) vì payload của mỗi cửa hàng khác nhau; cache vẫn 300
+      giây. `get_seasonal(db, force=..., store_id=...)`; `method` được nối thêm câu
+      `STORE_METHOD_NOTE` khi có lọc cửa hàng.
+    - `forecast_router.py`: `GET /forecasts/seasonal?store_id=` (mới) và
+      `/forecasts/latest?store_id=` (đã có từ trước).
+    - **Component dùng chung `frontend/src/components/common/StoreFilter.jsx`**: dropdown
+      "Tất cả cửa hàng" + danh sách, tự tải `/stores?page_size=100` **một lần cho cả app**
+      (promise ở module level, chuyển trang không gọi lại). Nhận `value`/`onChange` dạng
+      chuỗi (`''` = toàn chuỗi), nhận thêm `stores` nếu trang đã có danh sách sẵn.
+    - Trang dùng `StoreFilter`: `DashboardPage`, `TopSellingPage`, `SpoilageReportPage`,
+      `AlertsPage`, `ForecastsPage` (tab mới nhất) và `SeasonalPanel` (tab mùa vụ).
+      `SpoilageReportPage`/`AlertsPage` bỏ state + effect tải `/stores` riêng.
+    - `ForecastsPage`: đổi cửa hàng phải `setPage(1)` (10 cặp của một cửa hàng ít hơn một
+      trang, đang ở trang 5 sẽ ra bảng rỗng); `SeasonalPanel` nhận `storeId`/
+      `onStoreChange` từ cha để hai tab dùng chung một lựa chọn, và reset `seasonCode` +
+      khung tải khi đổi cửa hàng.
+    - Đo thật qua API: `/forecasts/latest?store_id=1` → **10 cặp** toàn bộ `store_id=1`
+      (toàn chuỗi 97); `/forecasts/seasonal?store_id=1` → 50 SP × 4 mùa, import/avoid
+      10/10 mỗi mùa, danh sách khác toàn chuỗi; `/reports/top-selling?store_id=1` →
+      **1.893 đơn vị · 73.852.000 đ** (toàn chuỗi 21.165 · 817.332.500 đ);
+      `/dashboard/overview?store_id=1` → 1.785 đơn / 62 lô tồn kho (toàn chuỗi 17.850 /
+      552 lô).
+    - Trình duyệt: dropdown Dự báo 11 lựa chọn → chọn Q.3 thì bảng còn **10 cặp**, biểu
+      đồ còn **10 cột**, tab mùa vụ gọi `/forecasts/seasonal?store_id=1`; Mặt hàng bán
+      chạy 21.165 → 1.893; Dashboard 1.785 đơn + 893.767.500 đ tồn kho + 6 cột biểu đồ,
+      cả 5 endpoint dashboard đều có `store_id=1`; Rủi ro hao hụt và Cảnh báo vẫn hiện
+      đủ 11 lựa chọn.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -458,7 +498,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 sau file hướng dẫn.
+- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/convert_seed_to_sqlserver.py` (sinh `database/02-seed/seed-sqlserver.sql`) rồi `python scripts/load_sqlserver_data.py`. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (khôi phục `ON DELETE CASCADE` của PostgreSQL). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
@@ -1004,6 +1044,40 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
   setter `HTMLSelectElement.prototype.value` + `dispatchEvent(new Event('change'))`, và
   gọi lại lần thứ hai sau khi `options.length` = 11.
 
+### Bộ lọc cửa hàng cho Dự báo + `StoreFilter` dùng chung (06/12/2026)
+
+- **`sp_Forecasts_Seasonal` chỉ cần filter ở `#tagged`.** Mọi bảng tạm phía sau
+  (`#season_days`, `#product_total`, `#product_season`, `#season_total`, `#grand_total`)
+  đều dựng từ `#tagged` nên chỉ số mùa vụ, hạng và số ngày mẫu tự thu hẹp theo cửa hàng —
+  không phải sửa từng câu SELECT.
+- **Chỉ số mùa vụ theo cửa hàng có nghĩa khác toàn chuỗi.** Với toàn chuỗi, mẫu số là tỷ
+  trọng của cả hệ thống; với một cửa hàng, mẫu số là tỷ trọng của chính cửa hàng đó. Vì
+  vậy top "nên nhập" đổi hẳn (mùa Đông: toàn chuỗi "Bong bien sang" 1,0065 → CH Q.3 "Nuoc
+  tang rut" 1,0147). Không được cache chung payload giữa các cửa hàng.
+- **`_CACHE` của `services/seasonal.py` là dict theo `store_id`.** Bản cũ một ô duy nhất
+  sẽ trả nhầm dữ liệu toàn chuỗi cho cửa hàng vừa chọn (hoặc ngược lại) trong 5 phút.
+- **`seasonal.get_seasonal(..., store_id=None)` giữ nguyên chữ ký cũ cho chatbot**
+  (`chat_router.py` gọi `seasonal.get_seasonal(db)` không truyền store) — chatbot vẫn trả
+  lời theo toàn chuỗi.
+- **`StoreFilter` tải `/stores` một lần cho cả app bằng promise ở module level.** Nếu mỗi
+  trang tự gọi, chuyển Dashboard → Báo cáo → Dự báo sẽ có 3 request giống nhau. Promise
+  reset về `null` khi lỗi để lần mount sau thử lại.
+- **`StoreFilter` nhận `value`/`onChange` dạng CHUỖI, không phải event.** Nhờ vậy truyền
+  thẳng `setStoreId` của `useState('')` được; trang nào cần thêm việc (reset trang, reset
+  ngày) thì bọc hàm.
+- **Đổi cửa hàng ở `ForecastsPage` phải `setPage(1)`.** Một cửa hàng chỉ có 10 cặp, đang ở
+  trang 5 mà không reset sẽ gọi trang 5 của tập 10 dòng → bảng rỗng.
+- **Hai tab Dự báo dùng chung một `storeId` ở cha.** `SeasonalPanel` nhận `storeId` +
+  `onStoreChange` từ `ForecastsPage`, nên chọn Q.3 ở tab mới nhất rồi sang tab mùa vụ vẫn
+  là Q.3. Khi đổi cửa hàng, panel reset `seasonCode` và bật lại khung tải để không hiện
+  bảng xếp hạng của chi nhánh trước.
+- **Vite trên Windows giữ module cache cũ sau khi sửa nhiều file liên tiếp** — đã gặp
+  `ReferenceError: StoreFilter is not defined` dù file có `import` đúng và `npm run build`
+  PASS. Khởi động lại `npm run dev` rồi tải lại trang là hết; đừng đi tìm lỗi import.
+- **`/reports/top-selling` trả về MẢNG trần, không bọc `{items}`** (khác các endpoint phân
+  trang). Khi test bằng PowerShell phải đọc `$rows.Count` và `$rows[0].sale_date`, không
+  dùng `$resp.items`.
+
 ## ⛔ Quyết định đã chốt 03/10/2026 — KHÔNG sửa, ghi chú vào Chương 4
 
 ### 1. KHÔNG sửa Chương 2. Giữ nguyên "XGBoost = mô hình chính"
@@ -1177,6 +1251,24 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       sản phẩm và bảng lô sắp hết hạn theo chi nhánh; Mặt hàng bán chạy đổi 21.165 → 1.893;
       Rủi ro hao hụt đổi 331.239 → 36.142 đơn vị; Cảnh báo đổi 275 → "Trang 1 / 2 · Tổng 31
       cảnh báo". `npm run build` PASS (985,94 kB), `npm run lint` 0 error
+- [x] **BỘ LỌC CỬA HÀNG CHO DỰ BÁO + `StoreFilter` DÙNG CHUNG (06/12/2026)**: migration
+      `021-forecast-store-filter.sql` chỉ `CREATE OR ALTER` **`sp_Forecasts_Seasonal`**
+      thêm `@StoreId INT = NULL` (filter ở `#tagged`, chỉ số mùa vụ tính lại trong phạm vi
+      cửa hàng); `sp_Forecasts_Latest` (014) và `sp_Reports_TopSelling` (020) đã có sẵn.
+      `services/seasonal.py` đổi `_CACHE` sang **dict theo `store_id`** (cache 300 giây),
+      `get_seasonal(db, force=..., store_id=...)`; `GET /forecasts/seasonal` nhận
+      `store_id`. Frontend thêm component dùng chung
+      `components/common/StoreFilter.jsx` (tải `/stores` một lần cho cả app) và thay vào
+      DashboardPage, TopSellingPage, SpoilageReportPage, AlertsPage, ForecastsPage +
+      SeasonalPanel (2 tab Dự báo dùng chung `storeId` của trang cha). Đo thật:
+      `/forecasts/latest?store_id=1` → **10 cặp** đều `store_id=1` (toàn chuỗi 97);
+      `/forecasts/seasonal?store_id=1` → top mùa Đông "Nuoc tang rut" 1,0147 (toàn chuỗi
+      "Bong bien sang" 1,0065); `/reports/top-selling?store_id=1` → 1.893 đơn vị ·
+      73.852.000 đ; `/dashboard/overview?store_id=1` → 1.785 đơn · 62 lô tồn kho. Trình
+      duyệt: Dự báo 11 lựa chọn → chọn Q.3 còn **10 cặp / 10 cột biểu đồ**, tab mùa vụ gọi
+      `?store_id=1`; Dashboard đổi 5 endpoint; Mặt hàng bán chạy 21.165 → 1.893. Phải khởi
+      động lại Vite vì cache module cũ báo `StoreFilter is not defined`.
+      `npm run build` PASS (985,74 kB), `npm run lint` 0 error
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

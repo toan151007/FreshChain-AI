@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Icon from '../common/Icon.jsx'
+import StoreFilter from '../common/StoreFilter.jsx'
 import api from '../../services/api.js'
 import { formatDate, formatNumber, getErrorMessage } from '../../utils/format.js'
 
@@ -66,7 +67,7 @@ function ProductRow({ item, tone }) {
  * kích hoạt bằng so sánh mốc thời gian `now >= nextRefresh`. Cách này tránh
  * gọi lặp nhiều lần khi request đang chạy (mỗi giây `now` lại đổi).
  */
-export default function SeasonalPanel() {
+export default function SeasonalPanel({ storeId = '', onStoreChange }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -87,6 +88,13 @@ export default function SeasonalPanel() {
     return () => clearInterval(timer)
   }, [])
 
+  /* Đổi cửa hàng là đổi toàn bộ bảng xếp hạng mùa vụ, nên bỏ dữ liệu cũ và
+     hiện lại khung tải thay vì để bảng của chi nhánh trước đó nằm trên màn hình. */
+  useEffect(() => {
+    hasDataRef.current = false
+    setSeasonCode('')
+  }, [storeId])
+
   /* Gọi API: lần đầu và mỗi khi reloadKey tăng (thủ công hoặc tự động). */
   useEffect(() => {
     let cancelled = false
@@ -97,7 +105,7 @@ export default function SeasonalPanel() {
     setError('')
 
     api
-      .get('/forecasts/seasonal')
+      .get('/forecasts/seasonal', { params: { store_id: storeId || undefined } })
       .then((response) => {
         if (cancelled) return
         hasDataRef.current = true
@@ -121,7 +129,7 @@ export default function SeasonalPanel() {
     return () => {
       cancelled = true
     }
-  }, [reloadKey])
+  }, [storeId, reloadKey])
 
   /* Hết 5 phút thì tự gọi lại, nhưng chỉ một lần cho mỗi chu kỳ. */
   useEffect(() => {
@@ -192,15 +200,23 @@ export default function SeasonalPanel() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setReloadKey((key) => key + 1)}
-          disabled={refreshing}
-          className="btn-secondary w-fit"
-        >
-          <Icon name="refresh" className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Đang làm mới…' : 'Làm mới ngay'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <StoreFilter
+            id="seasonal-store"
+            value={storeId}
+            onChange={onStoreChange}
+            minWidthClass="min-w-[190px]"
+          />
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            disabled={refreshing}
+            className="btn-secondary w-fit"
+          >
+            <Icon name="refresh" className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Đang làm mới…' : 'Làm mới ngay'}
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -320,8 +336,9 @@ export default function SeasonalPanel() {
           </summary>
           <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">{data.method}</p>
           <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
-            Chỉ số 1,000 nghĩa là sản phẩm có tỷ trọng doanh số trong mùa đúng bằng mức chung của toàn hệ thống.
-            Cao hơn 1,000 là mạnh hơn mức chung, thấp hơn là yếu hơn.
+            Chỉ số 1,000 nghĩa là sản phẩm có tỷ trọng doanh số trong mùa đúng bằng mức chung của
+            phạm vi đang xem (toàn chuỗi hoặc một cửa hàng). Cao hơn 1,000 là mạnh hơn mức chung,
+            thấp hơn là yếu hơn.
           </p>
         </details>
       )}

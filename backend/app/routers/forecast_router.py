@@ -91,6 +91,10 @@ def seasonal_forecast(
         False,
         description="Bo qua cache 5 phut va tinh lai tu du lieu lich su",
     ),
+    store_id: int | None = Query(
+        None, gt=0,
+        description="Chi tinh chi so mua vu trong pham vi mot cua hang",
+    ),
 ) -> SeasonalForecast:
     """
     Chia du lieu ban hang lich su theo 4 mua (spring/summer/autumn/winter) va
@@ -100,9 +104,14 @@ def seasonal_forecast(
     phai quet toan bo `order_items`. Frontend tu dong goi lai moi 5 phut, nen
     cache va chu ky refresh trung nhau. Dung `?refresh=true` khi can so moi
     ngay lap tuc.
+
+    `store_id` tinh lai chi so trong pham vi mot cua hang: ty trong san pham
+    chia cho ty trong cua hang do, nen danh sach "nen nhap / nen tranh" phan
+    anh dung chi nhanh dang xem chu khong phai xu huong toan chuoi. Cache duoc
+    tach rieng cho tung cua hang.
     """
     try:
-        payload = seasonal.get_seasonal(db, force=refresh)
+        payload = seasonal.get_seasonal(db, force=refresh, store_id=store_id)
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
     return SeasonalForecast(**payload)

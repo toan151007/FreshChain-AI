@@ -10,6 +10,8 @@ Vi sao phai cache:
   thi moi 5 phut lai co mot phep gom nang.
 - Chatbot cung doc phan tom tat mua vu nay de tra loi, ma chatbot phai nhanh.
 
+Cache tach rieng theo tung cua hang: chi so mua vu cua mot chi nhanh duoc tinh
+lai trong pham vi chi nhanh do, nen khong the dung chung payload voi toan chuoi.
 TTL mac dinh 300 giay (dung bang chu ky auto-refresh cua frontend). Goi
 `force=True` de bo qua cache (nut "Lam moi" tren giao dien).
 """
@@ -44,9 +46,15 @@ METHOD_NOTE = (
     "Xếp hạng lấy 20% cao nhất là nên nhập, 20% thấp nhất là nên hạn chế."
 )
 
+STORE_METHOD_NOTE = (
+    "Khi lọc theo một cửa hàng, chỉ số được tính lại trong phạm vi cửa hàng đó: "
+    "tỷ trọng của sản phẩm chia cho tỷ trọng của chính cửa hàng trong mùa, nên "
+    "thứ hạng phản ánh mặt hàng mạnh/yếu của chi nhánh đang xem."
+)
+
 CACHE_TTL_SECONDS = 300
 
-_CACHE: dict[str, Any] = {"expires_at": 0.0, "payload": None}
+_CACHE: dict[int | None, dict[str, Any]] = {}
 
 
 def current_season(moment: datetime | None = None) -> str:
@@ -90,18 +98,23 @@ def get_seasonal(
     db: DbSession,
     ttl_seconds: int = CACHE_TTL_SECONDS,
     force: bool = False,
+    store_id: int | None = None,
 ) -> dict:
     """
     Tra ve dict da gom theo mua, dung lam response cua API va context chatbot.
+
+    `store_id` loc theo mot cua hang; chi so mua vu duoc tinh lai trong pham vi
+    cua hang do. `None` = toan chuoi (hanh vi cu).
 
     Ket qua rong (chua co du lieu ban hang) van tra ve du 4 mua voi danh sach
     trong, de frontend khong phai xu ly truong hop thieu key.
     """
     now = time.monotonic()
-    if not force and _CACHE["payload"] is not None and now < _CACHE["expires_at"]:
-        return _CACHE["payload"]
+    cached = _CACHE.get(store_id)
+    if not force and cached is not None and now < cached["expires_at"]:
+        return cached["payload"]
 
-    rows = db.rows("sp_Forecasts_Seasonal", {"Season": None})
+    rows = db.rows("sp_Forecasts_Seasonal", {"Season": None, "StoreId": store_id})
 
     grouped: dict[str, list[dict]] = {code: [] for code in SEASON_ORDER}
     data_from: str | None = None
@@ -159,12 +172,14 @@ def get_seasonal(
         "data_from": data_from,
         "data_to": data_to,
         "current_season": today_season,
-        "method": METHOD_NOTE,
+        "method": METHOD_NOTE if store_id is None else f"{METHOD_NOTE} {STORE_METHOD_NOTE}",
         "seasons": seasons,
     }
 
-    _CACHE["payload"] = payload
-    _CACHE["expires_at"] = now + max(0, ttl_seconds)
+    _CACHE[store_id] = {
+        "payload": payload,
+        "expires_at": now + max(0, ttl_seconds),
+    }
     return payload
 
 

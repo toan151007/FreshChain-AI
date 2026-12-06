@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import Icon from '../components/common/Icon.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import SeasonalPanel from '../components/forecasts/SeasonalPanel.jsx'
 import api from '../services/api.js'
 import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
@@ -39,6 +40,7 @@ export default function ForecastsPage() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('latest')
   const [page, setPage] = useState(1)
+  const [storeId, setStoreId] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -50,7 +52,12 @@ export default function ForecastsPage() {
     setError('')
     api
       .get('/forecasts/latest', {
-        params: { page, page_size: PAGE_SIZE, model_name: 'prophet' },
+        params: {
+          page,
+          page_size: PAGE_SIZE,
+          model_name: 'prophet',
+          store_id: storeId || undefined,
+        },
       })
       .then((res) => {
         if (!cancelled) setData(res.data)
@@ -64,7 +71,14 @@ export default function ForecastsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, reloadKey])
+  }, [page, storeId, reloadKey])
+
+  const changeStore = (next) => {
+    setStoreId(next)
+    /* 10 pairs of one store are fewer than one page of the whole chain, so
+       staying on page 5 would show an empty table. */
+    setPage(1)
+  }
 
   const chartData = useMemo(() => {
     return (data.items || [])
@@ -101,12 +115,17 @@ export default function ForecastsPage() {
               : 'Sản phẩm nên nhập nhiều hơn hoặc hạn chế nhập theo từng mùa, tự động làm mới mỗi 5 phút.'}
           </p>
         </div>
-        {tab === 'latest' && (
-          <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="btn-secondary w-fit">
-            <Icon name="refresh" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Tải lại
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {tab === 'latest' && (
+            <>
+              <StoreFilter value={storeId} onChange={changeStore} id="forecast-store" />
+              <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="btn-secondary w-fit">
+                <Icon name="refresh" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                Tải lại
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="card flex flex-wrap gap-1.5 p-1.5">
@@ -133,7 +152,7 @@ export default function ForecastsPage() {
       </div>
 
       {tab === 'seasonal' ? (
-        <SeasonalPanel />
+        <SeasonalPanel storeId={storeId} onStoreChange={setStoreId} />
       ) : (
         <>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">

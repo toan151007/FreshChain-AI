@@ -15,6 +15,7 @@ import {
 
 import Icon from '../components/common/Icon.jsx'
 import Spinner from '../components/common/Spinner.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
 import {
@@ -269,25 +270,7 @@ export default function DashboardPage() {
             Giá mô phỏng theo nhóm hàng
           </span>
 
-          <div className="relative">
-            <Icon
-              name="box"
-              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            />
-            <select
-              value={storeId}
-              onChange={(event) => setStoreId(event.target.value)}
-              className="input w-auto min-w-[190px] py-2 pl-9 text-sm"
-              aria-label="Lọc số liệu theo cửa hàng"
-            >
-              <option value="">Tất cả chi nhánh</option>
-              {stores.map((store) => (
-                <option key={store.store_id} value={store.store_id}>
-                  {store.store_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <StoreFilter value={storeId} onChange={setStoreId} stores={stores} />
 
           <button
             type="button"

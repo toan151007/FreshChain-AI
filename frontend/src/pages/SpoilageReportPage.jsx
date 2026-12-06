@@ -14,6 +14,7 @@ import {
 } from 'recharts'
 
 import Icon from '../components/common/Icon.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import Toast from '../components/common/Toast.jsx'
 import ReportTabs from '../components/reports/ReportTabs.jsx'
 import api from '../services/api.js'
@@ -182,7 +183,6 @@ export default function SpoilageReportPage() {
   const [riskLevel, setRiskLevel] = useState('')
 
   const [categories, setCategories] = useState([])
-  const [stores, setStores] = useState([])
 
   const [summary, setSummary] = useState(null)
   const [rows, setRows] = useState([])
@@ -199,20 +199,18 @@ export default function SpoilageReportPage() {
   const [actionNotice, setActionNotice] = useState('')
   const [toast, setToast] = useState(null)
 
-  /* Category and store lists are reference data; load them once. */
+  /* Category list is reference data; store options are handled by the shared
+     StoreFilter component. */
   useEffect(() => {
     let cancelled = false
-    Promise.all([
-      api.get('/categories', { params: { page_size: 100 } }),
-      api.get('/stores', { params: { page_size: 100 } }),
-    ])
-      .then(([categoryResponse, storeResponse]) => {
+    api
+      .get('/categories', { params: { page_size: 100 } })
+      .then((categoryResponse) => {
         if (cancelled) return
         setCategories(categoryResponse.data.items || [])
-        setStores(storeResponse.data.items || [])
       })
       .catch(() => {
-        /* Filters still work without the option lists. */
+        /* Filters still work without the option list. */
       })
     return () => {
       cancelled = true
@@ -484,19 +482,11 @@ export default function SpoilageReportPage() {
               ))}
             </select>
 
-            <select
+            <StoreFilter
               value={storeId}
-              onChange={(event) => setStoreId(event.target.value)}
-              className="input w-auto min-w-[170px]"
-              aria-label="Lọc theo chi nhánh"
-            >
-              <option value="">Tất cả chi nhánh</option>
-              {stores.map((store) => (
-                <option key={store.store_id} value={store.store_id}>
-                  {store.store_name}
-                </option>
-              ))}
-            </select>
+              onChange={setStoreId}
+              minWidthClass="min-w-[170px]"
+            />
 
             <select
               value={riskLevel}
