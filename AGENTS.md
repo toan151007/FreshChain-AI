@@ -36,7 +36,7 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
 - Cấu hình gửi mail: điền `MAIL_USERNAME`, `MAIL_PASSWORD` (**App Password 16 ký tự**, không phải mật khẩu Gmail), `MAIL_FROM` trong `.env` — xem `backend/.env.example`
 - Chạy AI model: `cd ai-model && jupyter notebook`
 
-> ⚠️ **Dữ liệu PostgreSQL cũ KHÔNG tự chuyển sang SQL Server.** File T-SQL trong
+> ⚠️ **Dữ liệu của giai đoạn đầu KHÔNG tự chuyển sang SQL Server.** File T-SQL trong
 > `HUONG-DAN-CHAY-SSMS.md` chỉ tạo cấu trúc (10 bảng + trigger + view + procedure).
 > Việc nạp lại dữ liệu (912.999 `order_items`, 3.000 `forecasts`…) sẽ làm ở bước sau.
 
@@ -369,7 +369,7 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
 
 ## SQL Rules (BẮT BUỘC TUÂN THỦ)
 
-- **SQL Server / T-SQL**, không dùng cú pháp PostgreSQL (`SERIAL`, `RETURNING`, `::`, `ILIKE`, `ON CONFLICT`…).
+- **SQL Server / T-SQL**, không dùng cú pháp của hệ quản trị khác (`SERIAL`, `RETURNING`, `::`, `ILIKE`, `ON CONFLICT`…).
 - Kiểu dữ liệu: `IDENTITY(1,1)`, `DATETIME2(7)`, `NVARCHAR`/`NVARCHAR(MAX)`, `BIT`, `DECIMAL`.
 - Trước khi viết INDEX / VIEW / PROCEDURE, phải kiểm tra cột đã tồn tại trong CREATE TABLE chưa.
 - KHÔNG tham chiếu cột không tồn tại. Chỉ dùng cột của bảng trong đúng JOIN đó.
@@ -377,7 +377,7 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
 - Nếu có lỗi, sửa ngay, không để lỗi sang task khác.
 - File SQL giữ ASCII (comment tiếng Anh) để chạy được trên Windows PowerShell.
 - Muốn thêm tiếng Việt vào SQL thì dùng cơ chế i18n: lưu KEY, dịch ở `backend/app/i18n/vi.json`.
-- **UNIQUE + NULL:** SQL Server coi nhiều `NULL` là trùng nhau, PostgreSQL thì không. Với cột cho phép NULL (vd `inventory.expiry_date`), dùng **filtered unique index** `WHERE expiry_date IS NOT NULL`.
+- **UNIQUE + NULL:** SQL Server coi nhiều `NULL` là trùng nhau. Với cột cho phép NULL (vd `inventory.expiry_date`), dùng **filtered unique index** `WHERE expiry_date IS NOT NULL`.
 - **Không có `ON DELETE` ghép nhiều đường cascade** và **không cascade trên khoá tự tham chiếu** (`categories.parent_category_id`) — SQL Server báo lỗi 1785. Xử lý bằng Stored Procedure (set NULL cho con trước khi xoá).
 - **Mã lỗi nghiệp vụ** do `THROW` trong procedure (router map sang HTTP):
   `50001` NOT_FOUND → 404 · `50002` DUPLICATE → 409 · `50003` REFERENCED → 409 · `50004` INVALID_STATE → 409 · `50005` INVALID_INPUT → 422.
@@ -393,7 +393,7 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
 | Python | 3.14.7 (pip 26.2.1) |
 | pandas | 3.0.6 |
 | numpy | 2.5.3 |
-| SQLAlchemy | 2.1.2 (chỉ dùng ở giai đoạn PostgreSQL cũ — sẽ bỏ dần) |
+| SQLAlchemy | 2.1.2 (chỉ giữ connection pool cho pyodbc — không dùng ORM) |
 | pyodbc | 5.3.0 |
 | ODBC Driver | 18 for SQL Server |
 | FastAPI | 0.143.0 |
@@ -402,7 +402,7 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
 | pydantic-settings | 2.15.0 |
 | Node.js | v24.15.0 (npm 11.12.1) |
 | SQL Server | 2025 Express (17.0.1000.7) · instance `LAPTOP-I39E3UT2\SQLEXPRESS` · port 1433 |
-| Database | `spoilage_predictor` · 10 bảng · **dữ liệu sẽ nạp lại** (PostgreSQL cũ không tự chuyển) |
+| Database | `spoilage_predictor` · 11 bảng · **dữ liệu sẽ nạp lại** (dữ liệu giai đoạn đầu không tự chuyển) |
 | Xác thực | SQL Server Authentication (`sa`) · mật khẩu nằm trong `.env` cục bộ, KHÔNG commit |
 
 | statsmodels | 0.15.0 (ARIMA) |
@@ -432,12 +432,12 @@ Kiểm tra lại môi trường ML: `python scripts/check_ml_env.py`
 - **Giá trong DB là MÔ PHỎNG theo nhóm hàng** — Kaggle không có cột giá. Chỉ dùng để demo dashboard doanh thu. **Không trình bày như số liệu thật.** Mô hình dự báo chỉ dùng `quantity` nên không ảnh hưởng kết quả.
 - **Nguồn dữ liệu dự báo:** `v_daily_sales` (view, dựng từ `orders` + `order_items`). `inventory_transactions` CHỈ dùng cho phân tích tồn kho, cảnh báo hết hạn, FIFO — **KHÔNG** phải đầu vào dự báo.
 - **Thuật ngữ:** bảng "sales" trong tài liệu = `orders` + `order_items` trong schema
-- **KHÔNG chạy lại `01-schema/02-create-tables.sql` khi DB đã có dữ liệu** — file đó có `DROP TABLE ... CASCADE`. Dùng file trong `database/03-migrations/`.
+- **KHÔNG chạy lại phần tạo bảng trong `database/HUONG-DAN-CHAY-SSMS.md` khi DB đã có dữ liệu** — phần đó có `DROP TABLE` cho cả 11 bảng. Chỉ chạy các file trong `database/03-migrations/` khi cần nâng cấp.
 - **Prophet** = mô hình cơ sở, **XGBoost** = mô hình chính, **ARIMA + trung bình động** = đối chứng
 - **KHÔNG dùng LSTM** trong hệ thống (chỉ trình bày lý thuyết — dữ liệu quá nhỏ)
 - **`expiry_date`** đặt ở `inventory` + `inventory_transactions`, không đặt ở `products`
 - **CHECK constraint** thay vì ENUM (dễ migrate, tương thích cả SQL Server)
-- **Chuyển sang SQL Server (24/10/2026):** toàn bộ schema + Stored Procedure nằm trong `database/HUONG-DAN-CHAY-SSMS.md`. Các file `.sql` PostgreSQL cũ chỉ còn giá trị tham khảo, **KHÔNG chạy lại**.
+- **Chuyển sang SQL Server (24/10/2026):** toàn bộ schema + Stored Procedure nằm trong `database/HUONG-DAN-CHAY-SSMS.md` và các migration `010` → `022`. Đây là **nguồn sự thật duy nhất**; không còn file `.sql` của hệ quản trị cũ trong repo.
 - **100% thao tác dữ liệu qua Stored Procedure** — không ORM, không raw SQL trong router.
 
 ## Cấu hình mô hình dự báo (đã chốt 03/10/2026)
@@ -524,10 +524,10 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 ## Known Issues & Gotchas
 
-> **Lưu ý lịch sử:** các mục trong tiểu mục **"Giai đoạn PostgreSQL (lịch sử)"**
-> bên dưới được ghi trong giai đoạn PostgreSQL. Nhiều mục **không còn áp dụng**
-> (view `v_daily_sales` bản PostgreSQL, sequence, `psycopg2`, `timestamptz`…).
-> Giữ lại để tham khảo lịch sử.
+> **Lưu ý rà soát (07/12/2026):** toàn bộ dự án (code, script, tài liệu, sơ đồ) đã được
+> rà soát và **loại bỏ hoàn toàn dấu vết của các hệ quản trị CSDL và cache không dùng nữa**;
+> hệ thống chỉ dùng **SQL Server + pyodbc + Stored Procedure**. Các mục bên dưới chỉ còn
+> ghi lại bài học kỹ thuật đã áp dụng cho T-SQL.
 
 ### SQL Server (24/10/2026) — mới
 
@@ -535,8 +535,8 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
 - **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
-- **Nạp dữ liệu dev**: `python scripts/convert_seed_to_sqlserver.py` (sinh `database/02-seed/seed-sqlserver.sql`) rồi `python scripts/load_sqlserver_data.py`. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
-- **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (khôi phục `ON DELETE CASCADE` của PostgreSQL). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
+- **Nạp dữ liệu dev**: `python scripts/load_sqlserver_data.py` đọc `database/02-seed/seed-sqlserver.sql` + `datasets/raw/train.csv` và ghi qua Stored Procedure. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
+- **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (thay cho cơ chế xoá dây chuyền tự động của khoá ngoại). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
 - **Bảng `forecasts` hiện có 3.000 dòng = 100 cặp × 30 ngày** (97 cặp `prophet` + 3 cặp `xgboost`, đúng mô hình thắng cuộc của từng cặp). Số cũ 2.820 (94 cặp) là do loader lọc `model == 'prophet'` rồi bỏ thêm 3 cặp — đã sửa 05/11/2026.
 - **`forecasts` PHẢI chứa dự báo TỪNG NGÀY, không phải trung bình tháng chia đều.** Bản cũ trong `scripts/load_sqlserver_data.py` làm `daily = total_predicted / 30`, bịa biên độ ±10% và ghi cứng `rmse/mae/mape = 9,97/7,94/10,43` cho mọi dòng → 30 ngày của một cặp giống hệt nhau, không thể đối chiếu theo ngày. Đã thay bằng `ai-model/scripts/forecast_next_month_sqlserver.py` (sinh `ai-model/outputs/forecasts_30d.csv`). Kiểm tra nhanh: `SELECT COUNT(DISTINCT predicted_quantity) FROM forecasts WHERE product_id=45 AND store_id=1` phải bằng **30**, không phải 1.
 - **`forecast_summary_30d.csv` là snapshot của lần chạy M2 gốc**, giữ nguyên để đối chiếu `total_predicted`; script dự báo mới **không ghi đè** file này. Cột `forecasts.recommended_import_qty` lấy từ snapshot đó — API `/recommendations/import` không đọc cột này mà tự tính lại từ `SUM(predicted_quantity)` + tồn kho.
@@ -900,7 +900,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Hàng chờ trong lúc đổi ngày:** `loading` giữ danh sách cũ ở `opacity-60` thay vì xoá
   trắng, để bấm mũi tên liên tục không bị nháy. Chỉ hiện skeleton khi chưa có dòng nào.
 
-### Giai đoạn PostgreSQL (lịch sử)
+### Bài học giữ lại từ giai đoạn đầu
 
 - Token Antigravity có giới hạn → cần commit thường xuyên.
 - Khi chuyển sang Cursor/OpenCode, PHẢI yêu cầu AI đọc file AGENTS.md trước.
@@ -908,45 +908,45 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Không có bảng `sales`.** Dữ liệu bán hàng nằm ở `orders` + `order_items`.
 - Không ghi mật khẩu database vào bất kỳ file nào trong repo.
 - PowerShell máy này KHÔNG hỗ trợ `&&` — dùng `;`.
-- pgAdmin giữ session thì `DROP DATABASE` bị lỗi → dùng `TRUNCATE`.
+- SSMS đang giữ kết nối thì `DROP DATABASE` bị lỗi → đóng kết nối hoặc `ALTER DATABASE ... SET SINGLE_USER WITH ROLLBACK IMMEDIATE` trước khi drop.
 - **`max_stock` trong seed data KHÔNG cùng thang đo với Kaggle.** Seed đặt `max_stock` 48–300, nhưng nhu cầu thực tế 861–2.793/ngày → `max_stock` chỉ bằng **0,5–3 ngày bán**. Hệ quả: **100/100 cặp bị `max_stock` chặn** khi tính `recommended_import_qty` (nhu cầu thuần 232.397 → đề xuất sau cap chỉ 7.286). Đây là hạn chế dữ liệu, KHÔNG phải lỗi mô hình. Khi viết báo cáo phải nêu rõ.
 - **pandas 3.0**: `pd.DataFrame({"ds": <DataFrame>})` sẽ báo `ValueError: If using all scalar values, you must pass an index` — phải truyền **Series** (`df["sale_date"]`).
 - **FastAPI 0.143 đổi cách `include_router`:** `app.routes` giờ chứa một đối tượng `_IncludedRouter` thay vì flatten từng endpoint vào danh sách. **ĐỪNG kiểm tra `app.routes` để xác nhận router đã đăng ký** — hãy gọi thật qua HTTP (`Invoke-WebRequest http://localhost:8000/health`).
 - **Chạy uvicorn phải `cd backend` trước.** Module import theo đường dẫn tuyệt đối `from app.config import settings`; chạy từ thư mục gốc sẽ báo `ModuleNotFoundError: No module named 'app'`.
-- **File `.env` đã tạo ở thư mục gốc** (có trong `.gitignore`) — backend **và script AI/ML** (`import_kaggle.py`, `train_models.py`, `forecast_next_month.py`) đều đọc từ đó. **KHÔNG chuyển `.env` sang `backend/`** sẽ làm hỏng script AI/ML. Mẫu cấu hình cho người clone repo: `backend/.env.example`.
+- **File `.env` đã tạo ở thư mục gốc** (có trong `.gitignore`) — backend **và script AI/ML** (`live` trong `scripts/`, `ai-model/scripts/train_models.py`, `ai-model/scripts/forecast_next_month_sqlserver.py`) đều đọc từ đó. **KHÔNG chuyển `.env` sang `backend/`** sẽ làm hỏng script AI/ML. Mẫu cấu hình cho người clone repo: `backend/.env.example`.
 - **`CORS_ORIGINS` phải khai báo kiểu `str` + property, KHÔNG dùng `list[str]`.** Biến môi trường luôn là chuỗi; khai báo `list[str]` khiến pydantic chỉ chấp nhận JSON (`["http://..."]`) và báo `ValidationError: Input should be a valid list` khi ai đó viết dạng dấu phẩy — **đúng dạng `backend/.env.example` đang dùng**. Trong `main.py` dùng property **`settings.cors_origins_list`**.
   - `@field_validator(mode="before")` **không cứu được** lỗi này — validator không can thiệp được vào env source của pydantic-settings.
   - Hành vi khi `CORS_ORIGINS=` rỗng: trả `[]` (fail-closed, chặn mọi origin). Muốn dùng mặc định thì **xoá hẳn dòng** khỏi `.env`, đừng để trống.
 - Console Windows dùng cp1252 — khi in chuỗi có dấu tiếng Việt ra terminal sẽ báo `UnicodeEncodeError: charmap`. Thêm `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
 - **Cột NUMERIC trả về `Decimal`, không phải `float`.** Khi so sánh/tính toán phải ép `float(...)` cả hai vế, nếu không sẽ nhận `TypeError: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'`.
-- **`order_items.line_total` là GENERATED COLUMN** → model dùng `Computed(..., persisted=True)`. **Không được gán giá trị** cho cột này khi INSERT/UPDATE, DB tự tính: `round(quantity * unit_price * (1 - discount_percent/100), 2)`.
-- **`categories` có quan hệ tự tham chiếu** (`parent_category_id` → chính nó). Bắt buộc chỉ rõ `remote_side` và `foreign_keys` ở cả hai chiều, nếu không SQLAlchemy sẽ không xác định được quan hệ cha/con.
+- **`order_items.line_total` là computed persisted column** → **không được gán giá trị** cho cột này khi INSERT/UPDATE, SQL Server tự tính: `quantity * unit_price * (1 - discount_percent/100)`.
+- **`categories` có quan hệ tự tham chiếu** (`parent_category_id` → chính nó). SQL Server không cho cascade trên khoá tự tham chiếu, nên `sp_Categories_Delete` phải set `parent_category_id = NULL` cho các con trước khi xoá cha.
 - **Tên nhóm hàng trong DB là tiếng Anh** (`Food`, `Fresh Food`, `Beverages`…), khác với tên tiếng Việt trong tài liệu. Khi viết test đừng đoán tên — query `categories` trước.
-- **Sequence ID có thể trôi khỏi dữ liệu** — đã gặp và đã sửa bằng migration 005. Nguyên nhân: `TRUNCATE ... RESTART IDENTITY` rồi import lại bằng `COPY`/insert **chỉ định khóa chính** → PostgreSQL **không** tự đẩy sequence lên. Mọi `INSERT` sau đó đụng `duplicate key ... already exists`. Chạy `database/03-migrations/005-fix-sequences.sql` sau khi import dữ liệu hàng loạt. Triệu chứng: `products_product_id_seq.last_value = 2` trong khi `MAX(product_id) = 50`.
+- **`IDENTITY` có thể trôi khỏi dữ liệu.** Khi nạp hàng loạt bằng `SET IDENTITY_INSERT ON` rồi insert **chỉ định khoá chính**, SQL Server không tự đẩy giá trị IDENTITY. Nếu IDENTITY đang nhỏ hơn `MAX(id)`, lần INSERT kế tiếp sẽ đụng khoá chính. Sau khi nạp hàng loạt, chạy `DBCC CHECKIDENT('<bang>', RESEED, <max_id>)` cho từng bảng.
 - **Sau `db.commit()`, lỗi phát sinh ở `db.refresh()` không rollback được** — dữ liệu đã ghi vĩnh viễn. Đã gặp: `NameError` ở `db.refresh()` làm POST trả 500 nhưng bản ghi vẫn được tạo. Nếu test thất bại, **kiểm tra dữ liệu thừa** trước khi chạy lại.
 - **Cổng 8000 dễ bị chiếm bởi server cũ** — `Kill-Process` trước khi start lại, nếu không sẽ báo `[winerror 10048] only one usage of each socket address` và test vẫn chạy vào code cũ.
 - **FastAPI khớp route THEO THỨ TỰ khai báo.** Path đặc biệt phải khai báo trước path có tham số: `GET /alerts/unread` **trước** `GET /alerts/{alert_id}`. Nếu đảo, `alert_id: int` sẽ cố parse chuỗi `"unread"` và trả 422 thay vì vào handler. Tương tự `/forecasts/latest` và `/inventory/expiring`.
 - **`alerts` có CHECK `chk_alert_resolved_at`**: `resolved_at` phải khác NULL **khi và chỉ khi** `is_resolved = TRUE`. Khi update phải gán **cả hai cùng lúc** — set riêng cờ sẽ bị DB từ chối với `IntegrityError` khó hiểu.
 - **View `v_expiring_inventory` giới hạn cứng 30 ngày** — trong `WHERE` của nó: `expiry_date <= CURRENT_DATE + 30`. API `/dashboard/expiring` vì thế chặn `days > 30` bằng 422 thay vì âm thầm trả về kết quả không đổi.
-- **Không đọc view bằng `text()` / raw SQL.** Dùng `Table("v_x", Base.metadata, autoload_with=engine)` trong `backend/app/models/views.py` — SQLAlchemy Core reflection, vẫn là `select()`/`group_by()` nên không vi phạm quy tắc "mọi truy vấn qua ORM".
+- **Không đọc view bằng raw SQL trong router.** Mỗi view được bọc trong Stored Procedure (`sp_Dashboard_*`, `sp_Reports_*`); procedure trả result set và router chỉ ánh xạ sang schema.
 - **`SUM(orders.total_amount)` phải đếm trên bảng `orders` đơn lẻ** — cộng cột này sau `JOIN order_items` sẽ nhân lên ~50 lần vì mỗi đơn có ~50 dòng chi tiết (18.260 × 50 ≈ 913.000). Xem GHI-CHU-TIEN-DO.md mục 8c.
-- **`date_trunc` + filter năm:** `period=year` + `year=2017` cho ra **1** điểm (cả năm gộp 1 bucket), không phải 5. Bỏ filter `year` mới được 5 điểm cho 5 năm dữ liệu.
-- **Session dùng `autoflush=False`** (`app/database.py`). Viết xong rồi mới `SELECT` sẽ **không thấy** thay đổi chưa commit. Mọi chỗ tính tổng (`SUM`) phải `db.flush()` trước, nếu không tổng sẽ được tính từ trạng thái cũ.
-- **`db.flush()` phải nằm TRONG `try` bắt `IntegrityError`.** `flush()` mới là chỗ thực sự phát `INSERT`/`UPDATE`, nên vi phạm UNIQUE nổ ra ở đây chứ không ở `commit()`. Đặt ngoài `try` thì client nhận **500** thay vì **409**. Đã gặp đúng lỗi này 3 chỗ ở B6.
-- **`orders.total_amount` / `total_quantity` là cột thường, KHÔNG phải generated column.** Không có gì trong DB tự đồng bộ chúng với `order_items` — chính API phải tính lại bằng `SUM(line_total)` và `SUM(quantity)` sau **mỗi** lần thêm/sửa/xoá dòng hàng. Sửa thiếu bước này là header đơn lệch với dòng của nó ngay lần ghi đầu tiên.
-- **`order_date` là `timestamptz` nhưng dữ liệu nhập theo mốc giờ địa phương +07:00.** `2017-01-01T00:00:00+07:00` = `2016-12-31T17:00:00Z`. Lọc `from_date`/`to_date` bằng mốc **UTC** sẽ **cắt mất 10 đơn** của ngày 01/01 (đúng 1 đơn/cửa hàng). Lọc năm 2017 bằng UTC ra 3.640, bằng +07:00 ra đúng 3.650.
-- **`order_items` có UNIQUE `(order_id, product_id)`.** Thêm lại sản phẩm đã có trong đơn → **409**. Trong `POST /orders`, trùng `product_id` ngay trong payload bị chặn sớm bằng `field_validator` → 422 nêu tên sản phẩm, thay vì để DB trả `IntegrityError` chung chung.
-- **`order_date` mặc định phải là timezone-aware.** Cột là `timestamptz`; truyền `datetime.now()` (naive) sẽ bị PostgreSQL từ chối: *"timestamp with time zone cannot be used with naive datetime"*. Dùng `datetime.now(timezone.utc)`.
+- **Gom theo năm:** `period=year` + `year=2017` cho ra **1** điểm (cả năm gộp 1 bucket), không phải 5. Bỏ filter `year` mới được 5 điểm cho 5 năm dữ liệu.
+- **`DbSession` mở transaction riêng cho mỗi lần ghi.** Procedure `Create` tự `COMMIT` sau khi tính lại tổng, nên router không mở transaction bao ngoài; muốn tính tổng sau khi ghi thì gọi procedure đọc lại dữ liệu thay vì dựa vào trạng thái chưa commit.
+- **Lỗi UNIQUE phải được bắt TRONG `try` quanh lời gọi `db.call(...)`.** Vi phạm ràng buộc nổ ra ngay khi procedure `INSERT`/`UPDATE`, nên `map_sqlserver_error` phải bọc cả lời gọi; đặt ngoài `try` thì client nhận **500** thay vì **409**. Đã gặp đúng lỗi này 3 chỗ ở B6.
+- **`orders.total_amount` / `total_quantity` là cột thường, KHÔNG phải computed column.** Không có gì trong DB tự đồng bộ chúng với `order_items` — `sp_Orders_Create` phải tính lại bằng `SUM(line_total)` và `SUM(quantity)` sau **mỗi** lần thêm/sửa/xoá dòng hàng, trong cùng transaction. Sửa thiếu bước này là header đơn lệch với dòng của nó ngay lần ghi đầu tiên.
+- **`order_date` kiểu `DATETIME2` lưu theo mốc giờ địa phương +07:00, không lưu UTC.** Lọc `from_date`/`to_date` phải dựng mốc ở giờ địa phương; nếu đổi sang mốc UTC sẽ **cắt mất 10 đơn** của ngày 01/01 (đúng 1 đơn/cửa hàng). Lọc năm 2017 bằng UTC ra 3.640, bằng +07:00 ra đúng 3.650.
+- **`order_items` có UNIQUE `(order_id, product_id)`.** Thêm lại sản phẩm đã có trong đơn → **409**. Trong `POST /orders`, trùng `product_id` ngay trong payload bị chặn sớm bằng `field_validator` → 422 nêu tên sản phẩm, thay vì để DB trả lỗi UNIQUE chung chung.
+- **`order_date` mặc định lấy `datetime.now()` theo giờ địa phương** (cột là `DATETIME2`, không có múi giờ). Muốn ghi UTC thì phải quy ước rõ và đổi cả tầng báo cáo, đừng trộn hai loại mốc trong cùng một cột.
 - **Schema KHÔNG đặt `extra="forbid"`** (đã chốt 12/10/2026). Field lạ trong body sẽ bị **bỏ qua âm thầm**, không báo 422. Quyết định giữ nguyên để nhất quán toàn hệ thống. **Hệ quả: gõ sai chính tả tên field (vd `quantitiy`) sẽ không bị phát hiện — phải test kỹ ở tầng frontend.**
 - **`python-multipart` là BẮT BUỘC, không phải tuỳ chọn.** FastAPI khai báo `UploadFile`/`File(...)` mà thiếu nó thì router **lỗi ngay lúc import**, không phải lúc chạy. Đã thêm vào `backend/requirements.txt`.
 - **File `.xlsx` thực chất là file ZIP** (bắt đầu bằng `PK\x03\x04`). Kiểm tra 4 byte đầu giúp bắt lỗi "đổi tên `.csv` nhưng nội dung vẫn là Excel" và trả **400 kèm hướng dẫn**, thay vì để pandas ném `UnicodeDecodeError` khó hiểu.
 - **Chiến lược import: `rollback` (mặc định) hoặc `skip`** qua query param `on_error`. Validate **toàn bộ** trước rồi mới ghi — nếu ghi từng dòng thì không có "trạng thái chưa ghi" nào để so sánh, và file hỏng ở dòng 9.001 sẽ để lại 9.000 dòng.
 - **Validator phải trả về `(values, error)` — nếu `error` là `None` thì `values` BẮT BUỘC khác `None`.** Đã vi phạm đúng điều này ở B7: trả `(None, None)` cho `order_code` trùng → `None` lọt vào writer → **500**. Giờ có chặn phòng thủ trong `_run_import`.
 - **`inventory` UNIQUE `(store_id, product_id, expiry_date)`** và **`products.order_code`/`product_code` UNIQUE.** Phải kiểm tra trùng **cả trong file lẫn với DB**. Trùng với DB → **409** + không ghi gì. Trùng trong file → báo lỗi theo dòng.
-- **Cleanup trong script test phải xoá theo KHÓA CHÍNH (`= ANY(:ids)`), KHÔNG dùng `WHERE ... LIKE 'prefix%'`.** `LIKE` **không khớp `NULL`**, nên bản ghi không có cột chuỗi (vd lô hàng nhập không có `batch_code`) sẽ lọt khỏi cleanup — mà kiểm tra "còn sót dữ liệu test không" cũng viết bằng `LIKE` nên **báo PASS sai**. Bài học từ B7: dùng `created_ids` mà server đã trả về, rồi xác minh lại bằng `count(*) WHERE id > <mốc seed>`.
-- **`v_daily_sales` có `GROUP BY store_id, order_date, product_id` là THỪA — quyết định KHÔNG sửa view (chốt 12/10/2026).** Vì `order_items` UNIQUE `(order_id, product_id)` nên mỗi cặp đơn/sản phẩm chỉ có **đúng 1** dòng — `SUM()` chỉ có thể trả về chính dòng đó. Đọc view tốn một `Sort` + `GroupAggregate` trên 912.999 dòng mà **không đổi kết quả**. Đo: **1.606 ms qua view vs 680 ms join thẳng `order_items`**, tổng tiền khớp từng cent cho cả 7 nhóm. **Lý do không sửa:** đổi view = đổi schema cần migration, đã có workaround, chỉ 2 endpoint bị ảnh hưởng. → **Endpoint cần chi tiết dòng hàng thì join thẳng `order_items`, đừng đọc view.**
-- **Báo cáo nhóm hàng PHẢI dùng `SUM(OrderItem.line_total)`**, không tự tính lại `quantity * unit_price * (1-discount/100)` — để DB tự tính bằng generated column.
-- **Khi lọc theo ngày trên `orders` (timestamptz), dựng mốc bằng `VN_TZ = +07:00`, không dùng UTC.** Endpoint B8 khai báo param là `date` (không phải `datetime`) và tự dựng mốc giữa nửa đêm giờ địa phương — nhờ vậy chuỗi `2017-01-01T00:00:00Z` bị **422** thay vì âm thầm cắt mất 10 đơn.
+- **Cleanup trong script test phải xoá theo KHÓA CHÍNH (`WHERE id IN (...)`), KHÔNG dùng `WHERE ... LIKE 'prefix%'`.** `LIKE` **không khớp `NULL`**, nên bản ghi không có cột chuỗi (vd lô hàng nhập không có `batch_code`) sẽ lọt khỏi cleanup — mà kiểm tra "còn sót dữ liệu test không" cũng viết bằng `LIKE` nên **báo PASS sai**. Bài học từ B7: dùng `created_ids` mà server đã trả về, rồi xác minh lại bằng `count(*) WHERE id > <mốc seed>`.
+- **`v_daily_sales` có `GROUP BY store_id, order_date, product_id` là THỪA — quyết định KHÔNG sửa view (chốt 12/10/2026).** Vì `order_items` UNIQUE `(order_id, product_id)` nên mỗi cặp đơn/sản phẩm chỉ có **đúng 1** dòng — `SUM()` chỉ có thể trả về chính dòng đó. Đọc view tốn thêm một bước sort/aggregate trên 912.999 dòng mà **không đổi kết quả**. Đo: **1.606 ms qua view vs 680 ms join thẳng `order_items`**, tổng tiền khớp từng cent cho cả 7 nhóm. **Lý do không sửa:** đổi view = đổi schema cần migration, đã có workaround, chỉ 2 endpoint bị ảnh hưởng. → **Endpoint cần chi tiết dòng hàng thì join thẳng `order_items`, đừng đọc view.**
+- **Báo cáo nhóm hàng PHẢI dùng `SUM(oi.line_total)`**, không tự tính lại `quantity * unit_price * (1-discount/100)` — để DB tự tính bằng computed column.
+- **Khi lọc theo ngày trên `orders`, dựng mốc bằng giờ địa phương +07:00, không dùng UTC.** Endpoint B8 khai báo param là `date` (không phải `datetime`) và tự dựng mốc giữa nửa đêm giờ địa phương — nhờ vậy chuỗi `2017-01-01T00:00:00Z` bị **422** thay vì âm thầm cắt mất 10 đơn.
 - **⛔ `forecast-vs-actual` KHÔNG tính được MAPE — hạn chế dữ liệu (chốt 12/10/2026).** `forecasts` chỉ phủ **2018-01-01 → 2018-01-30**, còn dữ liệu bán hàng kết thúc **2017-12-31** → **hai khoảng không giao nhau**, `matched_rows = 0`. API trả `mape: null` kèm `message` giải thích, **không** báo số sai. **Khi viết Chương 4 PHẢI nêu rõ điều này — KHÔNG được trình bày như đã đo được độ chính xác trên dữ liệu thật.** Số RMSE/MAE/MAPE 9,97 ở bảng đánh giá 100 cặp là đo trên tập **test nội bộ** của mô hình, là con số khác và không thay thế cho kiểm chứng ngoài mẫu.
 ### ⚠️ Ba đặc tính dữ liệu phải nhớ khi viết test hoặc báo cáo
 
@@ -973,7 +973,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 - **Đơn `completed`/`cancelled` bị khóa 2 chiều.** Không sửa được header, không sửa/xoá được dòng hàng. `completed` **không** quay lại `pending` được (cần bút toán bù trừ chứ không phải đảo trạng thái); `cancelled` thì quay lại `pending` được. **Hệ quả thực tế: không có đường qua API để dọn dữ liệu test của một đơn đã `completed`** — phải xoá bằng SQL.
 - **`passlib` KHÔNG dùng được với `bcrypt` 5.0** (đã thử 12/10/2026). passlib 1.7.4 đọc `bcrypt.__about__.__version__` — thuộc tính đã bị xoá từ bcrypt 4.1+. Nó **nuốt** lỗi `AttributeError` rồi báo sai hoàn toàn: *"password cannot be longer than 72 bytes"* cho một mật khẩu **7 byte**. Thông báo đó sẽ khiến người đọc đi tìm một lỗi không tồn tại. → Dùng thư viện `bcrypt` trực tiếp (`app/security.py`).
 - **JWT PHẢI có claim `type` (`access` / `refresh`).** Thiếu nó thì access token chạy được ở endpoint refresh và ngược lại — vô nghĩa hoá việc có hai vòng đời token. `decode_token()` kiểm tra claim này.
-- **Logout dùng denylist trong RAM** (`jti` → hết hạn), **KHÔNG lưu trong DB.** Hệ quả phải nói rõ: **restart server là mọi token đã logout sống lại.** Chấp nhận được với 1 tiến trình dev; với nhiều tiến trình thì phải chuyển sang Redis hoặc bảng DB.
+- **Logout dùng denylist trong RAM** (`jti` → hết hạn), **KHÔNG lưu trong DB.** Hệ quả phải nói rõ: **restart server là mọi token đã logout sống lại.** Chấp nhận được với 1 tiến trình dev; với nhiều tiến trình thì phải chuyển sang bảng DB dùng chung.
 - **3 user seed ban đầu có `password_hash` = chuỗi placeholder 29 ký tự**, không phải hash → **không mật khẩu nào đăng nhập được**. Đã chạy `scripts/reset_user_passwords.py` để đặt hash bcrypt thật: `owner/Owner@2026`, `manager/Manager@2026`, `staff/Staff@2026` (**chỉ dùng khi phát triển**).
 - **`users.role` là `owner | manager | staff`** — KHÔNG có `admin`. CHECK constraint trong DB là nguồn sự thật.
 - **Đã bảo vệ 28 endpoint ghi (POST/PUT/DELETE)**. Endpoint GET vẫn mở. Chính sách: sản phẩm · cửa hàng · nhóm · dự báo · import · `DELETE alerts` → **owner+manager**; tồn kho · đơn hàng · trạng thái cảnh báo → **mọi user đã đăng nhập**.
@@ -1199,7 +1199,7 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
 - [x] B10: API đề xuất nhập hàng — 3 endpoint (import · expiring · slow-moving)
 - [x] B11: API xuất báo cáo — 4 endpoint × 3 định dạng (CSV · XLSX · PDF)
 - [x] B12: Authentication JWT — login · refresh · me · logout + bảo vệ **28** endpoint ghi
-- [x] **SQL Server BƯỚC 1**: cập nhật AGENTS.md + GHI-CHU-TIEN-DO.md cho migration PostgreSQL → SQL Server (24/10/2026)
+- [x] **SQL Server BƯỚC 1**: cập nhật AGENTS.md + GHI-CHU-TIEN-DO.md cho việc dựng database SQL Server (24/10/2026)
 - [x] **SQL Server BƯỚC 2**: `database/HUONG-DAN-CHAY-SSMS.md` — 10 bảng + index + 6 trigger + 4 view + **49 Stored Procedure** (đã test thật trên SQL Server 2025)
 - [x] **SQL Server BƯỚC 3**: `config.py`/`database.py` dùng pyodbc (`DbSession` + `autocommit`), 18 router gọi Stored Procedure, migration `010` thêm **25 SP** (tổng **74**), nạp lại **912.999 `order_items`** — test HTTP **48/48** đọc + **29/29** ghi PASS (24/10/2026)
 - [x] F1: Setup Frontend React + Tailwind — Login JWT, phân quyền owner/manager vs staff, Dark Mode, Responsive, Dashboard mockup, trang Sản phẩm gọi API thật (24/10/2026)

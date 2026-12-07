@@ -1,7 +1,7 @@
 # HƯỚNG DẪN CHẠY SQL SERVER TRÊN SSMS
 
 > **Cập nhật:** 24/10/2026
-> **Áp dụng cho:** Bước 1 & 2 của việc chuyển database PostgreSQL → SQL Server
+> **Áp dụng cho:** Bước 1 & 2 của việc dựng database SQL Server
 > **Người thực hiện:** bạn (chạy thủ công trên SSMS)
 > **Trạng thái:** file này đã được **test thật** trên SQL Server 2025 Express
 > (instance `LAPTOP-I39E3UT2\SQLEXPRESS`) trước khi bàn giao.
@@ -261,9 +261,9 @@ CREATE TABLE dbo.inventory (
 );
 GO
 
-/* SQL Server treats NULLs as equal in a UNIQUE constraint, while PostgreSQL
-   allows many NULLs. A filtered unique index reproduces the PostgreSQL rule:
-   only batches WITH an expiry date must be unique per store/product. */
+/* SQL Server treats NULLs as equal in a UNIQUE constraint, so a filtered
+   unique index is required to express this rule: only batches WITH an
+   expiry date must be unique per store/product. */
 CREATE UNIQUE INDEX uq_inventory_store_product_expiry
     ON dbo.inventory (store_id, product_id, expiry_date)
     WHERE expiry_date IS NOT NULL;
@@ -630,12 +630,12 @@ GO
 
 Nếu thấy đúng 10 bảng và 4 view là Phần A thành công.
 
-**Các điểm khác PostgreSQL cần biết:**
+**Các điểm cần biết khi đọc schema T-SQL:**
 
-- `IDENTITY(1,1)` thay cho `SERIAL`.
-- `DATETIME2(7)` thay cho `TIMESTAMPTZ`.
-- `NVARCHAR` / `NVARCHAR(MAX)` thay cho `TEXT`.
-- `BIT` thay cho `BOOLEAN`.
+- `IDENTITY(1,1)` cho khoá tự tăng.
+- `DATETIME2(7)` cho mọi cột thời gian.
+- `NVARCHAR` / `NVARCHAR(MAX)` cho chuỗi Unicode.
+- `BIT` cho cờ đúng/sai.
 - `line_total` là **computed column** — không được gán giá trị khi INSERT/UPDATE.
 - `inventory` và `inventory_transactions` dùng **filtered unique index**
   (`WHERE ... IS NOT NULL`) vì SQL Server coi nhiều `NULL` là trùng nhau.
@@ -2839,7 +2839,7 @@ Sau khi bạn xác nhận file này chạy **không lỗi**, tôi sẽ:
 2. Chuyển 10 router từ ORM sang `EXEC dbo.sp_...`.
 3. Map mã lỗi 50001–50005 sang HTTP.
 4. **Nạp lại dữ liệu** từ `datasets/raw/train.csv` + seed (khoảng 912.999 dòng
-   `order_items`, 3.000 `forecasts`). Dữ liệu PostgreSQL **không tự chuyển sang**.
+   `order_items`, 3.000 `forecasts`). Dữ liệu của giai đoạn đầu **không tự chuyển sang**.
 5. Bổ sung procedure cho dashboard / báo cáo / đề xuất nhập hàng.
 6. Sau đó mới làm **Frontend React**: phân quyền Admin/User, Dark Mode, Responsive.
 

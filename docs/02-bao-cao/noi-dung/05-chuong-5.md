@@ -196,7 +196,7 @@ Khoảng cách giữa các cửa hàng là số mô phỏng xác định, không
 
 **Hạn chế về kỹ thuật.**
 
-Danh sách token đã đăng xuất được lưu trong bộ nhớ, không lưu trong cơ sở dữ liệu. Hệ quả là khi khởi động lại máy chủ, các token đã đăng xuất trở nên hợp lệ trở lại. Với một tiến trình phát triển, điều này chấp nhận được; với nhiều tiến trình hoặc môi trường thật, cần chuyển sang Redis hoặc bảng trong cơ sở dữ liệu.
+Danh sách token đã đăng xuất được lưu trong bộ nhớ, không lưu trong cơ sở dữ liệu. Hệ quả là khi khởi động lại máy chủ, các token đã đăng xuất trở nên hợp lệ trở lại. Với một tiến trình phát triển, điều này chấp nhận được; với nhiều tiến trình hoặc môi trường thật, cần chuyển sang bảng trong cơ sở dữ liệu để dùng chung.
 
 Hệ thống chưa có xác thực hai yếu tố, chưa có giới hạn số lần đăng nhập và chưa có tường lửa ứng dụng web. Đây là các lớp bảo vệ cần thiết khi triển khai thật nhưng nằm ngoài phạm vi đồ án.
 
@@ -239,7 +239,7 @@ Hướng thứ tư là mở rộng cho nhiều kho và nhiều khu vực, có ph
 
 **Nâng cấp kỹ thuật.**
 
-Hướng thứ nhất là chuyển danh sách token đã đăng xuất sang Redis hoặc bảng cơ sở dữ liệu, để nhiều tiến trình dùng chung. Hướng thứ hai là thêm xác thực hai yếu tố và giới hạn số lần đăng nhập. Hướng thứ ba là thêm nhật ký kiểm toán cho mọi thao tác ghi, ghi lại ai làm gì, khi nào, từ địa chỉ nào.
+Hướng thứ nhất là chuyển danh sách token đã đăng xuất sang bảng cơ sở dữ liệu, để nhiều tiến trình dùng chung. Hướng thứ hai là thêm xác thực hai yếu tố và giới hạn số lần đăng nhập. Hướng thứ ba là thêm nhật ký kiểm toán cho mọi thao tác ghi, ghi lại ai làm gì, khi nào, từ địa chỉ nào.
 
 Hướng thứ tư là đóng gói ứng dụng bằng Docker và triển khai trên máy chủ thật, có sao lưu định kỳ và giám sát. Hướng thứ năm là xây dựng ứng dụng di động hoặc giao diện ngoại tuyến cho nhân viên kiểm kê tại kho, nơi kết nối mạng có thể không ổn định.
 

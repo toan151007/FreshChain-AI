@@ -355,17 +355,17 @@ React là thư viện JavaScript do Meta phát triển, theo kiến trúc dựa 
 - **Tailwind CSS:** Utility-first CSS giúp dựng giao diện nhanh, nhất quán, dễ tùy chỉnh, phù hợp với yêu cầu xây dựng giao diện dashboard nhiều biểu đồ.
 - **Khả năng tích hợp WebSocket:** Hỗ trợ kết nối real-time tự nhiên thông qua API `WebSocket` của trình duyệt, kết hợp React hook để quản lý vòng đời kết nối.
 
-### 2.5.3. PostgreSQL — Hệ quản trị cơ sở dữ liệu
+### 2.5.3. SQL Server — Hệ quản trị cơ sở dữ liệu
 
-PostgreSQL là hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở. Đề tài chọn PostgreSQL với các lý do:
+SQL Server là hệ quản trị cơ sở dữ liệu quan hệ của Microsoft, phiên bản dùng trong đề tài là SQL Server 2025 Express. Đề tài chọn SQL Server với các lý do:
 
 - **Quan hệ đầy đủ:** Phù hợp với lược đồ dữ liệu có nhiều thực thể liên kết (sản phẩm – danh mục – giao dịch – hạn sử dụng), bảo đảm tính nhất quán qua khóa ngoại và ràng buộc toàn vẹn tham chiếu.
 - **Chuẩn ACID:** Đảm bảo tính chính xác của dữ liệu tồn kho — yêu cầu bắt buộc với nghiệp vụ kho hàng.
-- **Tối ưu truy vấn chuỗi thời gian:** Hỗ trợ chỉ mục B-tree, range partitioning và các kiểu dữ liệu chuyên dụng phù hợp cho phân tích dữ liệu bán hàng theo thời gian.
-- **Kiểu dữ liệu phong phú:** Hỗ trợ `NUMERIC` cho số lượng chính xác, `JSONB` cho lưu trữ cấu hình linh hoạt, các kiểu ngày giờ đầy đủ.
-- **Mã nguồn mở và miễn phí:** Giảm chi phí vận hành, phù hợp với ngân sách đồ án.
-- **Quản lý bằng công cụ quen thuộc:** `psql` dễ sử dụng, có giao diện đồ họa pgAdmin hỗ trợ trực quan.
-- **Tương thích tốt với SQLAlchemy:** ORM được sử dụng trong đề tài hỗ trợ PostgreSQL đầy đủ tính năng, giúp viết mã an toàn, tránh SQL injection.
+- **Tối ưu truy vấn chuỗi thời gian:** Hỗ trợ chỉ mục B-tree, filtered index và các kiểu dữ liệu chuyên dụng phù hợp cho phân tích dữ liệu bán hàng theo thời gian.
+- **Kiểu dữ liệu phong phú:** Hỗ trợ `DECIMAL`/`NUMERIC` cho số lượng chính xác, `NVARCHAR(MAX)` cho lưu trữ cấu hình linh hoạt, `DATETIME2(7)` cho ngày giờ.
+- **Bản Express miễn phí:** Giảm chi phí vận hành, phù hợp với ngân sách đồ án.
+- **Quản lý bằng công cụ quen thuộc:** `sqlcmd` và SQL Server Management Studio (SSMS) hỗ trợ trực quan.
+- **Truy cập dữ liệu 100% qua Stored Procedure:** Toàn bộ nghiệp vụ đóng gói trong procedure, kết hợp tham số hoá qua `pyodbc` giúp viết mã an toàn, tránh SQL injection.
 
 ### 2.5.4. Prophet và XGBoost — Bộ thư viện học máy
 
@@ -413,7 +413,7 @@ Chương 2 đã trình bày cơ sở lý thuyết làm nền tảng cho việc p
 
 **Về nghiên cứu liên quan:** Năm hướng nghiên cứu điển hình đã được tổng hợp cùng đánh giá điểm mạnh, điểm yếu. Từ đó, đề tài xác định sáu khoảng trống nghiên cứu mà một hệ thống thực tiễn dành cho đơn vị bán lẻ vừa và nhỏ cần giải quyết — trong đó khoảng trống cốt lõi là việc **kết nối dự báo với quyết định nhập hàng cụ thể** trong một hệ thống tích hợp.
 
-**Về công nghệ:** Mỗi công nghệ được chọn đều gắn với lý do cụ thể: FastAPI cho hiệu năng, tự sinh tài liệu API và hỗ trợ WebSocket native; React cho kiến trúc thành phần và hệ sinh thái; PostgreSQL cho tính nhất quất ACID và năng lực truy vấn chuỗi thời gian; Prophet/XGBoost cho đặc thù bài toán; WebSocket cho trải nghiệm real-time; Gemini API cho lớp trợ lý ngôn ngữ tự nhiên.
+**Về công nghệ:** Mỗi công nghệ được chọn đều gắn với lý do cụ thể: FastAPI cho hiệu năng, tự sinh tài liệu API và hỗ trợ WebSocket native; React cho kiến trúc thành phần và hệ sinh thái; SQL Server cho tính nhất quán ACID và năng lực truy vấn chuỗi thời gian; Prophet/XGBoost cho đặc thù bài toán; WebSocket cho trải nghiệm real-time; Gemini API cho lớp trợ lý ngôn ngữ tự nhiên.
 
 Cơ sở lý thuyết đã xây dựng tại chương này sẽ được vận dụng cụ thể trong **Chương 3 — Phân tích và thiết kế hệ thống**, nơi các mô hình và công nghệ đã khảo sát sẽ được chuyển thành yêu cầu chức năng, lược đồ cơ sở dữ liệu, thiết kế API và mô hình hóa nghiệp vụ cụ thể.
 

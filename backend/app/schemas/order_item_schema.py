@@ -1,16 +1,15 @@
 """
 Pydantic schemas for the order-items API (dong chi tiet cua don hang).
 
-`line_total` is a GENERATED ALWAYS AS ... STORED column in PostgreSQL:
+`line_total` is a computed column in SQL Server:
 
     line_total = round(quantity * unit_price * (1 - discount_percent/100), 2)
 
 The database owns that value. It is therefore **read-only** here - it does
-not appear in any request schema, and the ORM model declares it with
-`Computed(persisted=True)`. After an insert or update the value must be
-read back with `db.refresh()` before it is returned to the client.
+not appear in any request schema. After an insert or update the value is
+read back through the stored procedure that returns the row.
 
-Numeric columns arrive from PostgreSQL as `Decimal`; Pydantic v2 converts
+Numeric columns arrive from SQL Server as `Decimal`; Pydantic v2 converts
 them to `float` so routers never convert by hand.
 """
 
@@ -77,7 +76,7 @@ class OrderItemRead(BaseModel):
     unit_price: float
     unit_cost: float | None
     discount_percent: float
-    # Always present in responses, always computed by PostgreSQL.
+    # Always present in responses, always computed by SQL Server.
     line_total: float
     created_at: datetime
 

@@ -126,10 +126,10 @@ supply-chain-spoilage-predictor/
 │   └── 04-queries/             # Truy vấn kiểm tra
 ├── ai-model/                   # Jupyter notebooks + script huấn luyện
 │   ├── outputs/                # forecast_summary_30d.csv, kết quả đánh giá
-│   └── scripts/                # train_models.py, forecast_next_month.py
+│   └── scripts/                # train_models.py, forecast_models.py, forecast_next_month_sqlserver.py
 ├── datasets/                   # Dữ liệu mẫu (raw không commit CSV)
 ├── docs/                       # Tài liệu đồ án (báo cáo, thiết kế, timeline)
-├── scripts/                    # Script tiện ích (smoke test, import, convert)
+├── scripts/                    # Script tiện ích (smoke test, nạp dữ liệu, xuất Word)
 ├── tests/                      # Unit tests
 ├── start_all.bat               # Script khởi động nhanh cả 2 server
 ├── AGENTS.md                   # Quy tắc phát triển dự án
@@ -227,7 +227,6 @@ database/03-migrations/010-sqlserver-analytics-procedures.sql
 5. (Tuỳ chọn) Nạp dữ liệu mẫu:
 
 ```bash
-python scripts/convert_seed_to_sqlserver.py
 python scripts/load_sqlserver_data.py
 ```
 

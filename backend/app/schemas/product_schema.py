@@ -1,11 +1,11 @@
 """
 Pydantic schemas for the products API.
 
-Separating schemas from ORM models keeps the API contract independent from
-the database schema. The API must not leak `password_hash`, internal ids or
-database-only columns such as `shelf_life_days` to clients.
+Separating schemas from the stored procedures keeps the API contract
+independent from the database schema. The API must not leak `password_hash`,
+internal ids or database-only columns such as `shelf_life_days` to clients.
 
-Numeric columns come back from PostgreSQL as `Decimal`. Pydantic v2 turns
+Numeric columns come back from SQL Server as `Decimal`. Pydantic v2 turns
 them into `float` here, so routers never have to convert manually.
 """
 

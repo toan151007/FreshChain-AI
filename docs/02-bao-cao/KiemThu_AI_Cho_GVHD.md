@@ -305,7 +305,7 @@ Ba hệ quả: (1) bảng mất mùa vụ tuần nên không thể đối chiế
 
 #### 4.3.2. Cách sửa
 
-Viết mới `ai-model/scripts/forecast_next_month_sqlserver.py` — bản SQL Server của `forecast_next_month.py` (bản cũ chỉ chạy PostgreSQL). Script **dùng lại nguyên các hàm mô hình** của bản cũ, chỉ thay phần đọc/ghi dữ liệu:
+Viết mới `ai-model/scripts/forecast_next_month_sqlserver.py` — bản SQL Server của luồng dự báo tháng. Script **dùng lại nguyên các hàm mô hình** của bản trước (nay tách ra `ai-model/scripts/forecast_models.py`), chỉ thay phần đọc/ghi dữ liệu:
 
 1. Đọc lịch sử 2013–2017 từ `v_daily_sales` bằng `pyodbc`, reindex đủ 1.826 ngày.
 2. Chọn mô hình **thắng cuộc của từng cặp** theo `model_metrics_all.csv`.

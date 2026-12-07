@@ -24,12 +24,12 @@ from typing import Any
 import pyodbc
 from fastapi import HTTPException, status
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import settings
 
-# Engine chi con dung de giu Base/legacy va lay raw connection tu pool.
-# Cac router KHONG dung SQLAlchemy ORM de doc/ghi nghiep vu nua.
+# Engine CHI dung de giu connection pool cho pyodbc (mssql+pyodbc).
+# Khong co ORM model, khong co Session: moi thao tac nghiep vu deu di qua
+# Stored Procedure trong `DbSession.call()` ben duoi.
 engine = create_engine(
     settings.database_url,
     pool_pre_ping=True,
@@ -39,13 +39,6 @@ engine = create_engine(
     # SP tu quan ly transaction; xem docstring dau file.
     connect_args={"autocommit": True},
 )
-
-# Giu lai cho tuong thich voi cac model/script cu chua chuyen.
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-
-class Base(DeclarativeBase):
-    """Base class cho cac ORM model cu (chi con de import, khong dung ghi)."""
 
 
 # ---------------------------------------------------------------------------

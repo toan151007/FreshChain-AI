@@ -119,12 +119,20 @@ def get_engine():
     if password is None:
         sys.exit("LOI: khong tim thay DB_PASSWORD")
 
-    user = os.getenv("DB_USER", "postgres")
-    host = os.getenv("DB_HOST", "localhost")
-    port = os.getenv("DB_PORT", "5432")
+    from urllib.parse import quote_plus
+
+    user = os.getenv("DB_USER", "sa")
+    host = os.getenv("DB_HOST", r"LAPTOP-I39E3UT2\SQLEXPRESS")
     name = os.getenv("DB_NAME", "spoilage_predictor")
-    url = f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{name}"
-    return create_engine(url, pool_pre_ping=True)
+    driver = os.getenv("DB_DRIVER", "ODBC Driver 18 for SQL Server")
+    odbc = (
+        f"DRIVER={{{driver}}};SERVER={host};DATABASE={name};"
+        f"UID={user};PWD={password};TrustServerCertificate=yes;"
+    )
+    return create_engine(
+        f"mssql+pyodbc:///?odbc_connect={quote_plus(odbc)}",
+        pool_pre_ping=True,
+    )
 
 
 def load_series(engine, product_id: int, store_id: int) -> pd.DataFrame:

@@ -47,7 +47,7 @@ Giai đoạn 1 tập trung xây dựng nền tảng dữ liệu và các chức 
 
 | STT | Mục tiêu | Mô tả kết quả cần đạt |
 |-----|----------|----------------------|
-| 1 | Xây dựng cơ sở dữ liệu quan hệ | Thiết kế và hiện thực hóa lược đồ cơ sở dữ liệu PostgreSQL cho sản phẩm, kho, giao dịch, hạn sử dụng |
+| 1 | Xây dựng cơ sở dữ liệu quan hệ | Thiết kế và hiện thực hóa lược đồ cơ sở dữ liệu SQL Server cho sản phẩm, kho, giao dịch, hạn sử dụng |
 | 2 | Quản lý sản phẩm | Cho phép thêm, sửa, xóa, tra cứu thông tin sản phẩm bao gồm mã, tên, loại, đơn vị tính, hạn sử dụng |
 | 3 | Quản lý kho hàng | Ghi nhận và theo dõi giao dịch nhập xuất, cập nhật tồn kho theo thời gian thực |
 | 4 | Quản lý hạn sử dụng | Theo dõi ngày hết hạn, phân loại sản phẩm theo mức độ rủi ro hết hạn |

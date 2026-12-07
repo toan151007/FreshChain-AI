@@ -31,8 +31,7 @@ graph TB
     end
 
     subgraph "Data Layer"
-        PostgreSQL[(PostgreSQL)]
-        Redis[(Redis Cache)]
+        SQLServer[(SQL Server 2025 Express)]
     end
 
     subgraph "AI/ML Layer"
@@ -59,19 +58,16 @@ graph TB
     FastAPI --> AlertService
     FastAPI --> AIService
 
-    ProductService --> PostgreSQL
-    InventoryService --> PostgreSQL
-    ForecastService --> PostgreSQL
-    AlertService --> PostgreSQL
-    AIService --> PostgreSQL
+    ProductService --> SQLServer
+    InventoryService --> SQLServer
+    ForecastService --> SQLServer
+    AlertService --> SQLServer
+    AIService --> SQLServer
 
     ForecastService --> Prophet
     ForecastService --> XGBoost
     ForecastService --> ARIMA
     AIService --> Gemini
-
-    FastAPI --> Redis
-    WebSocketServer --> Redis
 ```
 
 ### Giải thích luồng dữ liệu
@@ -81,7 +77,7 @@ graph TB
    - **REST API** (`/api/v1/`) cho các thao tác CRUD
    - **WebSocket** cho dữ liệu real-time (cảnh báo, cập nhật tồn kho)
 3. **Backend** xử lý logic nghiệp vụ qua các **Service** layer
-4. **Service** layer truy vấn **PostgreSQL** (qua ORM) và gọi **AI Model** khi cần
+4. **Service** layer truy vấn **SQL Server** (100% qua Stored Procedure) và gọi **AI Model** khi cần
 5. **AI Model** (Prophet, XGBoost, ARIMA) dự báo nhu cầu
 6. **Gemini API** cung cấp khả năng chat thông minh cho AI Agent
 
@@ -162,7 +158,7 @@ sequenceDiagram
     participant U as Người dùng
     participant FE as Frontend (React)
     participant BE as Backend (FastAPI)
-    participant DB as PostgreSQL
+    participant DB as SQL Server
     participant ML as AI Model
 
     U->>FE: Chọn sản phẩm + thời gian dự báo
@@ -182,7 +178,7 @@ sequenceDiagram
 
 1. **Người dùng** chọn sản phẩm và khoảng thời gian cần dự báo trên giao diện
 2. **Frontend** gửi request `GET /api/v1/forecast/{product_id}?days=30` đến Backend
-3. **Backend** truy vấn **PostgreSQL** để lấy dữ liệu lịch sử bán hàng của sản phẩm
+3. **Backend** gọi Stored Procedure trên **SQL Server** để lấy dữ liệu lịch sử bán hàng của sản phẩm
 4. **Backend** gọi **AI Model** (Prophet/XGBoost/ARIMA) với dữ liệu time series
 5. **AI Model** xử lý và trả về kết quả dự báo
 6. **Backend** lưu kết quả vào DB và trả response JSON cho Frontend
@@ -197,7 +193,7 @@ sequenceDiagram
     participant U as Người dùng
     participant FE as Frontend (React)
     participant BE as Backend (FastAPI)
-    participant DB as PostgreSQL
+    participant DB as SQL Server
     participant Gemini as Gemini API
 
     U->>FE: Nhập câu hỏi
@@ -226,7 +222,7 @@ sequenceDiagram
 | **Alert Service** | Python | Phát hiện và gửi cảnh báo |
 | **AI Agent Service** | Python + Gemini API | Chatbot hỏi đáp, đề xuất nhập hàng |
 | **WebSocket Server** | Python | Real-time cập nhật tồn kho, cảnh báo |
-| **Database** | PostgreSQL | Lưu trữ dữ liệu sản phẩm, kho, đơn hàng, dự báo |
+| **Database** | SQL Server 2025 Express (ODBC Driver 18) | Lưu trữ dữ liệu sản phẩm, kho, đơn hàng, dự báo; 100% thao tác qua Stored Procedure |
 | **AI Models** | Prophet, XGBoost, ARIMA | Dự báo nhu cầu bán hàng |
 | **Gemini API** | Google AI | Xử lý ngôn ngữ tự nhiên cho chatbot |
 
@@ -257,12 +253,18 @@ sequenceDiagram
 
 | Bảng | Mô tả |
 |------|-------|
+| `users` | Tài khoản người dùng + 7 cờ quyền |
+| `stores` | Cửa hàng / chi nhánh |
+| `categories` | Phân loại sản phẩm (tự tham chiếu cha–con) |
 | `products` | Thông tin sản phẩm |
-| `categories` | Phân loại sản phẩm |
-| `inventory` | Tồn kho hiện tại |
-| `inventory_transactions` | Lịch sử nhập/xuất hàng |
+| `inventory` | Tồn kho hiện tại theo lô + hạn sử dụng |
+| `inventory_transactions` | Lịch sử nhập/xuất/điều chuyển |
 | `orders` | Đơn hàng |
-| `order_items` | Chi tiết đơn hàng |
-| `forecasts` | Kết quả dự báo |
+| `order_items` | Chi tiết đơn hàng (cột `line_total` do DB tự tính) |
+| `forecasts` | Kết quả dự báo theo ngày |
 | `alerts` | Cảnh báo hệ thống |
-| `users` | Tài khoản người dùng |
+| `transfer_requests` | Yêu cầu điều chuyển hàng giữa cửa hàng |
+
+**Tổng: 11 bảng · 5 view · 96 Stored Procedure** (migrations 010 → 022).
+Kết nối qua `pyodbc` + **ODBC Driver 18 for SQL Server**, instance
+`LAPTOP-I39E3UT2\SQLEXPRESS`, database `spoilage_predictor`, cổng 1433.

@@ -1299,7 +1299,7 @@ GO
    The table already declares ON DELETE CASCADE, but the original procedure
    refused to delete while lines existed, which turned DELETE /orders/{id}
    into a 409 for every real order. Deleting the lines first restores the
-   PostgreSQL behaviour without a second round trip from the API.
+   original cascade behaviour without a second round trip from the API.
    ========================================================================= */
 
 CREATE OR ALTER PROCEDURE dbo.sp_Orders_Delete

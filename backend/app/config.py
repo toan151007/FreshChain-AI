@@ -163,7 +163,7 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        """Chuoi ket noi SQLAlchemy (SQL Server + pyodbc - B3)."""
+        """Chuoi ket noi cho engine SQLAlchemy (SQL Server + pyodbc - B3)."""
         from urllib.parse import quote_plus
 
         odbc = (

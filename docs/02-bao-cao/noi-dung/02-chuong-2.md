@@ -274,7 +274,7 @@ Stored Procedure là tập lệnh T-SQL được lưu trong CSDL và gọi bằn
 
 Mã lỗi nghiệp vụ được quy ước từ 50001 đến 50005. 50001 là không tìm thấy, ánh xạ sang HTTP 404. 50002 là trùng lặp, ánh xạ sang 409. 50003 là đang được tham chiếu, ánh xạ sang 409. 50004 là trạng thái không hợp lệ, ánh xạ sang 409. 50005 là dữ liệu đầu vào không hợp lệ, ánh xạ sang 422. Quy ước này giúp router phân biệt lỗi nghiệp vụ với lỗi hệ thống, và trả thông báo phù hợp cho người dùng.
 
-Một số ràng buộc đặc thù của SQL Server cần xử lý. SQL Server coi nhiều giá trị NULL là trùng nhau trong unique index, khác với PostgreSQL, nên các cột cho phép NULL như ngày hết hạn hay email phải dùng filtered unique index. Không thể đặt nhiều đường cascade dẫn đến cùng một bảng, nên các khóa ngoại của bảng điều chuyển đến bảng người dùng đều đặt NO ACTION. Không thể cascade trên khóa tự tham chiếu, nên xóa nhóm hàng cha phải set NULL cho các con trước.
+Một số ràng buộc đặc thù của SQL Server cần xử lý. SQL Server coi nhiều giá trị NULL là trùng nhau trong unique index, nên các cột cho phép NULL như ngày hết hạn hay email phải dùng filtered unique index. Không thể đặt nhiều đường cascade dẫn đến cùng một bảng, nên các khóa ngoại của bảng điều chuyển đến bảng người dùng đều đặt NO ACTION. Không thể cascade trên khóa tự tham chiếu, nên xóa nhóm hàng cha phải set NULL cho các con trước.
 
 ### 2.3.4. WebSocket và email
 

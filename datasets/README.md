@@ -86,15 +86,12 @@ Vì vậy `unit_price` trong database là **giá mô phỏng do người viết 
 ### Cách nạp
 
 ```bash
-# Giá mô phỏng theo nhóm hàng (mặc định)
-python scripts/import_kaggle.py --year 2017
-
-# Xem trước, không ghi vào DB
-python scripts/import_kaggle.py --year 2017 --dry-run
-
-# Ghi đè: gán một mức giá cho mọi sản phẩm
-python scripts/import_kaggle.py --year 2017 --unit-price 25000
+# Nạp toàn bộ dữ liệu dev (orders + order_items + inventory + forecasts + alerts)
+python scripts/load_sqlserver_data.py
 ```
+
+Script tự gán giá mô phỏng theo nhóm hàng (Kaggle không có cột giá) và bỏ các dòng
+`sales = 0` để không vi phạm `CHECK (quantity > 0)`.
 
 ---
 
@@ -115,7 +112,7 @@ train.csv (raw)
     ↓  lọc theo khoảng thời gian, loại bỏ giá trị thiếu
     ↓  hiệu chỉnh censored demand
 processed/
-    ↓  nạp vào PostgreSQL qua SQLAlchemy
+    ↓  nạp vào SQL Server qua Stored Procedure
 orders + order_items
 ```
 

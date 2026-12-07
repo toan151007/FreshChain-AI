@@ -3,10 +3,8 @@ M2 (SQL Server) - du bao 30 ngay 01/01/2018 - 30/01/2018 va ghi bang forecasts.
 
 Vi sao co script nay
 --------------------
-`forecast_next_month.py` duoc viet cho PostgreSQL (psycopg2 + pg_insert +
-FILTER (WHERE ...)) nen khong chay duoc tren SQL Server. Khi chuyen sang SQL
-Server, buoc nap du lieu `scripts/load_sqlserver_data.py` da thay the no bang
-mot phep tinh gian luoc:
+Buoc nap du lieu `scripts/load_sqlserver_data.py` tung thay the buoc du bao
+that bang mot phep tinh gian luoc:
 
     daily = total_predicted / 30      # lap lai cho ca 30 ngay
     lower = daily * 0.9               # khong phai khoang tin cay that
@@ -34,8 +32,9 @@ va ton kho hien tai. Neu tinh lai o day theo ton kho SQL Server hien tai thi
 moi cap deu ra 0 (ton kho seed 393 > max_stock 48), lam sai lech tai lieu ma
 khong cai thien duoc gi.
 
-Cac ham mo hinh duoc import lai tu `forecast_next_month.py` - chung khong phu
-thuoc vao he quan tri CSDL, chi phan doc/ghi du lieu la phai viet lai.
+Cac ham mo hinh duoc import lai tu `forecast_models.py` - module thuan mo hinh,
+khong phu thuoc vao he quan tri CSDL. Chi phan doc/ghi du lieu nam trong script
+nay va dung pyodbc voi SQL Server.
 
 Cach chay:
     python ai-model/scripts/forecast_next_month_sqlserver.py --dry-run
@@ -71,12 +70,12 @@ DAILY_CSV = OUTPUT_DIR / "forecasts_30d.csv"
 SUMMARY_CSV = OUTPUT_DIR / "forecast_summary_30d.csv"
 
 # =============================================================================
-#  NAP MODULE MO HINH (dung chung voi ban PostgreSQL)
+#  NAP MODULE MO HINH (dung chung, khong phu thuoc CSDL)
 # =============================================================================
 
 def load_model_module():
-    path = Path(__file__).with_name("forecast_next_month.py")
-    spec = importlib.util.spec_from_file_location("forecast_next_month", path)
+    path = Path(__file__).with_name("forecast_models.py")
+    spec = importlib.util.spec_from_file_location("forecast_models", path)
     if spec is None or spec.loader is None:
         sys.exit(f"LOI: khong nap duoc {path}")
     module = importlib.util.module_from_spec(spec)

@@ -31,8 +31,8 @@ Hệ thống gồm 4 thành phần chính:
 | Lớp | Công nghệ |
 |-----|-----------|
 | Frontend | React.js + Vite + Tailwind CSS · WebSocket · chatbot Gemini API |
-| Backend | Python FastAPI · SQLAlchemy ORM |
-| Database | PostgreSQL 18.6 · 10 bảng · CHECK constraint thay vì ENUM |
+| Backend | Python FastAPI · 100% Stored Procedure qua pyodbc |
+| Database | SQL Server 2025 Express · 11 bảng · CHECK constraint thay vì ENUM |
 | AI/ML | Prophet (chính) · XGBoost · ARIMA + trung bình động (đối chứng) · Python 3.14.7 |
 | Dữ liệu | Kaggle — Walmart Store Sales, 2013–2017 · 912.999 dòng |
 
@@ -195,7 +195,7 @@ Phân trang mặc định 20/trang, tối đa 100. Response trả **object** `{t
 | `overview` | 137 ms |
 | `top-products` | 222–350 ms (trên 912.999 dòng) |
 
-**Cách đọc view:** `backend/app/models/views.py` dùng SQLAlchemy Core reflection (`Table(..., autoload_with=engine)`) cho 4 view — vẫn là `select()`/`group_by()`, **không** raw SQL.
+**Cách đọc view:** dashboard gọi Stored Procedure (`sp_Dashboard_*`); procedure đọc view và trả result set, router không viết SQL trực tiếp.
 
 **Ràng buộc phát hiện khi đọc view:** `v_expiring_inventory` có `WHERE expiry_date <= CURRENT_DATE + 30`. API chặn `days > 30` bằng 422 thay vì âm thầm trả kết quả không đổi.
 
@@ -207,7 +207,7 @@ Phân trang mặc định 20/trang, tối đa 100. Response trả **object** `{t
 |----------|----------|---------|
 | `GET /` | Hướng dẫn nhanh (`"message": "API dang chay"`) | — |
 | `GET /health` | Kiểm tra server còn sống | hạ tầng |
-| `GET /health/database` | Kiểm tra kết nối PostgreSQL | hạ tầng |
+| `GET /health/database` | Kiểm tra kết nối SQL Server | hạ tầng |
 | `GET /api/v1/health` | Trùng nội dung `/health`, có tiền tố theo quy tắc dự án | `/api/v1/` |
 | `GET /docs` · `/redoc` · `/openapi.json` | Tài liệu API | — |
 
@@ -410,7 +410,7 @@ Lịch sử commit gần đây:
 8e392c6  docs: cap nhat tien do truoc khi ket thuc session
 f46e479  docs: cap nhat tien do ngay 03/10/2026
 aaec0c6  docs(agents): Add mandatory SQL rules
-ea9e96e  D1: Add PostgreSQL schema with 10 tables
+ea9e96e  D1: Add database schema with 10 tables
 40020ca  T4.2: Chapter 2
 f55dce4  T4.1: Chapter 1
 31df9f7  T1+T3: README + architecture
@@ -461,7 +461,7 @@ Còn 1 việc tồn đọng: `docs/03-thiet-ke/kien-truc-he-thong.md` mục 7 c�
 8. Cột UNIQUE cho phép NULL → dùng **filtered unique index** `WHERE ... IS NOT NULL`
 
 ⚠️ **Script `database/HUONG-DAN-CHAY-SSMS.md` có `DROP`** — chỉ chạy khi DB trống hoặc đã backup.
-Các file `.sql` PostgreSQL cũ (`01-schema/02-create-tables.sql`, migrations) **chỉ còn giá trị tham khảo, KHÔNG chạy lại**.
+Các file `.sql` của giai đoạn đầu (`01-schema/02-create-tables.sql`, migrations 004/005) **đã được xoá** trong đợt rà soát 07/12/2026; schema chuẩn hiện nằm ở `database/HUONG-DAN-CHAY-SSMS.md` và `database/03-migrations/010` → `022`.
 
 ### 5.3 Quyết định KHÔNG sửa
 
@@ -505,10 +505,10 @@ Các file `.sql` PostgreSQL cũ (`01-schema/02-create-tables.sql`, migrations) *
 | `column p.store_code does not exist` | Trong view, `p` là alias của `products` nhưng `store_code` thuộc `stores` | Thêm `JOIN stores s` và dùng `s.store_code` |
 | Seed chạy xong nhưng DB rỗng | Thiếu `COMMIT;` | Luôn kết thúc file SQL bằng `COMMIT;` |
 | `UnicodeEncodeError: charmap` | Console Windows cp1252, không in tiếng Việt trong đường dẫn `Đồ án TN` | Thêm `sys.stdout.reconfigure(encoding="utf-8", errors="replace")` |
-| `ResourceClosedError` khi `RETURNING` | SQLAlchemy 2.x không hỗ trợ `RETURNING` với bulk insert | Insert không `RETURNING`, rồi `SELECT` lại theo `order_code` (UNIQUE) |
+| `ResourceClosedError` khi bulk insert | Cursor bị đóng sau lệnh bulk | Insert qua Stored Procedure rồi `SELECT` lại theo khoá UNIQUE |
 | Doanh thu báo 15.861 tỷ thay vì 317 tỷ | `SUM(orders.total_amount)` chạy trên `JOIN order_items` — mỗi đơn ~50 dòng nên nhân 50 lần | Tính từ `SUM(order_items.line_total)` |
-| `duplicate key ... uq_inventory_store_product_expiry` | `LEAST(offset, shelf_life_days)` làm 3 lô của một cặp trùng ngày hết hạn | Suy `offset` trực tiếp từ `batch_no` |
-| 383 cảnh báo `over_stock` thay vì ~51 | `(p*17+s*37)%100` không phân bố đều, và lượng bình thường 30–600 đã vượt `max_stock` 30–300 | Dùng `md5` cho bucket + tính lượng từ `max_stock`/`min_stock` |
+| Vi phạm UNIQUE `uq_inventory_store_product_expiry` | `LEAST(offset, shelf_life_days)` làm 3 lô của một cặp trùng ngày hết hạn | Suy `offset` trực tiếp từ `batch_no` |
+| 383 cảnh báo `over_stock` thay vì ~51 | `(p*17+s*37)%100` không phân bố đều, và lượng bình thường 30–600 đã vượt `max_stock` 30–300 | Dùng `HASHBYTES` cho bucket + tính lượng từ `max_stock`/`min_stock` |
 | `ValueError: If using all scalar values...` (pandas 3.0) | Truyền cả DataFrame vào `pd.DataFrame({...})` | Truyền Series: `df["sale_date"]` |
 
 ### 5.7 Lệnh thường dùng
@@ -517,20 +517,19 @@ Các file `.sql` PostgreSQL cũ (`01-schema/02-create-tables.sql`, migrations) *
 # Git (PowerShell KHÔNG hỗ trợ &&)
 git status --short; git add <file>; git commit -m "msg"; git push
 
-# Database
-$env:PGPASSWORD = "<mật khẩu trong .env>"
-psql -U postgres -h localhost -d spoilage_predictor -v ON_ERROR_STOP=1 -f database/02-seed/seed-inventory.sql
+# Database (SQL Server)
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -I -b -d spoilage_predictor -i database\02-seed\seed-sqlserver.sql
 
 # Kiểm tra dữ liệu
-psql -U postgres -h localhost -d spoilage_predictor -c "SELECT count(*) FROM forecasts;"
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -d spoilage_predictor -Q "SELECT COUNT(*) FROM forecasts;"
 
-# Xoá dữ liệu test (pgAdmin giữ session thì không DROP được)
-psql -U postgres -h localhost -d spoilage_predictor -c "TRUNCATE alerts, forecasts, order_items, orders, inventory_transactions, inventory, products, categories, users, stores RESTART IDENTITY CASCADE;"
+# Xoá dữ liệu test (SSMS đang mở kết nối thì DROP DATABASE sẽ lỗi)
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -d spoilage_predictor -Q "DELETE FROM alerts; DELETE FROM forecasts;"
 
 # ML
 python scripts/check_ml_env.py
 python ai-model/scripts/train_models.py --all
-python ai-model/scripts/forecast_next_month.py --replace
+python ai-model/scripts/forecast_next_month_sqlserver.py --replace
 
 # Backend — PHẢI cd backend trước
 cd backend; python -m uvicorn app.main:app --reload --port 8000
@@ -545,7 +544,7 @@ cd frontend; npm run dev
 | Vấn đề | Xử lý |
 |--------|-------|
 | PowerShell **KHÔNG hỗ trợ `&&`** | Dùng `;` |
-| pgAdmin giữ session → `DROP DATABASE` bị lỗi | Dùng `TRUNCATE` |
+| SSMS đang giữ session → `DROP DATABASE` bị lỗi | Đóng kết nối trong SSMS hoặc `ALTER DATABASE ... SET SINGLE_USER WITH ROLLBACK IMMEDIATE` trước khi drop |
 | `.env` có thể chưa tồn tại | Tạo file `.env` ở thư mục gốc (đã có trong `.gitignore`) hoặc set `$env:DB_PASSWORD` |
 | Python 3.14.7 chạy được đủ 3 mô hình | ✅ **KHÔNG cần lùi phiên bản** |
 | ✅ Đã cài đủ thư viện backend | FastAPI · uvicorn · pydantic · pydantic-settings (12/10/2026) |
@@ -554,7 +553,7 @@ cd frontend; npm run dev
 | File `.env` đã tạo ở **thư mục gốc** | Có trong `.gitignore` · backend **và script AI/ML** đều đọc từ đó → KHÔNG chuyển sang `backend/` sẽ phá vỡ script. Mẫu cấu hình cho người clone: `backend/.env.example` |
 | **`CORS_ORIGINS` nhận cả 2 kiểu viết** | `CORS_ORIGINS=http://a:3000,http://b:5173` (dấu phẩy) **hoặc** `CORS_ORIGINS=["http://a:3000"]` (JSON). Dùng property **`settings.cors_origins_list`**. Khai báo `list[str]` chỉ chấp nhận JSON và sẽ báo `ValidationError` với dạng dấu phẩy — tức làm hỏng chính file `.env.example` của repo |
 | **`CORS_ORIGINS=` rỗng → `[]`** | Fail-closed, chặn mọi origin. Muốn dùng 4 origin mặc định thì **xoá hẳn dòng** khỏi `.env`, đừng để trống |
-| **Sequence ID trôi khỏi dữ liệu** | `TRUNCATE ... RESTART IDENTITY` rồi import lại bằng insert **chỉ định khóa chính** → PostgreSQL không tự đẩy sequence. Mọi INSERT sau đó đụng `duplicate key ... already exists`. Đã gặp với `products` (seq=2 vs max=50) → **đã sửa bằng `database/03-migrations/005-fix-sequences.sql`** (4 sequence sai: `users` `stores` `categories` `products`). Chạy file này sau mỗi lần import dữ liệu hàng loạt |
+| **IDENTITY trôi khỏi dữ liệu** | `SET IDENTITY_INSERT ON` rồi insert **chỉ định khoá chính** → SQL Server không tự đẩy IDENTITY. INSERT sau đó có thể đụng khoá. Sau khi nạp hàng loạt, chạy `DBCC CHECKIDENT('products', RESEED, <max_id>)` cho từng bảng |
 | **Lỗi sau `db.commit()` không rollback được** | `NameError` ở `db.refresh()` làm POST trả 500 nhưng bản ghi **đã được tạo**. Nếu test fail, kiểm tra dữ liệu thừa trước khi chạy lại |
 | **Cổng 8000 dễ bị chiếm** | `Kill-Process` trước khi start lại, nếu không sẽ báo `[winerror 10048]` và test vẫn chạy vào code cũ |
 | **FastAPI khớp route theo thứ tự khai báo** | Path đặc biệt phải khai **trước** path có tham số: `/alerts/unread` trước `/alerts/{alert_id}`, `/forecasts/latest` trước `/forecasts/{id}`, `/inventory/expiring` trước `/inventory/{id}`. Đảo thứ tự → `int` không parse được chuỗi → 422 |
@@ -602,9 +601,9 @@ GVHD **bắt buộc dùng SQL Server** (giữ backend FastAPI) và **100% Stored
 | Schema | **10 bảng · 27 index · 6 trigger · 4 view** |
 | Stored Procedure | **49** — CRUD + nghiệp vụ, đủ `TRY...CATCH` + `TRANSACTION` |
 | Kiểm thử | Chạy thật trên DB tạm: DDL + 49 procedure + smoke test **PASS**, đã drop DB tạm |
-| Dữ liệu | **Chưa nạp lại** — PostgreSQL không tự chuyển sang; sẽ làm ở Bước 3 |
+| Dữ liệu | **Chưa nạp lại** — dữ liệu của giai đoạn đầu không tự chuyển sang; sẽ nạp lại ở Bước 3 |
 
-Điểm khác PostgreSQL: `IDENTITY`, `DATETIME2`, `NVARCHAR`, `BIT`, filtered unique index
+Điểm khác biệt của T-SQL: `IDENTITY`, `DATETIME2`, `NVARCHAR`, `BIT`, filtered unique index
 cho cột nullable, không cascade trên `categories` tự tham chiếu, mã lỗi 50001–50005.
 
 ---

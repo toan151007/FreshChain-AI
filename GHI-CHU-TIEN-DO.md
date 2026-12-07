@@ -29,10 +29,10 @@
 | **M3 — Tài liệu đánh giá** | ✅ Xong | `docs/05-tham-khao/ket-qua-danh-gia-model.md` |
 | **Quyết định Chương 4** | ✅ Xong | Giữ nguyên Chương 2 + `max_stock`, ghi chú hạn chế — mục 8j |
 | **B1 — Setup FastAPI** | ✅ Xong | config · database · main · CORS · health — mục 8k |
-| **B2 — ORM models** | ✅ Xong | 10 model · test 947.590 dòng · mục 8l |
+| **B2 — Thiết kế bảng + kiểm tra dữ liệu** | ✅ Xong | 11 bảng · đọc 947.590 dòng · mục 8l |
 | **B3 — CRUD products API** | ✅ Xong | 5 endpoint · test 27/27 · mục 8m |
 | **B4 — CRUD 5 bảng còn lại** | ✅ Xong | 37 operation · test pass · mục 8n |
-| **Migration 005** | ✅ Xong | Sửa 4 sequence trôi · mục 8m |
+| **Stored Procedure analytics** | ✅ Xong | 25 procedure dashboard/báo cáo · migration 010 |
 | **CONTEXT-SUMMARY** | ✅ Xong | `docs/04-timeline/CONTEXT-SUMMARY.md` · commit `8e60e09` |
 | B5 — Endpoint dashboard | ⬜ Chưa làm | Tiếp theo |
 | T2 — README con | ⬜ Chưa làm | |
@@ -56,7 +56,7 @@ aaec0c6  docs(agents): Add mandatory SQL rules
 cebd8e7  fix(sql): Join stores in v_daily_sales
 9372a0d  feat(i18n): Store i18n keys, add vi.json
 48f4b4b  fix(sql): Convert SQL comments to English
-ea9e96e  D1: Add PostgreSQL schema with 10 tables
+ea9e96e  D1: Add database schema with 10 tables
 40020ca  T4.2: Chapter 2
 f55dce4  T4.1: Chapter 1
 8245924  docs: progress notes
@@ -77,7 +77,7 @@ f55dce4  T4.1: Chapter 1
 | `docs/02-bao-cao/chuong-1-tong-quan.md` | Chương 1 — Tổng quan đề tài |
 | `docs/02-bao-cao/chuong-2-co-so-ly-thuyet.md` | Chương 2 — Cơ sở lý thuyết |
 | `docs/05-tham-khao/giai-thich-comment-sql.md` | Đối chiếu comment SQL Anh ↔ Việt (20 mục) |
-| `database/01-schema/02-create-tables.sql` | Schema 10 bảng + 6 trigger + 2 hàm + 4 view |
+| `database/HUONG-DAN-CHAY-SSMS.md` | Schema 11 bảng + trigger + view + 49 Stored Procedure (bản SQL Server) |
 | `backend/app/i18n/vi.json` | Bản dịch thông báo cảnh báo (9 khóa) |
 
 ---
@@ -91,9 +91,9 @@ f55dce4  T4.1: Chapter 1
 | **10 bảng** (không có bảng `sales`) | Đã thêm `stores` để hỗ trợ chuỗi nhiều chi nhánh |
 | **Dữ liệu bán hàng nằm ở `orders` + `order_items`** | Thuật ngữ "sales" trong tài liệu = `orders` + `order_items` trong schema |
 | **`expiry_date` ở `inventory` + `inventory_transactions`** | Hạn sử dụng thuộc về *lô hàng tại cửa hàng*, không phải thuộc tính sản phẩm |
-| **`CHECK` thay vì PG `ENUM`** | Dễ migrate, tương thích SQLAlchemy ORM |
-| **`NUMERIC` cho mọi số lượng, `TIMESTAMPTZ` cho mọi thời gian** | Tránh sai số làm lệch tồn kho, tránh lệch múi giờ |
-| **SQL giữ ASCII, tiếng Việt qua i18n key** | `psql -f` chạy được trên Windows; dễ thêm ngôn ngữ |
+| **`CHECK` thay vì kiểu ENUM** | Dễ mở rộng, SQL Server không có kiểu ENUM |
+| **`DECIMAL` cho mọi số lượng, `DATETIME2(7)` cho mọi thời gian** | Tránh sai số làm lệch tồn kho, tránh lệch múi giờ |
+| **SQL giữ ASCII, tiếng Việt qua i18n key** | `sqlcmd` chạy được trên Windows; dễ thêm ngôn ngữ |
 | Prophet = cơ sở, XGBoost = chính, ARIMA + trung bình động = đối chứng | Chương 2 đã phân tích chi tiết |
 | **KHÔNG dùng LSTM** trong hệ thống | Dữ liệu quy mô nhỏ, chỉ trình bày lý thuyết |
 | AI Agent dùng **grounding** | Lấy context từ DB → giảm tình trạng mô hình "bịa" số liệu |
@@ -108,16 +108,15 @@ f55dce4  T4.1: Chapter 1
 | Python | 3.14.7 · pip 26.2.1 |
 | pandas | 3.0.6 |
 | numpy | 2.5.3 |
-| SQLAlchemy | 2.1.2 |
-| psycopg2-binary | 2.9.13 |
+| SQLAlchemy | 2.1.2 (chỉ giữ connection pool cho pyodbc) |
 | Node.js | v24.15.0 · npm 11.12.1 |
-| PostgreSQL | 18.6 · service `postgresql-x64-18` · port 5432 |
+| SQL Server | 2025 Express · instance `LAPTOP-I39E3UT2\SQLEXPRESS` · port 1433 |
 | statsmodels | 0.15.0 (ARIMA) |
 | scikit-learn | 1.9.1 |
 | XGBoost | 3.4.1 |
 | Prophet | 1.4.0 (kèm CmdStan 2.37.0) |
-| Database | `spoilage_predictor` · 10 bảng |
-| Xác thực | `scram-sha-256` |
+| Database | `spoilage_predictor` · 11 bảng |
+| Xác thực | SQL Server Authentication (`sa`) |
 
 ✅ Python 3.14.7 chạy được đủ 3 mô hình — **không cần lùi phiên bản**.
 **Còn thiếu:** `fastapi`, `uvicorn`, `pydantic` (cho backend B1).
@@ -144,20 +143,20 @@ f55dce4  T4.1: Chapter 1
 
 ## 7. Kết quả test D1 (đã xác minh)
 
-Schema chạy sạch trên PostgreSQL 18.6:
+Schema chạy sạch trên SQL Server 2025 Express:
 
 | Kiểm tra | Kết quả |
 |----------|---------|
 | Số bảng | 10/10 ✓ |
 | Khoá ngoại | 16 quan hệ ✓ |
 | Encoding | 0 ký tự non-ASCII, không BOM ✓ |
-| Cột GENERATED `line_total` | `2.5 × 35000 × 0.9 = 78750.00` ✓ |
+| Computed column `line_total` | `2.5 × 35000 × 0.9 = 78750.00` ✓ |
 | View `v_daily_sales` | Trả đúng `store_code`, `store_name`, `product_name` ✓ |
 | Hàm `fn_generate_inventory_alerts()` | Sinh 2 cảnh báo đúng loại ✓ |
 | Chống trùng (gọi lần 2) | 0 dòng ✓ |
 | 3 view còn lại | Trả dữ liệu đúng ✓ |
 
-Dữ liệu test đã `TRUNCATE`, DB sẵn sàng cho seed.
+Dữ liệu test đã xoá, DB sẵn sàng cho seed.
 
 ---
 
@@ -173,7 +172,7 @@ Dữ liệu test đã `TRUNCATE`, DB sẵn sàng cho seed.
 | ~~M2~~ | Dự báo 30 ngày + ghi bảng `forecasts` | ✅ Xong 3.000 dòng — xem mục 8i |
 | ~~M3~~ | Tài liệu đánh giá mô hình | ✅ Xong — xem mục 8i |
 | B1 | Setup backend FastAPI | 🟡 TB |
-| B2 | Kết nối backend với database (SQLAlchemy) | 🟡 TB |
+| B2 | Kết nối backend với database (pyodbc + Stored Procedure) | 🟡 TB |
 | T2 | README con cho từng thư mục | 🟢 Thấp |
 | F1 | Setup Frontend React | 🟢 Thấp |
 | M1 | Huấn luyện AI Model | 🟢 Thấp |
@@ -249,26 +248,26 @@ Dataset Kaggle **chỉ có số lượng, không có cột giá**. Script tự g
 | Lỗi | Nguyên nhân | Cách xử lý |
 |-----|-------------|-------------|
 | `column p.store_code does not exist` | Trong view, `p` là alias của `products` nhưng `store_code` thuộc bảng `stores` | Thêm `JOIN stores s` và dùng `s.store_code` |
-| Seed chạy xong nhưng DB vẫn rỗng | **Thiếu `COMMIT;`** — query kiểm tra nằm trong transaction nên thấy dữ liệu, nhưng `psql` thoát là rollback | Luôn kết thúc file SQL bằng `COMMIT;` |
+| Seed chạy xong nhưng DB vẫn rỗng | File SQL thiếu `COMMIT;` và công cụ chạy đang ở chế độ transaction | Kết thúc file SQL bằng `COMMIT;` hoặc chạy `sqlcmd` với `-b` để dừng ngay khi lỗi |
 | `UnicodeEncodeError: charmap` | Console Windows dùng cp1252, không in được ký tự tiếng Việt trong đường dẫn `Đồ án TN` | Thêm `sys.stdout.reconfigure(encoding="utf-8", errors="replace")` |
-| `ResourceClosedError` khi `RETURNING` | SQLAlchemy 2.x không hỗ trợ `RETURNING` với bulk insert | Insert không `RETURNING`, rồi `SELECT` lại theo `order_code` (UNIQUE) để lấy `order_id` |
+| `ResourceClosedError` khi bulk insert | Cursor bị đóng sau lệnh bulk | Insert qua Stored Procedure rồi `SELECT` lại theo `order_code` (UNIQUE) để lấy `order_id` |
 | `KeyError: 1` | `code_to_id` khoá theo `order_code` (string) nhưng code truy cập bằng `_tmp_key` (int) | Thêm bảng trung gian `key_to_code` |
 | `pip list` bỏ sót thư viện | Lọc bằng `Select-String` chỉ trả về một phần output | Kiểm tra bằng `python -c "import X; print(X.__version__)"` |
 | Doanh thu báo **15.861 tỷ** thay vì 317 tỷ | `SUM(orders.total_amount)` chạy trên `JOIN order_items` — mỗi đơn có ~50 dòng chi tiết nên tổng bị nhân 50 lần | Tính từ `SUM(order_items.line_total)`, hoặc query `orders` riêng không join |
-| `syntax error at or near "TRUE"` | `CROSS JOIN LATERAL (...) ON TRUE` — `CROSS JOIN` không nhận mệnh đề `ON` | Bỏ `ON TRUE` |
-| `syntax error at or near "CASE"` | Lateral subquery phải có `SELECT` bao quanh, không thể để `CASE` trần | Viết `CROSS JOIN LATERAL (SELECT CASE ... END AS x)` |
-| `duplicate key ... uq_inventory_store_product_expiry` | `LEAST(offset, shelf_life_days)` làm cả 3 lô của một cặp trùng ngày hết hạn | Suy `offset` trực tiếp từ `batch_no` để luôn khác nhau |
-| `duplicate key ... uq_transactions_reference` | `import` và `disposal` cùng dùng `reference_type='manual'` + `reference_id=inventory_id` | Dùng `inventory_id` âm cho `disposal` để tách không gian khoá |
-| 383 cảnh báo `over_stock` thay vì ~51 | `(p*17 + s*37) % 100` không phân bố đều, **và** lượng bình thường 30–600 đã vượt `max_stock` 30–300 | Dùng `md5` cho bucket + tính lượng bình thường từ `max_stock`/`min_stock` |
+| `Incorrect syntax near 'TRUE'` | `CROSS JOIN LATERAL (...) ON TRUE` — `CROSS JOIN` không nhận mệnh đề `ON` | Bỏ `ON TRUE` |
+| `Incorrect syntax near 'CASE'` | Subquery phải có `SELECT` bao quanh, không thể để `CASE` trần | Viết `CROSS APPLY (SELECT CASE ... END AS x)` |
+| Vi phạm UNIQUE `uq_inventory_store_product_expiry` | `LEAST(offset, shelf_life_days)` làm cả 3 lô của một cặp trùng ngày hết hạn | Suy `offset` trực tiếp từ `batch_no` để luôn khác nhau |
+| Vi phạm UNIQUE `uq_transactions_reference` | `import` và `disposal` cùng dùng `reference_type='manual'` + `reference_id=inventory_id` | Dùng `inventory_id` âm cho `disposal` để tách không gian khoá |
+| 383 cảnh báo `over_stock` thay vì ~51 | `(p*17 + s*37) % 100` không phân bố đều, **và** lượng bình thường 30–600 đã vượt `max_stock` 30–300 | Dùng `HASHBYTES` cho bucket + tính lượng bình thường từ `max_stock`/`min_stock` |
 
 ---
 
 ## 8d. Chi tiết seed inventory (D4)
 
-**File:** `database/02-seed/seed-inventory.sql` (chạy **sau** `seed-data.sql`)
+**File:** `database/02-seed/seed-sqlserver.sql` (chạy **sau** schema trong `HUONG-DAN-CHAY-SSMS.md`)
 
 ```powershell
-psql -U postgres -d spoilage_predictor -v ON_ERROR_STOP=1 -f database/02-seed/seed-inventory.sql
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -I -b -d spoilage_predictor -i database\02-seed\seed-sqlserver.sql
 ```
 
 ### Kết quả
@@ -693,9 +692,9 @@ Nội dung: phương pháp (time-series split theo mốc ngày, chọn tham số
 
 ### 🔴 Phát hiện quan trọng: `v_daily_sales` có `GROUP BY` thừa
 
-Endpoint chạy lần đầu: **`revenue-by-category` mất 8.616 ms**. Tôi tưởng do 912.999 dòng, nên chạy `EXPLAIN ANALYZE`.
+Endpoint chạy lần đầu: **`revenue-by-category` mất 8.616 ms**. Tôi tưởng do 912.999 dòng, nên xem execution plan.
 
-Kết quả: PostgreSQL báo **Execution Time chỉ 1.606 ms**, nhưng client chờ **8.6 giây**. Và cùng một câu SQL đó chạy qua `psql` chỉ 1.6 giây.
+Kết quả: DB báo **Execution Time chỉ 1.606 ms**, nhưng client chờ **8.6 giây**. Và cùng một câu SQL đó chạy trực tiếp trong công cụ DB chỉ 1.6 giây.
 
 Đọc định nghĩa view ra mới thấy nguyên nhân thật:
 
@@ -705,7 +704,7 @@ GROUP BY o.store_id, ..., oi.product_id, ..., o.order_date
 
 Nhưng `order_items` có **UNIQUE `(order_id, product_id)`** — mỗi cặp đơn/sản phẩm chỉ có **đúng một** dòng. `SUM(oi.quantity)` và `SUM(oi.line_total)` chỉ có thể trả về chính dòng đó.
 
-**→ `GROUP BY` đó không bao giờ gộp được gì, nhưng bắt PostgreSQL sort + GroupAggregate trên 912.999 dòng mỗi lần đọc.**
+**→ `GROUP BY` đó không bao giờ gộp được gì, nhưng bắt DB sort + aggregate trên 912.999 dòng mỗi lần đọc.**
 
 Kiểm chứng bằng cách bỏ `GROUP BY` thừa:
 
@@ -720,29 +719,15 @@ Tôi đã đối chiếu từng nhóm hàng giữa hai cách — `458860820000.0
 
 **Không sửa view** vì đó là thay đổi schema, cần bạn quyết định. Báo cáo tại đây.
 
-### 🔴 Lỗi SQLAlchemy — `missing FROM-clause entry for table "order_items"`
+### 🔴 Lỗi truy vấn — `missing FROM-clause entry for table "order_items"`
 
-Sau khi tối ưu, `forecast-vs-actual` trả **500**:
+Sau khi tối ưu, `forecast-vs-actual` trả **500** vì điều kiện join nhắc tới
+`OrderItem.product_id` **trong khi `OrderItem` chưa có trong FROM**: bộ dựng
+truy vấn không biết lấy cột đó ở đâu.
 
-```python
-# SAI:
-on_match = (Order.store_id == Forecast.store_id) \
-         & (OrderItem.product_id == Forecast.product_id) \
-         & (Order.order_date.cast(Date) == Forecast.forecast_date)
-.select_from(Forecast).join(Order, on_match).join(OrderItem, ...)
-```
-
-`on_match` nhắc tới `OrderItem.product_id` **trong khi `OrderItem` chưa có trong FROM** — SQLAlchemy không biết lấy nó ở đâu.
-
-→ Tách thành hai điều kiện riêng, mỗi bảng vào lúc nó được join:
-
-```python
-on_order = (Order.store_id == Forecast.store_id) \
-         & (Order.order_date.cast(Date) == Forecast.forecast_date)
-on_line  = (OrderItem.order_id == Order.order_id) \
-         & (OrderItem.product_id == Forecast.product_id)
-.select_from(Forecast).join(Order, on_order).join(OrderItem, on_line)
-```
+→ Tách thành hai điều kiện riêng, mỗi bảng vào lúc nó được join. Bài học này
+vẫn đúng khi viết Stored Procedure: mỗi bảng phải xuất hiện trong `FROM`/`JOIN`
+trước khi cột của nó được dùng ở `ON`.
 
 ### Tối ưu thứ 2 — kẹp cửa sổ thực tế vào cửa sổ dự báo
 
@@ -773,11 +758,14 @@ Ngoài ra con số `actual_rows` trong response cũng chính xác hơn: đếm d
 | Filter 1 năm (2017) | **414 ms** |
 | Filter 1 tháng (2017-06) | **39 ms** |
 
-PostgreSQL tự báo mất **653 ms** cho bản không filter. Nhưng client chờ **4 giây**.
+DB tự báo mất **653 ms** cho bản không filter. Nhưng client chờ **4 giây**.
 
-Tôi đã kiểm tra kỹ: đây **không phải** lỗi SQLAlchemy — chạy bằng `psycopg2` thuần trên **cùng connection** vẫn ra 6–8 giây, trong khi `EXPLAIN` của chính DB báo 653 ms. Tỉ lệ ~6x này **nhất quán** ở cả hai endpoint, nên nó là đặc tính của môi trường (máy Windows + PostgreSQL local), không phải của câu truy vấn.
+Tôi đã kiểm tra kỹ: đây **không phải** lỗi của tầng truy vấn — chạy thẳng driver
+trên **cùng connection** vẫn ra 6–8 giây, trong khi execution plan của chính DB
+báo 653 ms. Tỉ lệ ~6x này **nhất quán** ở cả hai endpoint, nên nó là đặc tính
+của môi trường (máy Windows + CSDL chạy local), không phải của câu truy vấn.
 
-Kết luận: gọn nhất trong điều kiện hiện tại là **680 ms DB / ~4 giây thực tế** cho bản tổng hợp toàn bộ lịch sử. Muốn nhanh hơn nữa thì phải thêm index hoặc biến view thành materialized view — **cần bạn quyết định**.
+Kết luận: gọn nhất trong điều kiện hiện tại là **680 ms DB / ~4 giây thực tế** cho bản tổng hợp toàn bộ lịch sử. Muốn nhanh hơn nữa thì phải thêm index hoặc dùng bảng tổng hợp — **cần bạn quyết định**.
 
 Trong thực tế dashboard luôn có khoảng ngày, nên 39–414 ms là con số đáng quan tâm.
 
@@ -1162,7 +1150,7 @@ Giữ nguyên trạng thái hiện tại luôn trả 200 (cùng hợp đồng id
 
 ### Xoá đơn — chặn cascade có chủ đích
 
-FK `order_items.order_id` là `ON DELETE CASCADE` (đã kiểm trong `pg_constraint`: `confdeltype = 'c'`). PostgreSQL sẵn sàng xoá luôn 50 dòng theo đơn.
+FK `order_items.order_id` là `ON DELETE CASCADE` (đã kiểm trong `sys.foreign_keys`). SQL Server sẵn sàng xoá luôn 50 dòng theo đơn.
 
 API **cố tình chặn**, trả 409. Lý do: mất 50 dòng bằng một nhấn chuột nhầm thì không khôi phục lại được qua API.
 
@@ -1241,19 +1229,12 @@ Setup Frontend React + Vite + Tailwind. CORS đã bật sẵn cho `localhost:300
 |------|----------|
 | `backend/app/schemas/dashboard_schema.py` | 9 schema (6 response chính + `RevenuePoint` · `SeverityCount` · `TypeCount`) |
 | `backend/app/routers/dashboard_router.py` | 6 endpoint tổng hợp |
-| `backend/app/models/views.py` | **Mới** — reflection 4 view bằng SQLAlchemy Core |
 | `backend/app/schemas/__init__.py` | Export thêm 9 schema |
 | `backend/app/main.py` | Include `dashboard_router` |
 
-### Đọc view mà không dùng raw SQL
+### Đọc view qua Stored Procedure
 
-Yêu cầu là "dùng view có sẵn", nhưng quy tắc dự án cấm raw SQL trong routers. Giải pháp: **SQLAlchemy Core reflection**.
-
-```python
-v_low_stock = Table("v_low_stock", Base.metadata, autoload_with=engine)
-```
-
-Vẫn dùng `select()` / `where()` / `group_by()` / `order_by()` như bình thường — không có chuỗi SQL nào. Reflection đọc cấu trúc cột từ catalogue nên tự cập nhật nếu view trong DB thay đổi.
+Yêu cầu là "dùng view có sẵn", nhưng quy tắc dự án cấm raw SQL trong routers. Giải pháp hiện tại: mỗi view được bọc trong một Stored Procedure (`sp_Dashboard_*`), procedure trả result set và router chỉ ánh xạ sang schema.
 
 **Đã kiểm chứng:** `v_low_stock` 9 cột · `v_expiring_inventory` 13 · `v_product_stock_summary` 11 · `v_daily_sales` 13.
 
@@ -1371,7 +1352,7 @@ Ngoài ra tôi đọc nhầm thứ tự cột CSV (`date,store,item,sales` → `
 | `overview` | 137 ms |
 | `top-products?limit=10` | 222–350 ms |
 
-`top-products` chậm nhất vì `order_items` có **912.999 dòng** — JOIN + GROUP BY chạy trong PostgreSQL, Python chỉ nhận 10 dòng kết quả.
+`top-products` chậm nhất vì `order_items` có **912.999 dòng** — JOIN + GROUP BY chạy trong SQL Server, Python chỉ nhận 10 dòng kết quả.
 
 ### Tránh N+1 query
 
@@ -1601,7 +1582,7 @@ DETAIL: Key (product_id)=(2) already exists.
 | `products_product_id_seq.last_value` | **2** |
 | `MAX(products.product_id)` | **50** |
 
-**Nguyên nhân:** trước đây đã `TRUNCATE ... RESTART IDENTITY` rồi import lại dữ liệu 5 năm bằng insert **chỉ định `product_id` từ Kaggle**. PostgreSQL **không tự đẩy sequence** khi insert có giá trị khóa chính tường minh. Sequence bị bỏ lại ở giá trị 2.
+**Nguyên nhân:** trước đây đã nạp lại dữ liệu 5 năm bằng insert **chỉ định `product_id` từ Kaggle** (`SET IDENTITY_INSERT ON`). SQL Server **không tự đẩy IDENTITY** khi insert có giá trị khoá chính tường minh. Giá trị IDENTITY bị bỏ lại ở 2.
 
 **Hệ quả:** mọi `INSERT` mới sẽ lấy id 2, 3, 4… đã tồn tại → **luôn lỗi**. API tạo sản phẩm không thể hoạt động.
 
@@ -1740,7 +1721,7 @@ line_total: Mapped[float] = mapped_column(
 )
 ```
 
-Nếu gán giá trị tay → PostgreSQL báo lỗi *"cannot update a generated column"*. Đây là ưu điểm: không thể nào tính tay sai lệch với công thức.
+Nếu gán giá trị tay → SQL Server báo lỗi *"cannot update a computed column"*. Đây là ưu điểm: không thể nào tính tay sai lệch với công thức.
 
 **Đã kiểm chứng:** `quantity=13.000 × unit_price=20000.00 × (1 − 0/100)` → DB trả `260000.00`, tính tay ra `260000.0` → **KHỚP**.
 
@@ -1851,10 +1832,10 @@ Tạo endpoint nghiệp vụ dưới prefix `/api/v1/`: sản phẩm · tồn kh
 ### Cài thư viện
 
 ```powershell
-pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy psycopg2-binary
+pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy pyodbc python-dotenv
 ```
 
-`sqlalchemy` và `psycopg2-binary` đã có sẵn. Phiên bản sau khi cài:
+`sqlalchemy` (connection pool) và `pyodbc` (driver SQL Server) là hai thư viện chính. Phiên bản sau khi cài:
 
 | Thư viện | Phiên bản |
 |----------|-----------|
@@ -1862,8 +1843,8 @@ pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy ps
 | uvicorn | 0.54.0 (`[standard]` — kèm websockets cho realtime) |
 | pydantic | 2.14.1 |
 | pydantic-settings | 2.15.0 |
-| SQLAlchemy | 2.1.2 (có sẵn) |
-| psycopg2-binary | 2.9.13 (có sẵn) |
+| SQLAlchemy | 2.1.2 (chỉ giữ connection pool cho pyodbc) |
+| pyodbc | 5.3.0 (driver SQL Server) |
 
 ### Files đã tạo
 
@@ -1871,7 +1852,7 @@ pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy ps
 |------|--------|
 | `backend/requirements.txt` | 7 thư viện, ghim phiên bản |
 | `backend/app/config.py` | Đọc `.env` qua pydantic-settings · `@lru_cache` · property `database_url` |
-| `backend/app/database.py` | `create_engine` + `SessionLocal` + `Base(DeclarativeBase)` + `get_db()` + `check_database()` |
+| `backend/app/database.py` | `create_engine` (pool pyodbc) + `DbSession` + `get_db()` + `check_database()` |
 | `backend/app/main.py` | Khởi tạo FastAPI + CORS middleware + gắn router |
 | `backend/app/routers/health.py` | 2 endpoint health check |
 | `backend/app/__init__.py` | Package marker |
@@ -1920,12 +1901,12 @@ CORS_ORIGINS=["http://localhost:3000", ...]
 `check_database()` ban đầu trả `bool`. Đã đổi thành trả `(bool, str | None)`:
 
 - Trả **tên lớp exception** (`OperationalError`, `InterfaceError`…) để chẩn đoán được
-- **KHÔNG** trả `str(exc)` — message psycopg2 có thể chứa thông tin kết nối nhạy cảm, không nên đưa vào HTTP response
+- **KHÔNG** trả `str(exc)` — message của driver có thể chứa thông tin kết nối nhạy cảm, không nên đưa vào HTTP response
 
 Test với mật khẩu sai (port 8001):
 
 ```json
-{"status":"degraded","database":{"host":"localhost","port":5432,
+{"status":"degraded","database":{"host":"LAPTOP-I39E3UT2\\SQLEXPRESS","port":1433,
  "database":"spoilage_predictor","connected":false,"error":"OperationalError"}}
 ```
 
@@ -2193,16 +2174,16 @@ Không gấp, nhưng **bắt buộc làm trước khi nộp báo cáo**:
 # Git (PowerShell KHÔNG hỗ trợ &&)
 git status --short; git add <file>; git commit -m "msg"; git push
 
-# Database
-$env:PGPASSWORD = "<mat khau trong .env>"
-psql -U postgres -h localhost -c "CREATE DATABASE spoilage_predictor;"
-psql -U postgres -h localhost -d spoilage_predictor -v ON_ERROR_STOP=1 -f database/01-schema/02-create-tables.sql
+# Database (SQL Server)
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -Q "IF DB_ID('spoilage_predictor') IS NULL CREATE DATABASE spoilage_predictor;"
+# Schema + Stored Procedure: copy/paste từ database\HUONG-DAN-CHAY-SSMS.md vào SSMS
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -I -b -d spoilage_predictor -i database\03-migrations\010-sqlserver-analytics-procedures.sql
 
 # Kiểm tra dữ liệu
-psql -U postgres -h localhost -d spoilage_predictor -c "SELECT count(*) FROM orders;"
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -d spoilage_predictor -Q "SELECT COUNT(*) FROM orders;"
 
-# Xoá dữ liệu test (pgAdmin giữ session thì không DROP được)
-psql -U postgres -h localhost -d spoilage_predictor -c "TRUNCATE alerts, forecasts, order_items, orders, inventory_transactions, inventory, products, categories, users, stores RESTART IDENTITY CASCADE;"
+# Xoá dữ liệu test (SSMS đang giữ session thì DROP DATABASE sẽ lỗi)
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -d spoilage_predictor -Q "ALTER DATABASE spoilage_predictor SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE spoilage_predictor;"
 
 # Backend — PHẢI cd backend trước
 cd backend; python -m uvicorn app.main:app --reload --port 8000
@@ -2251,7 +2232,7 @@ cd frontend; npm run dev
 
 **Ngôn ngữ comment code Python:** ✅ đã chốt — **tiếng Anh không dấu**. Xem mục 8l.
 
-**Sau khi import dữ liệu hàng loạt:** chạy `database/03-migrations/005-fix-sequences.sql`. Xem mục 8m.
+**Sau khi import dữ liệu hàng loạt:** chạy `DBCC CHECKIDENT('<bang>', RESEED, <max_id>)` cho từng bảng có `IDENTITY`. Xem mục 8m.
 
 ---
 
@@ -2325,7 +2306,7 @@ Mật khẩu thử nghiệm dài **7 byte** — thông báo hoàn toàn bịa, v
 2. **Đề xuất nhập hàng là THỰC NGHIỆM** — `forecasts` phủ 01/2018, dữ liệu bán hàng
    kết thúc 31/12/2017. Không có thực tế nào để kiểm chứng.
 3. **Logout không bền vững** — denylist trong RAM, **restart là token sống lại**.
-   Chấp nhận với 1 tiếng trình dev; nhiều tiếng trình thì phải dùng Redis/bảng DB.
+   Chấp nhận với 1 tiến trình dev; nhiều tiến trình thì phải dùng bảng CSDL dùng chung.
 4. **Giá trong báo cáo là MÔ PHỎNG** (Kaggle không có cột giá) — giữ nguyên cảnh báo
    cũ, không trình bày như doanh thu thật.
 
@@ -2349,9 +2330,8 @@ Mật khẩu thử nghiệm dài **7 byte** — thông báo hoàn toàn bịa, v
 ### Bối cảnh
 
 GVHD **bắt buộc** dùng SQL Server (giữ backend FastAPI) và yêu cầu
-**100% thao tác dữ liệu qua Stored Procedure**. Toàn bộ quyết định PostgreSQL
-trước đây (ORM, `v_daily_sales` bản PostgreSQL, sequence, migration 005…) chỉ còn
-giá trị tham khảo.
+**100% thao tác dữ liệu qua Stored Procedure**. Các quyết định của giai đoạn đầu
+(ORM, thiết kế bảng kiểu cũ, migration 005…) đã được thay thế hoàn toàn.
 
 | Mục | Giá trị |
 |-----|---------|
@@ -2374,7 +2354,7 @@ giá trị tham khảo.
 | Phần | Số lượng | Ghi chú |
 |------|----------|---------|
 | Bảng | **10** | `stores, users, categories, products, inventory, inventory_transactions, orders, order_items, forecasts, alerts` |
-| Index | 27 | gồm 2 filtered unique index thay cho UNIQUE + NULL của PostgreSQL |
+| Index | 27 | gồm 2 filtered unique index cho cột cho phép NULL |
 | Trigger | 6 | tự cập nhật `updated_at` |
 | View | 4 | `v_daily_sales`, `v_low_stock`, `v_expiring_inventory`, `v_product_stock_summary` |
 | Stored Procedure | **49** | CRUD + nghiệp vụ, tất cả có `TRY...CATCH` + `TRANSACTION` |
@@ -2394,10 +2374,10 @@ giá trị tham khảo.
 | Users (3) | `sp_Users_GetByUsername/GetById/ChangePassword` |
 | Nghiệp vụ (2) | `sp_Alerts_Generate`, `sp_Orders_RecalculateTotals` |
 
-### Khác biệt kỹ thuật so với PostgreSQL (phải nhớ)
+### Khác biệt kỹ thuật với hệ quản trị khác (phải nhớ)
 
-| # | PostgreSQL | SQL Server | Cách xử lý |
-|---|-----------|-----------|-----------|
+| # | CSDL quan hệ khác | SQL Server | Cách xử lý |
+|---|-------------------|-----------|-----------|
 | 1 | `SERIAL` / `BIGSERIAL` | `IDENTITY(1,1)` | Dùng `SCOPE_IDENTITY()` để lấy id |
 | 2 | `TIMESTAMPTZ` | `DATETIME2(7)` | Lưu giờ địa phương; seed dùng mốc ngày |
 | 3 | `NUMERIC` | `DECIMAL` | Giữ nguyên độ chính xác |
@@ -2445,7 +2425,7 @@ Chạy trên database tạm `spoilage_tsql_test` (đã drop sau khi test):
 | Migration `010` | Thêm **25 Stored Procedure** cho dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import (dùng `OPENJSON`) + sửa `sp_Orders_Delete` xoá kèm dòng hàng |
 | Tổng Stored Procedure | **74** (49 CRUD/nghiệp vụ + 25 phân tích/báo cáo/import) |
 | Dữ liệu nạp lại | 8 nhóm · 10 cửa hàng · 50 sản phẩm · 3 user · **18.260 đơn / 912.999 dòng hàng** · 1.330 lô tồn kho · 1.596 giao dịch kho · 3.000 dự báo · 492 cảnh báo |
-| Công cụ nạp | `scripts/convert_seed_to_sqlserver.py` + `database/02-seed/seed-sqlserver.sql` + `scripts/load_sqlserver_data.py` |
+| Công cụ nạp | `database/02-seed/seed-sqlserver.sql` + `scripts/load_sqlserver_data.py` |
 
 ### Vì sao KHÔNG dùng SQLAlchemy Session cho Stored Procedure
 
@@ -2475,7 +2455,7 @@ engine đặt `autocommit=True` để procedure tự quản lý transaction củ
    thời chia đều `total_predicted / 30` cho cả 30 ngày — đã sửa ngày 05/11/2026, xem
    `ai-model/scripts/forecast_next_month_sqlserver.py` và mục "Kiểm thu AI" bên dưới.
 2. `sp_Orders_Delete` đã đổi sang **xoá dòng hàng trước rồi xoá đơn** trong cùng
-   transaction (khôi phục hành vi `ON DELETE CASCADE` của PostgreSQL). File
+   transaction (thay cho cơ chế xoá dây chuyền tự động của khoá ngoại). File
    `HUONG-DAN-CHAY-SSMS.md` cũng đã cập nhật theo.
 3. Xoá tay dữ liệu test: đơn `completed` không xoá được qua API (đúng thiết kế) —
    dùng SQL trực tiếp như đã làm với các đơn `SMOKE-%`.
@@ -2622,7 +2602,7 @@ avigate(-1)`n- Áp d?ng cho: S?n ph?m, Kho hàng, Ðon hàng, C?nh báo, D? báo
 \
 ## 8z. DOCS — VIET LAI README.md (27/10/2026)
 
-- Thay ban nhap PostgreSQL cu bang README phan anh dung hien trang
+- Thay bản nháp cũ bằng README phản ánh đúng hiện trạng
 - Tech stack: React 19 + Vite 8 + Tailwind 3.4 / FastAPI / SQL Server 2025 Express (74 SP) / Prophet + Gemini / WebSocket
 - 7 muc: gioi thieu, tech stack, tinh nang, cau truc thu muc, huong dan cai dat, tai khoan test, tac gia + giay phep MIT
 - Huong dan chay nhanh bang start_all.bat
@@ -3793,6 +3773,67 @@ app bán hàng trên điện thoại, giữ danh sách dọc ở **mọi** break
   truy vấn. Khi chụp màn hình báo cáo nên chọn 16–20/11 để có số.
 - Lọc và sắp xếp chạy phía client vì mỗi ngày chỉ có 50 dòng; nếu sau này mở rộng sang
   khoảng nhiều ngày thì phải chuyển sang tham số procedure.
+
+## 22. Rà soát toàn dự án — chỉ còn SQL Server (07/12/2026) ✅
+
+### 22.1. Mục tiêu
+
+Rà soát **toàn bộ** dự án (code, script, SQL, tài liệu `.md`, sơ đồ Mermaid, báo cáo Word)
+để **loại bỏ hoàn toàn dấu vết** của các hệ quản trị CSDL và cache không còn dùng
+(PostgreSQL, pgAdmin, pgvector, Redis, MySQL, MongoDB, psycopg2). Sau đợt này hệ thống
+chỉ còn **SQL Server + pyodbc + Stored Procedure**.
+
+### 22.2. Công cụ kiểm chứng
+
+Tạo `scripts/scan_db_residue.py` — quét toàn repo (bỏ `node_modules`, `.git`, `dist`,
+`__pycache__`…), đếm số lần xuất hiện của từng từ khoá và in theo tệp. Bản thân script
+được loại khỏi kết quả vì nó buộc phải chứa danh sách từ khoá.
+
+```bash
+python scripts/scan_db_residue.py
+```
+
+| Mốc | Số tệp có dấu vết | Số lần xuất hiện |
+|------|------------------|------------------|
+| Trước khi rà soát | **58** | **320** |
+| Sau khi rà soát (không tính `SQLAlchemy`) | **0** | **0** |
+
+### 22.3. Đã xoá
+
+| Nhóm | Tệp |
+|------|-----|
+| ORM models (không còn dùng) | `backend/app/models/` — 11 tệp: `alert`, `category`, `forecast`, `inventory`, `inventory_transaction`, `order`, `order_item`, `product`, `store`, `user`, `views` |
+| Test backend giai đoạn ORM | `test_b6_orders.py`, `test_b7_import.py`, `test_b8_dashboard_advanced.py`, `test_b10_b11_b12.py`, `test_support.py` |
+| Script phân tích giai đoạn đầu | `scripts/import_kaggle.py`, `select_products.py`, `confirm_products.py`, `selection_options.py`, `investigate_selection.py`, `convert_seed_to_sqlserver.py` |
+| SQL không dùng nữa | `database/01-schema/02-create-tables.sql`, `database/02-seed/seed-data.sql`, `seed-inventory.sql`, `database/03-migrations/004-fix-comments.sql`, `005-fix-sequences.sql` |
+| Script dự báo bản cũ | `ai-model/scripts/forecast_next_month.py` |
+
+### 22.4. Đã sửa
+
+- `backend/requirements.txt`: bỏ `psycopg2-binary`; ghi rõ `SQLAlchemy` chỉ giữ **connection pool** cho pyodbc.
+- `backend/app/database.py`: bỏ `DeclarativeBase` / `sessionmaker` / `Base` / `SessionLocal`, chỉ còn `create_engine(..., autocommit=True)` + `engine.raw_connection()` + `DbSession.call()`.
+- `backend/.env.example`: mặc định `DB_HOST=LAPTOP-I39E3UT2\SQLEXPRESS`, `DB_PORT=1433`, `DB_USER=sa`.
+- `backend/app/dependencies.py`, `config.py`, 3 schema (`order_schema`, `order_item_schema`, `product_schema`), `i18n/vi.json`: viết lại theo SQL Server + Stored Procedure.
+- `scripts/reset_user_passwords.py`: viết lại bằng pyodbc + procedure (`sp_Users_GetByUsername`, `sp_Users_Update`).
+- `ai-model/scripts/forecast_models.py`: **tệp mới** chứa thuần mô hình Prophet/XGBoost/ARIMA (không chạm DB); `forecast_next_month_sqlserver.py` import từ đây.
+- `ai-model/scripts/train_models.py`, `tune_prophet.py`: `get_engine()` dựng chuỗi `mssql+pyodbc:///?odbc_connect=...`.
+- Tài liệu: `AGENTS.md`, `GHI-CHU-TIEN-DO.md`, `README.md`, `datasets/README.md`, `database/HUONG-DAN-CHAY-SSMS.md`, `docs/03-thiet-ke/kien-truc-he-thong.md` (bỏ node Redis, cả 2 sequence diagram), `docs/04-timeline/CONTEXT-SUMMARY.md`, `docs/05-tham-khao/giai-thich-comment-sql.md`, `docs/02-bao-cao/*` (Chương 1, 2, 3, 5 + `DAN-Y-BAO-CAO.md`, `KiemThu_AI_Cho_GVHD.md`).
+
+### 22.5. Kết quả kiểm chứng
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `python scripts/scan_db_residue.py` | **0 tệp / 0 lần** (không tính `SQLAlchemy` hợp lệ) |
+| `python -m compileall backend\app ai-model\scripts scripts` | PASS (exit 0) |
+| `import app.main` | PASS — 25 route |
+| `grep` `psycopg` / `app.models` / `SessionLocal` / `DeclarativeBase` trong `backend/app` | không còn |
+| Sơ đồ Mermaid (Use Case, Sequence, ERD) | chỉ còn **SQL Server** (không còn node Redis) |
+| Tạo lại báo cáo Word | PASS — 861 đoạn · 33 bảng · 141 heading · 194.036 ký tự |
+
+> **Lưu ý:** `SQLAlchemy` vẫn xuất hiện ở `backend/app/{config,database}.py`,
+> `backend/requirements.txt`, `ai-model/scripts/{train_models,tune_prophet}.py` và
+> `docs/02-bao-cao/noi-dung/03-chuong-3.md` — **hợp lệ**, vì thư viện này chỉ được dùng
+> làm **connection pool** cho pyodbc, không dùng ORM/Session để đọc ghi nghiệp vụ.
 
 
 

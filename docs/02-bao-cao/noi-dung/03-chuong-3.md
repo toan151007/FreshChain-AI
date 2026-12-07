@@ -561,7 +561,7 @@ Có ba ngoại lệ. Thứ nhất, vai trò chủ sở hữu không kế thừa,
 
 Procedure dự báo mùa vụ tính chỉ số cho 50 sản phẩm và 4 mùa, phải quét toàn bộ dữ liệu bán hàng nhiều năm. Thời gian chạy đo được khoảng ba giây. Nếu gọi trực tiếp mỗi lần mở tab, trải nghiệm sẽ kém, đặc biệt khi tab tự làm mới mỗi năm phút. Hệ thống dùng cache trong bộ nhớ với thời gian sống 300 giây, đúng bằng chu kỳ làm mới. Lần đầu mất 3.086 mili giây, các lần sau mất 45 mili giây.
 
-Cache được đặt ở tầng dịch vụ, không đặt ở tầng router, để có thể tái sử dụng nếu sau này có thêm endpoint khác cần cùng dữ liệu. Cache bị xóa khi khởi động lại máy chủ. Với một tiến trình duy nhất, cách làm này đủ tốt. Nếu triển khai nhiều tiến trình, cần chuyển sang cache chia sẻ như Redis.
+Cache được đặt ở tầng dịch vụ, không đặt ở tầng router, để có thể tái sử dụng nếu sau này có thêm endpoint khác cần cùng dữ liệu. Cache bị xóa khi khởi động lại máy chủ. Với một tiến trình duy nhất, cách làm này đủ tốt. Nếu triển khai nhiều tiến trình, cần chuyển sang cache chia sẻ như bảng trong cơ sở dữ liệu.
 
 ### 3.3.4. Lớp trình bày: thiết kế giao diện
 

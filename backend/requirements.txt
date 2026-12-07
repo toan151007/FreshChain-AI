@@ -24,8 +24,9 @@ pydantic-settings==2.15.0
 python-dotenv==1.2.4
 
 # ---- Database ----
+# SQLAlchemy chi dung de quan ly connection pool cho ODBC Driver 18 (mssql+pyodbc);
+# du an KHONG dung ORM va KHONG dung driver cua he quan tri CSDL nao khac.
 SQLAlchemy==2.1.2
-psycopg2-binary==2.9.13
 
 # ---- Import / Export file (B7) ----
 # python-multipart: BAT BUOC cho FastAPI khai bao UploadFile/File(...).

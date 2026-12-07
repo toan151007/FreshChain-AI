@@ -277,7 +277,7 @@ Trang đầu gồm **Mục lục (Word field, tự cập nhật F9)**, **Danh m�
 
 - Huấn luyện lại Prophet trên dữ liệu 2026, lịch backtest định kỳ, đo MAPE ngoài mẫu khi có dữ liệu tháng 12/2026.
 - Thay khoảng cách giả lập bằng GPS thật; tối ưu lịch trình nhiều điểm.
-- PWA/offline cho kiểm kê; 2FA + rate limiting; denylist sang Redis/CSDL.
+- PWA/offline cho kiểm kê; 2FA + rate limiting; denylist sang bảng CSDL dùng chung.
 - Client Portal, hóa đơn điện tử, dữ liệu thời tiết cho mùa vụ.
 
 ### 5.4 Kết luận

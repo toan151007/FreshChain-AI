@@ -7,11 +7,10 @@ generated ones, so nothing in the database keeps them in step with
 every write to a line recalculates them from
 `SUM(line_total)` and `SUM(quantity)` over the parent order.
 
-Prices are MOCK values - the Kaggle dataset has no price column. See the
-module docstring in `app/models/order.py` and AGENTS.md; never present these
-figures as real revenue.
+Prices are MOCK values - the Kaggle dataset has no price column. See
+AGENTS.md; never present these figures as real revenue.
 
-Numeric columns arrive from PostgreSQL as `Decimal`; Pydantic v2 converts
+Numeric columns arrive from SQL Server as `Decimal`; Pydantic v2 converts
 them to `float` so routers never convert by hand.
 """
 

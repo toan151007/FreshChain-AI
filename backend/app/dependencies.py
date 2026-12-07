@@ -7,7 +7,8 @@ dataset do not justify one yet. The trade-off is real and worth stating
 plainly: **the denylist is per-process, so restarting the server un-revokes
 every logged-out token.** For a single-process development server that is
 acceptable; for a multi-process deployment it is not, and the denylist would
-have to move to Redis or a table. Entries are dropped once they expire, so
+have to move to a shared store such as a database table. Entries are dropped
+once they expire, so
 the set cannot grow without bound.
 
 B3: the user row now comes from `EXEC dbo.sp_Users_GetById` instead of the

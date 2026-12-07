@@ -1,14 +1,14 @@
 # Giải thích comment trong file SQL Schema
 
-> **File SQL:** `database/01-schema/02-create-tables.sql`
-> **Mục đích:** File SQL dùng comment **tiếng Anh** để tránh lỗi encoding khi chạy `psql` trên Windows PowerShell. Tài liệu này giữ lại **nghĩa tiếng Việt** của toàn bộ comment, dùng khi viết báo cáo đồ án hoặc khi cần tra cứu.
-> **Ngày cập nhật:** 02/10/2026
+> **File SQL:** `database/HUONG-DAN-CHAY-SSMS.md` (schema + Stored Procedure) và `database/02-seed/seed-sqlserver.sql`
+> **Mục đích:** File SQL dùng comment **tiếng Anh** để tránh lỗi encoding khi chạy `sqlcmd` trên Windows PowerShell. Tài liệu này giữ lại **nghĩa tiếng Việt** của toàn bộ comment, dùng khi viết báo cáo đồ án hoặc khi cần tra cứu.
+> **Ngày cập nhật:** 07/12/2026
 
 ---
 
 ## 0. Lưu ý quan trọng về nguồn dữ liệu dự báo
 
-Bảng này từng mô tả `inventory_transactions` là *"bảng quan trọng nhất đối với mô hình dự báo"*. **Điều đó đã sai và đã được sửa** (migration `004-fix-comments.sql`).
+Bảng này từng mô tả `inventory_transactions` là *"bảng quan trọng nhất đối với mô hình dự báo"*. **Điều đó đã sai và đã được sửa** — comment chuẩn hiện nằm trong `database/HUONG-DAN-CHAY-SSMS.md`.
 
 | Bảng / view | Vai trò thực tế |
 |--------------|-----------------|
@@ -22,22 +22,22 @@ Lý do tách bạch: nếu doanh số nằm ở cả hai nơi, hệ thống sẽ
 ---
 
 ## 1. Vì sao comment lại dùng tiếng Anh?
-Khi chạy file `.sql` chứa ký tự tiếng Việt trên Windows, `psql` có thể báo lỗi do bảng mã ký tự (character encoding) của console không khớp với file. Ba cách xử lý:
+Khi chạy file `.sql` chứa ký tự tiếng Việt trên Windows, `sqlcmd` có thể báo lỗi do bảng mã ký tự (character encoding) của console không khớp với file. Ba cách xử lý:
 
 | Cách | Hiệu quả | Ghi chú |
 |------|----------|---------|
 | Chuyển comment sang tiếng Anh | ✅ Chắc chắn | **Đã áp dụng** — file thuần ASCII, không thể lỗi encoding |
-| Đặt biến môi trường `PGCLIENTENCODING=UTF8` | ⚠️ Tùy | Chạy được nhưng phụ thuộc thiết lập máy |
+| Thêm `-f 65001` cho `sqlcmd` | ⚠️ Tùy | Chạy được nhưng phụ thuộc phiên bản `sqlcmd` |
 | Đổi code page: `chcp 65001` | ⚠️ Tùy | Chỉ áp dụng cho console, không áp dụng khi chạy tự động |
 
 Nếu sau này cần thêm nội dung tiếng Việt vào file SQL, chạy lệnh sau trước:
 
 ```powershell
-$env:PGCLIENTENCODING = "UTF8"
-psql -U postgres -d spoilage_predictor -f database/01-schema/02-create-tables.sql
+chcp 65001
+sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P <mat_khau> -C -I -b -d spoilage_predictor -i database\02-seed\seed-sqlserver.sql
 ```
 
-> **Lưu ý quan trọng:** Chuỗi `message` và `title` trong hàm `fn_generate_inventory_alerts()` cũng đã chuyển sang tiếng Anh. Đây là **thông báo hiển thị cho người dùng cuối** trong giao diện. Khi phát triển frontend, cần đưa các thông báo này về tiếng Việt (xem mục 9 bên dưới).
+> **Lưu ý quan trọng:** Chuỗi `message` và `title` trong procedure `sp_Alerts_Generate` cũng đã chuyển sang tiếng Anh. Đây là **thông báo hiển thị cho người dùng cuối** trong giao diện; bản dịch tiếng Việt nằm ở `backend/app/i18n/vi.json` (xem mục 9 bên dưới).
 
 ---
 
@@ -49,21 +49,21 @@ psql -U postgres -d spoilage_predictor -f database/01-schema/02-create-tables.sq
 | `Retail / F&B chain management platform` | Nền tảng quản trị chuỗi cửa hàng bán lẻ / F&B |
 | `TASK: Create database schema - 10 tables` | Nhiệm vụ: Tạo lược đồ cơ sở dữ liệu — 10 bảng |
 | `NORMAL: 3NF` | Chuẩn hoá: 3NF (dạng chuẩn thứ ba) |
-| `DATABASE: PostgreSQL 13 or later` | Cơ sở dữ liệu: PostgreSQL 13 trở lên |
+| `DATABASE: SQL Server 2025 Express` | Cơ sở dữ liệu: SQL Server 2025 Express |
 | `USAGE` | Cách sử dụng |
 | `ENCODING NOTE` | Lưu ý về encoding ký tự |
 | `This file uses ASCII characters only (English comments) so it runs without errors on Windows PowerShell / cmd` | File này chỉ dùng ký tự ASCII (comment tiếng Anh) để chạy không lỗi trên Windows PowerShell / cmd |
-| `If Vietnamese text is added later, run psql with:` | Nếu sau này thêm nội dung tiếng Việt, chạy psql với: |
+| `If Vietnamese text is added later, use chcp 65001 before running sqlcmd` | Nếu sau này thêm nội dung tiếng Việt, chạy `chcp 65001` trước khi gọi `sqlcmd` |
 
 ### 2.1. Các ghi chú thiết kế (DESIGN NOTES)
 
 | Comment tiếng Anh | Nghĩa tiếng Việt |
 |-------------------|------------------|
-| `1. CHECK constraints are used instead of PostgreSQL ENUM types.` | 1. Dùng ràng buộc CHECK thay cho kiểu ENUM của PostgreSQL. |
-| `ENUM is hard to extend (adding a value needs ALTER TYPE) and does not work well with SQLAlchemy ORM during migrations.` | ENUM rất khó mở rộng (thêm giá trị mới phải dùng ALTER TYPE) và không tương thích tốt với SQLAlchemy ORM khi migrate. |
-| `2. All quantity columns use NUMERIC, never FLOAT/DOUBLE PRECISION.` | 2. Mọi cột số lượng dùng NUMERIC, tuyệt đối không dùng FLOAT/DOUBLE PRECISION. |
+| `1. CHECK constraints are used instead of ENUM-like types.` | 1. Dùng ràng buộc CHECK thay cho kiểu kiểu ENUM. |
+| `SQL Server has no ENUM, and a CHECK is easier to extend than a custom type: add a value by altering one constraint.` | SQL Server không có kiểu ENUM; CHECK dễ mở rộng hơn kiểu tự định nghĩa: thêm giá trị chỉ cần sửa một ràng buộc. |
+| `2. All quantity columns use DECIMAL/NUMERIC, never FLOAT/REAL.` | 2. Mọi cột số lượng dùng DECIMAL/NUMERIC, tuyệt đối không dùng FLOAT/REAL. |
 | `Float rounding errors would corrupt stock levels, which is especially dangerous for products sold by weight or volume (kg, litre).` | Sai số làm tròn của float sẽ làm sai lệch tồn kho, đặc biệt nguy hiểm với sản phẩm bán theo khối lượng hoặc thể tích (kg, lít). |
-| `3. All timestamp columns use TIMESTAMPTZ to avoid timezone drift.` | 3. Mọi cột thời gian dùng TIMESTAMPTZ để tránh lệch múi giờ. |
+| `3. All timestamp columns use DATETIME2(7) to avoid drift.` | 3. Mọi cột thời gian dùng `DATETIME2(7)` để tránh sai lệch. |
 | `4. expiry_date lives in inventory and inventory_transactions, NOT in products.` | 4. `expiry_date` nằm ở bảng inventory và inventory_transactions, KHÔNG nằm ở products. |
 | `Expiry belongs to a specific BATCH in a specific STORE, it is not a fixed attribute of the product itself.` | Hạn sử dụng thuộc về một LÔ HÀNG cụ thể tại một CỬA HÀNG cụ thể, không phải thuộc tính bất biến của sản phẩm. |
 
@@ -256,8 +256,8 @@ psql -U postgres -d spoilage_predictor -f database/01-schema/02-create-tables.sq
 | Comment tiếng Anh | Nghĩa tiếng Việt |
 |-------------------|------------------|
 | `TABLE 8: order_items - Order line items` | BẢNG 8: order_items — Chi tiết mặt hàng trong đơn |
-| `line_total uses GENERATED ALWAYS AS ... STORED: PostgreSQL computes it, it cannot be edited by hand, so it can never drift due to a manual calculation mistake.` | `line_total` dùng `GENERATED ALWAYS AS ... STORED`: PostgreSQL tự tính, không thể sửa tay, nên không bao giờ sai lệch do lỗi tính tay. |
-| `(Requires PostgreSQL 12 or later.)` | (Yêu cầu PostgreSQL 12 trở lên.) |
+| `line_total uses a computed column: SQL Server computes it, it cannot be edited by hand, so it can never drift due to a manual calculation mistake.` | `line_total` dùng computed column: SQL Server tự tính, không thể sửa tay, nên không bao giờ sai lệch do lỗi tính tay. |
+| `(Persisted computed column, PERSISTED.)` | (Computed column có `PERSISTED`.) |
 | `A product appears at most once in the same order` | Một sản phẩm chỉ xuất hiện tối đa một lần trong cùng một đơn |
 
 | Đối tượng | Comment tiếng Anh | Nghĩa tiếng Việt |
@@ -376,7 +376,7 @@ psql -U postgres -d spoilage_predictor -f database/01-schema/02-create-tables.sq
 | `Tables created` | Danh sách bảng đã tạo |
 | `Table count (expected: 10)` | Số lượng bảng (kỳ vọng: 10) |
 | `Foreign key check` | Kiểm tra khoá ngoại |
-| `Schema created successfully. Next step: run database/02-seed/seed-data.sql` | Tạo schema thành công! Bước tiếp theo: chạy `database/02-seed/seed-data.sql` |
+| `Schema created successfully. Next step: run database/02-seed/seed-sqlserver.sql` | Tạo schema thành công! Bước tiếp theo: chạy `database/02-seed/seed-sqlserver.sql` |
 
 ---
 
