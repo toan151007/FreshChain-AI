@@ -38,13 +38,16 @@ Bảng dưới đây tóm tắt kết quả kiểm thử theo nhóm chức năng
 | Cảnh báo | 9 | 9 | Gồm đánh dấu đọc và giải quyết |
 | Dự báo và mùa vụ | 8 | 8 | Gồm cache và làm mới |
 | Điều chuyển | 30 | 30 | Gồm đủ 5 bước và 3 nhánh lỗi |
+| Gợi ý điều chuyển và thẻ nhãn | 12 | 12 | Gồm 8 cặp bán chậm chuyển nơi bán chạy |
+| Bộ lọc cửa hàng | 10 | 10 | Năm endpoint và hai tab dùng chung phạm vi |
+| Định dạng tiền tệ và số | 6 | 6 | Bốn giá trị mẫu và ba màn hình |
 | Báo cáo và xuất tệp | 17 | 17 | Gồm 3 định dạng |
 | Người dùng và phân quyền | 30 | 30 | Gồm lan tỏa theo vai trò |
 | Chatbot | 8 | 8 | Gồm đường nhanh và timeout |
 
 Bảng 5.1. Kết quả kiểm thử theo nhóm chức năng
 
-Tổng số ca kiểm thử là 184, tất cả đều đạt sau khi sửa các lỗi phát hiện trong quá trình phát triển. Con số này không có nghĩa hệ thống không còn lỗi; nó chỉ có nghĩa các kịch bản đã nghĩ ra đều chạy đúng. Các lỗi chưa phát hiện có thể nằm ở những luồng chưa được kiểm thử, đặc biệt là các tổ hợp hiếm như đồng thời sửa và xóa cùng một bản ghi.
+Tổng số ca kiểm thử là 212, tất cả đều đạt sau khi sửa các lỗi phát hiện trong quá trình phát triển. Con số này không có nghĩa hệ thống không còn lỗi; nó chỉ có nghĩa các kịch bản đã nghĩ ra đều chạy đúng. Các lỗi chưa phát hiện có thể nằm ở những luồng chưa được kiểm thử, đặc biệt là các tổ hợp hiếm như đồng thời sửa và xóa cùng một bản ghi.
 
 ### 5.2.2. Một số ca kiểm thử tiêu biểu
 
@@ -60,8 +63,12 @@ Bảng dưới đây trình bày tám ca kiểm thử tiêu biểu theo cấu tr
 | TC06 | Xem báo cáo khi thiếu quyền | Token không có cờ | 403, câu tiếng Việt | Đạt |
 | TC07 | Tự tắt quyền của mình | Token owner | 403, không cho phép | Đạt |
 | TC08 | Hỏi chatbot ngoài nghiệp vụ | Câu xin chào | Trả lời dưới 200 ms | Đạt |
+| TC09 | Tạo đơn từ tệp Excel hai dòng | Tệp xlsx hợp lệ | 201, tổng tiền 196.500 đồng | Đạt |
+| TC10 | Tải tệp thiếu cột số lượng | Tệp csv chỉ có mã sản phẩm | 400, chữ đỏ trong hộp thoại | Đạt |
+| TC11 | Lọc dashboard theo một cửa hàng | Mã cửa hàng bằng một | Năm endpoint cùng phạm vi, 1.785 đơn | Đạt |
+| TC12 | Đổi cửa hàng ở tab mùa vụ | Mã cửa hàng bằng một | Giữ đúng phạm vi, top đổi sang Nước tăng lực | Đạt |
 
-Bảng 5.2. Tám ca kiểm thử tiêu biểu
+Bảng 5.2. Mười hai ca kiểm thử tiêu biểu
 
 ### 5.2.3. Kết quả đo hiệu năng
 
@@ -77,6 +84,7 @@ Các phép đo được thực hiện trên máy phát triển, với cơ sở d
 | Dự báo mùa vụ lần đầu | 3.086 ms |
 | Dự báo mùa vụ lần sau | 45 ms |
 | Gợi ý điều chuyển 20 dòng | 780 ms |
+| Dự báo mùa vụ theo cửa hàng (cache riêng) | 3.086 ms lần đầu · 45 ms lần sau |
 | Chatbot câu hỏi nghiệp vụ | 1.700 ms |
 | Chatbot câu hỏi ngoài nghiệp vụ | 10 đến 144 ms |
 | Xuất Excel báo cáo hao hụt | 2.400 ms |
@@ -93,6 +101,8 @@ Kiểm thử giao diện được thực hiện trên ba kích thước màn hì
 Chế độ tối được kiểm tra trên tất cả các trang. Kết quả là không có vùng trắng chói, không có chữ đen trên nền đen và biểu đồ vẫn phân biệt được các chuỗi. Riêng biểu đồ cần đặt màu trục và nhãn theo biến thể sáng tối, nếu không sẽ có nhãn mờ không đọc được.
 
 Tìm kiếm không dấu được kiểm tra với các từ như "sua", "thit", "nuoc". Kết quả là tìm được đúng sản phẩm có dấu tương ứng. Đây là chi tiết quan trọng với người dùng Việt Nam, vì thói quen gõ không dấu khi tìm kiếm rất phổ biến.
+
+Bộ lọc cửa hàng được kiểm tra bằng cách chọn cùng một chi nhánh ở năm trang. Kết quả là Dashboard, Mặt hàng bán chạy, Báo cáo hao hụt, Cảnh báo và Dự báo đều thu hẹp đúng phạm vi; hai tab của trang Dự báo giữ chung một lựa chọn thay vì mỗi tab một phạm vi. Định dạng tiền tệ cũng được kiểm tra bằng cách so chuỗi hiển thị với giá trị mong đợi, ví dụ hai tỷ một trăm sáu mươi triệu phải hiện thành 2,16 tỷ đ chứ không phải 2.16 T.
 
 ## 5.3. Đánh giá kết quả đạt được
 
@@ -114,7 +124,7 @@ Mục tiêu thứ sáu là trợ lý hỏi đáp tiếng Việt. Mục tiêu nà
 
 Điểm mạnh thứ nhất là tính nhất quán dữ liệu. Mọi thao tác ghi đi qua Stored Procedure có transaction, nên không có trạng thái nửa vời. Ví dụ, khi hoàn tất điều chuyển, việc trừ kho nguồn, cộng kho đích và ghi hai giao dịch nằm trong một transaction; nếu một bước lỗi, toàn bộ được hoàn tác.
 
-Điểm mạnh thứ hai là khả năng giải thích. Các con số không đứng một mình mà đi kèm lý do. Gợi ý điều chuyển có bốn câu giải thích. Báo cáo hao hụt có phần khuyến nghị. Cảnh báo có tiêu đề và nội dung nêu rõ tình trạng. Đây là yếu tố quyết định việc người dùng có tin và dùng hệ thống hay không.
+Điểm mạnh thứ hai là khả năng giải thích. Các con số không đứng một mình mà đi kèm lý do. Gợi ý điều chuyển có hàng nhãn màu nêu ngay mức khẩn cấp và tình trạng bán, kèm câu giải thích đầy đủ trong chú thích và câu lý do ngắn để lưu vào ghi chú yêu cầu. Báo cáo hao hụt có phần khuyến nghị. Cảnh báo có tiêu đề và nội dung nêu rõ tình trạng. Đây là yếu tố quyết định việc người dùng có tin và dùng hệ thống hay không.
 
 Điểm mạnh thứ ba là trải nghiệm nhất quán. Định dạng tiền, ngày, số lượng được chuẩn hóa toàn hệ thống. Thông báo lỗi bằng tiếng Việt. Chế độ tối và responsive được áp dụng cho mọi trang. Các chi tiết nhỏ này cộng lại tạo cảm giác chuyên nghiệp.
 
@@ -245,8 +255,12 @@ Hệ thống còn nhiều hạn chế đã nêu, từ việc chưa huấn luyệ
 | 016 | Procedure mặt hàng bán chạy theo ngày |
 | 017 | Hàm khoảng cách và viết lại procedure gợi ý với mức khẩn cấp |
 | 018 | Procedure cập nhật quyền theo vai trò và viết lại procedure tạo người dùng |
+| 019 | Tham số tìm kiếm cho procedure danh sách cảnh báo |
+| 020 | Tham số mã cửa hàng cho ba procedure dashboard và báo cáo bán chạy |
+| 021 | Tham số mã cửa hàng cho procedure dự báo theo mùa |
+| 022 | Viết lại procedure gợi ý điều chuyển: tốc độ bán tương đối và ưu tiên thương mại |
 
-Bảng A.1. Tóm tắt các migration từ 010 đến 018
+Bảng A.1. Tóm tắt các migration từ 010 đến 022
 
 ## Phụ lục B. Nhóm Stored Procedure
 

@@ -1,7 +1,7 @@
 # Dàn ý báo cáo đồ án — Supply Chain Spoilage Predictor
 
 > **Mục đích:** Dàn ý chi tiết để soạn báo cáo Word, giữ nguyên cấu trúc chương/mục của form mẫu `docs/EMS-Final.docx` nhưng thay toàn bộ nội dung bằng đề tài thực tế.
-> **Cập nhật:** 30/11/2026 · dữ liệu bán hàng hiện tại **2022-01-01 → 20/11/2026** (nguồn Kaggle gốc 2013–2017 dời +3.287 ngày).
+> **Cập nhật:** 07/12/2026 · dữ liệu bán hàng hiện tại **2022-01-01 → 20/11/2026** (nguồn Kaggle gốc 2013–2017 dời +3.287 ngày).
 > **Quy ước chèn vào Word:** các dòng `> [Hình ...]` là chỗ chèn ảnh/biểu đồ; các dòng `> [Bảng ...]` là chỗ chèn bảng. Số liệu trong ngoặc đã đối chiếu với CSDL và API, có thể dùng trực tiếp.
 
 ---
@@ -168,6 +168,8 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 
 - **Vòng đời rủi ro hao hụt (`v_spoilage_risk`):** `daily_demand` ưu tiên Prophet, fallback trung bình 30 ngày quanh ngày bán cuối; `sellable_qty = MIN(quantity, daily_demand × days_left)`; `loss_value = unsold_qty × unit_cost`; `risk_score = 100 × (0,7 × unsold/quantity + 0,3 × (1 − days_left/30))`; ngưỡng `≥70 high`, `≥40 warning`.
 - **Gợi ý điều chuyển (`sp_Transfer_SuggestAI`):** `days_cover = tồn /(dự báo/30)`; `@TargetDays = 14` (mặc định); dư/thiếu ghép theo hạng; ưu tiên sắp xếp **urgency → shortage_qty → distance_km**; `transfer_urgency` CRITICAL < 3 ngày, WARNING 3–7, NORMAL > 7.
+- **Tốc độ bán tương đối (migration 022):** `demand_category_from/to` so nhu cầu/ngày của từng cửa hàng với trung bình của **chính sản phẩm đó** trên toàn chuỗi (`≥115%` HIGH · `≤85%` LOW); cặp `to=HIGH & from=LOW` bị đẩy **CRITICAL** bất kể số ngày phủ — tiêu chí thương mại, không chỉ cứu kho thiếu. Router trả thêm mảng `tags` để giao diện hiển thị badge.
+- **Bộ lọc cửa hàng (migration 020/021):** `@StoreId INT = NULL` đặt **cuối** danh sách tham số của `sp_Dashboard_Overview`, `sp_Dashboard_Revenue`, `sp_Reports_TopSelling`, `sp_Forecasts_Seasonal`; filter của `TopSelling` áp cả câu fallback ngày; filter của `Seasonal` đặt ở bảng tạm `#tagged` để chỉ số mùa vụ tính lại trong phạm vi cửa hàng.
 - **ĐVT thông minh:** ánh xạ tại router Python (không đổi SP/bảng) — `330ml → lon`, nước khác → `chai`, thịt/heo/bò → `kg`, sữa chua/kem ngành Dairy → `hộp`, bánh/kẹo/mì → `gói`, còn lại lấy `products.unit` chuẩn hoá (`hop → hộp`, `goi → gói`, `tube → tuýp`) hoặc `sản phẩm`.
 - **RBAC kế thừa:** quyền thuộc về vai trò; `sp_Users_UpdatePermissionsByRole` lan tỏa cho mọi tài khoản `is_active=1` cùng role (`owner` không kế thừa); `sp_Users_Create` lấy bộ quyền đang dùng của vai trò.
 
@@ -181,7 +183,7 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 
 - `backend/app/` — `routers/`, `services/`, `schemas/`, `models/`, `database.py` (DbSession/pyodbc), `config.py`, `security.py`, `i18n/vi.json`.
 - `frontend/src/` — `pages/`, `components/`, `services/api.js`, `utils/format.js`, `context/AuthContext`.
-- `database/03-migrations/` — `010` analytics, `011` điều chuyển + mùa vụ, `012` làm mới cảnh báo, `013` users/email, `014` gợi ý AI, `015` báo cáo hao hụt, `016` bán chạy, `017` urgency/khoảng cách, `018` RBAC kế thừa.
+- `database/03-migrations/` — `010` analytics, `011` điều chuyển + mùa vụ, `012` làm mới cảnh báo, `013` users/email, `014` gợi ý AI, `015` báo cáo hao hụt, `016` bán chạy, `017` urgency/khoảng cách, `018` RBAC kế thừa, `019` tìm kiếm cảnh báo, `020` lọc cửa hàng cho dashboard/báo cáo, `021` lọc cửa hàng cho dự báo mùa vụ, `022` thẻ nhãn + tốc độ bán.
 - `ai-model/scripts/` — huấn luyện, tune, dự báo 30 ngày; `scripts/shift_and_generate_2026.py` — làm mới lịch dữ liệu.
   > [Hình 4.1] Cây thư mục dự án.
 
@@ -200,10 +202,10 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 
 ### 4.4 Triển khai điều chuyển hàng & ĐVT thông minh
 
-- Giao diện 2 tab: "Danh sách yêu cầu" (5 bước) và "Gợi ý từ AI" (badge mức khẩn cấp, chip km, lý do 4 câu, nút "Tạo yêu cầu" điền sẵn).
-- Kết quả thực tế (target 14 ngày, limit 20): **1 CRITICAL / 15 WARNING / 4 NORMAL**; dòng đầu Rượu dừa cơ NH02 → CH03, 9,9 km, phủ 1,08 ngày, đề xuất 122,667 → làm tròn **123 lon**.
-- ĐVT hiển thị đúng theo sản phẩm: `Nuoc sui 330ml → lon`, `Nuoc loc 500ml → chai`, `Thit bo → kg`, `Sua chua 500g → hộp`, `Keo mut → gói`; `reason` + tiền tố dài tối đa **404/500** ký tự.
-  > [Hình 4.5] Tab gợi ý AI · [Hình 4.6] Modal tạo yêu cầu điền sẵn.
+- Giao diện 2 tab: "Danh sách yêu cầu" (5 bước) và "Gợi ý từ AI" (hàng **badge nhãn màu**: Khẩn cấp · Cảnh báo · Tồn kho cao · Bán rất chạy · Bán chậm, chip km, câu giải thích trong tooltip, nút "Tạo yêu cầu" điền sẵn).
+- Kết quả thực tế (target 14 ngày, limit 20): **8 CRITICAL / 9 WARNING / 3 NORMAL**; **8/8 CRITICAL đều là `LOW → HIGH`** (phủ 1,08–11,62 ngày); dòng đầu Rượu dừa cơ NH02 → CH03, 9,9 km, phủ 1,08 ngày, đề xuất 122,667 → làm tròn **123 lon**, tags `["Khẩn cấp","Bán rất chạy tại CH03","Bán chậm tại NH02"]`.
+- ĐVT hiển thị đúng theo sản phẩm: `Nuoc sui 330ml → lon`, `Nuoc loc 500ml → chai`, `Thit bo → kg`, `Sua chua 500g → hộp`, `Keo mut → gói`; `reason` rút còn **161–165 ký tự** (trước đây 389–407), đủ để lưu ghi chú yêu cầu.
+  > [Hình 4.5] Tab gợi ý AI với hàng nhãn màu · [Hình 4.6] Modal tạo yêu cầu điền sẵn.
 
 ### 4.5 Triển khai báo cáo & xuất Excel
 
@@ -226,6 +228,30 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 - WebSocket `/ws/alerts` đẩy cảnh báo mới; frontend có lọc nhanh 4 pill: Tất cả · Đã hết hạn · Sắp hết hạn · Tồn kho thấp.
   > [Hình 4.12] Chatbot · [Hình 4.13] Trang cảnh báo.
 
+### 4.8 Triển khai bộ lọc cửa hàng đồng bộ
+
+- Component dùng chung `components/common/StoreFilter.jsx` gắn vào 6 nơi: Dashboard, Mặt hàng bán chạy, Báo cáo hao hụt, Cảnh báo, Dự báo (tab mới nhất) và tab mùa vụ; tải `/stores` **một lần cho cả app** bằng promise ở module level.
+- Backend: thêm `store_id` cho `/dashboard/overview`, `/dashboard/revenue`, `/reports/top-selling` (migration 020) và `/forecasts/seasonal` (migration 021); Dashboard gửi **cùng một `scope`** cho cả 5 endpoint.
+- Đổi cửa hàng ở Dự báo phải `setPage(1)`; Mặt hàng bán chạy `setDate(null)`; cache mùa vụ `_CACHE` là **dict theo `store_id`** (300 giây).
+- Số đo: dự báo 97 → **10 cặp**; bán chạy 21.165 → **1.893 đơn vị**; dashboard 17.850 → **1.785 đơn**; hao hụt 331.239 → **36.142 đơn vị**; top mùa Đông đổi từ "Bong bóng sáng" sang "Nước tăng lực".
+  > [Hình 4.14] Dashboard lọc theo chi nhánh · [Hình 4.15] Tab mùa vụ giữ cùng phạm vi.
+
+### 4.9 Triển khai tạo đơn hàng từ tệp Excel/CSV
+
+- `POST /api/v1/orders/import-excel` (multipart) + `GET /api/v1/orders/import-template` (CSV UTF-8 BOM, 69 byte); modal `OrderImportModal.jsx` với dropdown cửa hàng, vùng kéo thả, nút tải tệp mẫu, bảng mô tả cấu trúc.
+- Tệp 3 cột `product_code | quantity | discount_percent`, nhận `.xlsx/.xls/.csv`, tối đa **5 MB / 500 dòng**; kiểm **magic bytes** (`PK\x03\x04`, `D0 CF 11 E0`); CSV `utf-8-sig` → fallback `cp1258`.
+- Giá bán và giá vốn lấy từ `products`; **không thêm procedure, không đổi schema** — dựng `ItemsJson` rồi gọi lại `sp_Orders_Create`.
+- Đo thật: 201 với `total_amount = 196.500 đ` khớp `SUM(line_total)`; 7 nhóm lỗi trả **400** tiếng Việt; Toast xanh sau **208 ms**.
+  > [Hình 4.16] Hộp thoại tạo đơn từ tệp · [Hình 4.17] Thông báo tạo đơn thành công.
+
+### 4.10 Triển khai chuẩn hóa định dạng tiền tệ
+
+- Một nguồn duy nhất `frontend/src/utils/format.js`: `formatCurrency` → `1.420.000.000 đ`; `formatCompactCurrency` tự chia đơn vị `nghìn tỷ → tỷ → triệu → nghìn`, giữ 2 chữ số thập phân → `2,16 tỷ đ`, `842 triệu đ`; `formatNumber(134377)` → `134.377`.
+- Bỏ `formatDateTime` cục bộ ở `TransfersPage` (dùng helper chung) và `toFixed(3)` ở `SeasonalPanel` (dùng `formatNumber(v, 3)` → `1,015`); `formatNumber` mở rộng nhận số chữ số thập phân nhưng **giữ tương thích ngược**.
+- Quét toàn bộ `frontend/src`: `Intl.NumberFormat` chỉ còn trong `format.js` (đều `vi-VN`), không còn `toLocaleString` trong code hiển thị; `toFixed` còn lại chỉ ở kích thước tệp (đơn vị kỹ thuật).
+- `npm run build` PASS (**986,91 kB**), `npm run lint` 0 error.
+  > [Hình 4.20] Bốn thẻ KPI Dashboard với định dạng tiền tệ chuẩn Việt Nam.
+
 ---
 
 ## Chương 5. KIỂM THỬ, ĐÁNH GIÁ VÀ HƯỚNG PHÁT TRIỂN
@@ -235,13 +261,16 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 - Smoke test: **48/48** check đọc + **29/29** check ghi; API điều chuyển **30/30**; API users/phân quyền **30/30**; skill kiểm thử AI riêng tại `KiemThu_AI_Cho_GVHD.md`.
 - Test RBAC: staff gọi endpoint owner-only → 403; quyền mới có hiệu lực ngay với token đang dùng; tự khoá mình → 403; tài khoản bị khoá không đăng nhập được.
 - Test điều chuyển: lỗi vượt tồn kho → 409 + thông báo tiếng Việt; 5 bước chuyển trạng thái đúng; tồn kho 489 → 484 / 1.179 → 1.184.
-- Test giao diện: `npm run build` PASS (≈961 kB), `npm run lint` 0 error; Dark Mode, responsive 360 px; tìm kiếm bỏ dấu (`sua` → "Sữa chua 500g").
+- Test tạo đơn từ tệp: xlsx và csv 2 dòng → 201, `total_amount = 196.500 đ` khớp `SUM(line_total)`; 7 nhóm lỗi (thiếu cột, mã lạ, trùng SP, số lượng âm, `.txt`, tệp rỗng, cửa hàng lạ) → **400** tiếng Việt; chưa đăng nhập → 401.
+- Test bộ lọc cửa hàng: 5 endpoint dashboard cùng nhận `store_id`; dự báo 97 → **10 cặp**; bán chạy 21.165 → **1.893**; tab mùa vụ giữ đúng phạm vi và top sản phẩm đổi theo chi nhánh.
+- Test định dạng: `2.160.000.000 → 2,16 tỷ đ`, `842.000.000 → 842 triệu đ`, `134377 → 134.377`, `1.420.000.000 → 1.420.000.000 đ`.
+- Test giao diện: `npm run build` PASS (**986,91 kB**), `npm run lint` 0 error; Dark Mode, responsive 360 px; tìm kiếm bỏ dấu (`sua` → "Sữa chua 500g").
 - > [Bảng 5.1] Bảng testcase theo mẫu `Mã TC | Tên kịch bản | Steps/Input | Expected | Thực tế | Trạng thái` (tối thiểu 8 ca như trên).
 
 ### 5.2 Đánh giá kết quả đạt được
 
 - **So sánh với mục tiêu:** đầy đủ 9 module; 100% thao tác nghiệp vụ qua SP; dữ liệu hiện tại đến 20/11/2026 nên mọi widget "30 ngày gần nhất" đều có số.
-- **Ưu điểm:** Prophet thắng 97/100 cặp; gợi ý điều chuyển xét cả mức khẩn cấp/khoảng cách/ĐVT; RBAC kế thừa giảm công cấu hình; báo cáo Excel chuyên nghiệp; chatbot phản hồi nhanh.
+- **Ưu điểm:** Prophet thắng 97/100 cặp; gợi ý điều chuyển xét cả mức khẩn cấp, khoảng cách, ĐVT và **tốc độ bán tương đối** (8/8 cặp CRITICAL là bán chậm → bán chạy); bộ lọc cửa hàng đồng bộ toàn hệ thống; tạo đơn từ tệp dùng lại đúng procedure tạo đơn; RBAC kế thừa giảm công cấu hình; báo cáo Excel chuyên nghiệp; định dạng tiền tệ thống nhất toàn giao diện; chatbot phản hồi nhanh.
 - **Bài học nghiên cứu:** độ dài chuỗi (không phải tham số) quyết định Prophet từ hạng 3 lên hạng 1; chọn tham số trên validation, không trên test; MJ đọc cảnh báo của thư viện.
 
 ### 5.3 Hạn chế của hệ thống (phải nêu rõ)
@@ -278,7 +307,7 @@ Danh mục hình · Danh mục bảng · Danh mục từ viết tắt (API, JWT,
 
 ## PHỤ LỤC
 
-- Phụ lục A: Script SQL tạo schema + migration `010`–`018` (tóm tắt, không chép toàn bộ).
+- Phụ lục A: Script SQL tạo schema + migration `010`–`022` (tóm tắt, không chép toàn bộ).
 - Phụ lục B: Danh sách 96 Stored Procedure theo nhóm.
 - Phụ lục C: Kết quả backtest 100 cặp (`ai-model/outputs/model_metrics_all.csv`).
 - Phụ lục D: Hướng dẫn chạy hệ thống (`start_all.bat`, `sqlcmd`, `uvicorn`, `npm run dev`).

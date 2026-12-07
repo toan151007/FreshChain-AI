@@ -14,7 +14,7 @@ Một chi tiết vận hành đáng ghi lại là cổng 8000 dễ bị tiến t
 
 Mã nguồn được chia thành năm thư mục chính. Thư mục backend chứa máy chủ FastAPI, tổ chức thành các thư mục con: routers cho các nhóm endpoint, services cho logic dùng chung như mùa vụ, email và chatbot, schemas cho kiểm tra dữ liệu, models cho ánh xạ bảng khi cần, và i18n cho nhãn tiếng Việt. Các tệp gốc gồm config đọc biến môi trường, database bọc kết nối pyodbc, security xử lý băm và token, main đăng ký router và middleware.
 
-Thư mục frontend chứa ứng dụng React, tổ chức thành pages cho mười một trang, components cho các thành phần tái sử dụng như bảng, hộp thoại, thông báo, services cho lớp gọi API, context cho trạng thái xác thực và giao diện, utils cho định dạng số và ngày. Thư mục database chứa script tạo schema, dữ liệu mẫu và mười chín migration. Thư mục ai-model chứa notebook và script huấn luyện, dự báo, đánh giá. Thư mục scripts chứa các script vận hành như nạp dữ liệu, làm mới cảnh báo, kiểm thử và sinh báo cáo.
+Thư mục frontend chứa ứng dụng React, tổ chức thành pages cho mười một trang, components cho các thành phần tái sử dụng như bảng, hộp thoại, thông báo, services cho lớp gọi API, context cho trạng thái xác thực và giao diện, utils cho định dạng số và ngày. Thư mục database chứa script tạo schema, dữ liệu mẫu và mười lăm migration. Thư mục ai-model chứa notebook và script huấn luyện, dự báo, đánh giá. Thư mục scripts chứa các script vận hành như nạp dữ liệu, làm mới cảnh báo, kiểm thử và sinh báo cáo.
 
 Cách tổ chức này phản ánh kiến trúc ba tầng nhưng có thêm tầng dữ liệu đặc biệt: các Stored Procedure nằm trong thư mục database, không nằm trong backend. Đây là điểm khác biệt so với ứng dụng dùng ORM, nơi logic dữ liệu nằm trong mã Python. Việc tách ra giúp hai nhóm làm việc độc lập: người viết SQL có thể sửa procedure và kiểm thử bằng sqlcmd mà không cần chạy máy chủ.
 
@@ -30,7 +30,7 @@ Nếu chạy thủ công, cần ba lệnh: một lệnh khởi động SQL Serve
 
 ### 4.2.1. Tạo lược đồ và các migration
 
-Lược đồ ban đầu được tạo bằng một tệp hướng dẫn chạy trên SQL Server Management Studio, gồm mười bảng, mười sáu khóa ngoại, sáu trigger, bốn view và bốn mươi chín Stored Procedure. Sau đó, mười chín migration được chạy tiếp để bổ sung chức năng. Migration 010 bổ sung hai mươi lăm procedure cho phân tích, dashboard và nhập dữ liệu. Migration 011 bổ sung bảng yêu cầu điều chuyển, mười procedure điều chuyển và một procedure dự báo mùa vụ. Migration 012 bổ sung hai procedure bảo trì cảnh báo. Migration 013 bổ sung bảy cột quyền, cột ảnh đại diện và bốn procedure người dùng. Migration 014 bổ sung procedure gợi ý điều chuyển. Migration 015 bổ sung view rủi ro và hai procedure báo cáo. Migration 016 bổ sung procedure mặt hàng bán chạy. Migration 017 bổ sung hàm khoảng cách và viết lại procedure gợi ý. Migration 018 bổ sung procedure cập nhật quyền theo vai trò và viết lại procedure tạo người dùng.
+Lược đồ ban đầu được tạo bằng một tệp hướng dẫn chạy trên SQL Server Management Studio, gồm mười bảng, mười sáu khóa ngoại, sáu trigger, bốn view và bốn mươi chín Stored Procedure. Sau đó, mười lăm migration được chạy tiếp để bổ sung chức năng. Migration 010 bổ sung hai mươi lăm procedure cho phân tích, dashboard và nhập dữ liệu. Migration 011 bổ sung bảng yêu cầu điều chuyển, mười procedure điều chuyển và một procedure dự báo mùa vụ. Migration 012 bổ sung hai procedure bảo trì cảnh báo. Migration 013 bổ sung bảy cột quyền, cột ảnh đại diện và bốn procedure người dùng. Migration 014 bổ sung procedure gợi ý điều chuyển. Migration 015 bổ sung view rủi ro và hai procedure báo cáo. Migration 016 bổ sung procedure mặt hàng bán chạy. Migration 017 bổ sung hàm khoảng cách và viết lại procedure gợi ý. Migration 018 bổ sung procedure cập nhật quyền theo vai trò và viết lại procedure tạo người dùng. Bốn migration cuối bổ sung các tính năng mới nhất: migration 019 thêm tham số tìm kiếm cho procedure danh sách cảnh báo; migration 020 thêm tham số mã cửa hàng cho ba procedure dashboard và báo cáo bán chạy; migration 021 thêm tham số mã cửa hàng cho procedure dự báo theo mùa; migration 022 viết lại procedure gợi ý điều chuyển với hai cột tốc độ bán tương đối và tiêu chí ưu tiên thương mại. Bốn migration này không tạo bảng mới và không thêm procedure mới, chỉ chỉnh sửa procedure đã có nên chạy lại nhiều lần vẫn an toàn.
 
 Sau khi chạy đủ, cơ sở dữ liệu có mười một bảng, năm view, chín mươi sáu Stored Procedure và một hàm do người dùng định nghĩa. Con số này được đếm trực tiếp từ hệ thống danh mục của SQL Server, không phải đếm thủ công trong tệp script.
 
@@ -256,7 +256,140 @@ Trang cảnh báo có bốn nút lọc nhanh: tất cả, đã hết hạn, sắ
 > [Hình 4.12] Giao diện chatbot trả lời câu hỏi về tồn kho
 > [Hình 4.13] Trang cảnh báo với bốn bộ lọc nhanh
 
-## 4.9. Kịch bản trình diễn
+## 4.9. Đồng bộ bộ lọc cửa hàng trên toàn hệ thống
+
+### 4.9.1. Bài toán đặt ra
+
+Chuỗi cửa hàng có mười chi nhánh, nên hầu hết câu hỏi quản trị đều cần trả lời theo hai phạm vi: toàn chuỗi và từng chi nhánh. Trước khi đồng bộ, mỗi trang phân tích xử lý phạm vi theo một cách khác nhau. Trang Cảnh báo và Báo cáo hao hụt đã có bộ lọc chi nhánh từ trước, trong khi Dashboard và Mặt hàng bán chạy chỉ hiển thị số toàn chuỗi. Trang Dự báo có lọc theo cửa hàng nhưng tab mùa vụ lại không nhận cùng lựa chọn, nên chuyển tab là phạm vi thay đổi mà người dùng không biết.
+
+Ba hệ quả được ghi nhận. Thứ nhất, cùng một câu hỏi "chi nhánh Quận 3 tháng này bán được bao nhiêu" phải tra ở nhiều trang với phạm vi khác nhau, dễ dẫn đến kết luận sai. Thứ hai, mỗi trang tự tải danh sách cửa hàng riêng nên chuyển qua lại giữa năm trang phát sinh năm yêu cầu giống nhau. Thứ ba, khi bộ lọc không đồng bộ, các khối trên cùng một trang có thể nói hai chuyện khác nhau nếu chỉ truyền tham số cho một endpoint.
+
+### 4.9.2. Tham số mã cửa hàng trong Stored Procedure
+
+Giải pháp được chọn là đưa phạm vi cửa hàng xuống tận tầng dữ liệu thay vì lọc ở trình duyệt. Migration 020 thêm tham số mã cửa hàng cho ba procedure: tổng quan dashboard, doanh thu theo thời gian và mặt hàng bán chạy. Migration 021 thêm tham số tương tự cho procedure dự báo theo mùa. Cả bốn tham số đều có giá trị mặc định rỗng, nghĩa là không truyền thì giữ nguyên hành vi toàn chuỗi như trước.
+
+Một quy tắc kỹ thuật bắt buộc là tham số có giá trị mặc định phải nằm cuối danh sách tham số. Nếu chèn vào giữa, mọi lời gọi đặt vị trí sẽ lệch nghĩa mà SQL Server không báo lỗi, dẫn đến kết quả sai rất khó phát hiện. Vì router gọi procedure bằng tham số đặt tên nên việc thêm tham số cuối không làm hỏng các lời gọi cũ.
+
+Với procedure tổng quan dashboard, khi có mã cửa hàng, doanh thu, số đơn, giá trị tồn kho và số cảnh báo chưa đọc đều được tính lại theo cửa hàng đó. Hai chỉ số đổi nghĩa có chủ ý: số sản phẩm trở thành số sản phẩm đang có tồn kho tại chi nhánh, và số cửa hàng trả về một, hoặc không nếu mã không tồn tại. Đây là hành vi đúng của phạm vi một cửa hàng, không phải lỗi.
+
+Với procedure doanh thu, điều kiện lọc được đặt trong mệnh đề lọc dữ liệu, nằm ngoài phần dựng nhóm thời gian. Nhờ vậy ranh giới ngày, tuần, tháng và năm không thay đổi, chỉ các con số bên trong đổi theo cửa hàng. Nếu đặt điều kiện lọc sau khi dựng nhóm, biểu đồ có thể mất cột hoặc gộp sai kỳ.
+
+Với procedure mặt hàng bán chạy, điều kiện lọc phải xuất hiện ở cả hai câu: câu tìm ngày bán gần nhất và câu lấy dữ liệu của ngày đó. Đây là chi tiết dễ bỏ sót nhất. Nếu chỉ lọc ở câu thứ hai, chọn một chi nhánh không phát sinh đơn trong ngày bán gần nhất của toàn chuỗi sẽ cho bảng rỗng, và người dùng tưởng tính năng hỏng. Sau khi lọc cả câu tìm ngày, chi nhánh nào cũng rơi đúng vào ngày gần nhất mà chính chi nhánh đó có bán.
+
+Với procedure dự báo theo mùa, điều kiện lọc được đặt ngay ở bước dựng bảng tạm gốc. Mọi bảng tạm phía sau đều dựng từ bảng này nên chỉ số mùa vụ, thứ hạng và số ngày mẫu tự thu hẹp theo cửa hàng mà không phải sửa từng câu. Điểm quan trọng là chỉ số mùa vụ được tính lại trong phạm vi cửa hàng: mẫu số là tỷ trọng của chính cửa hàng đó, không phải tỷ trọng toàn hệ thống. Vì vậy danh sách nên nhập và nên tránh của một chi nhánh khác hẳn danh sách toàn chuỗi, đúng với ý nghĩa so sánh giữa các sản phẩm trong cùng một phạm vi.
+
+### 4.9.3. Thành phần dùng chung và cache theo cửa hàng
+
+Ở phía giao diện, một thành phần chọn cửa hàng dùng chung được tạo ra và gắn vào năm trang: Dashboard, Mặt hàng bán chạy, Báo cáo hao hụt, Cảnh báo và Dự báo. Thành phần này tải danh sách cửa hàng một lần cho cả ứng dụng bằng một lời hứa ở cấp mô-đun, nên chuyển trang không gọi lại. Nếu lần tải đầu thất bại, lời hứa được đặt lại để lần mở sau thử lại. Giá trị chọn truyền dưới dạng chuỗi, với chuỗi rỗng nghĩa là toàn chuỗi, nhờ vậy trang nào cần thêm xử lý riêng chỉ cần bọc hàm.
+
+Trang Dự báo có hai tab dùng chung một lựa chọn cửa hàng đặt ở trang cha. Khi đổi cửa hàng, trang đặt lại về trang một vì một chi nhánh chỉ có mười cặp, đang ở trang năm sẽ ra bảng rỗng. Tab mùa vụ nhận cùng giá trị và tự đặt lại mùa đang chọn, tránh hiển thị bảng xếp hạng của chi nhánh trước trong lúc tải dữ liệu mới. Trang Mặt hàng bán chạy đặt lại ngày về rỗng khi đổi cửa hàng, để procedure tự chọn ngày bán gần nhất của chi nhánh đó thay vì giữ ngày của toàn chuỗi.
+
+Bộ nhớ đệm của dịch vụ mùa vụ cũng phải đổi theo. Trước đây chỉ có một ô đệm duy nhất, nên sau khi thêm lọc cửa hàng, dữ liệu của chi nhánh vừa chọn có thể bị trả nhầm trong năm phút. Nay bộ đệm là một từ điển theo mã cửa hàng, mỗi phạm vi có bản riêng, vẫn giữ thời gian sống ba trăm giây. Hàm lấy dữ liệu giữ nguyên tham số mặc định để chatbot tiếp tục trả lời theo toàn chuỗi.
+
+### 4.9.4. Kết quả đo
+
+Các phép đo được thực hiện bằng cách gọi thẳng API với mã cửa hàng một và so với toàn chuỗi. Với dự báo mới nhất, toàn chuỗi có chín mươi bảy cặp, còn chi nhánh một có đúng mười cặp và cả mười đều thuộc chi nhánh đó. Với báo cáo bán chạy ngày hai mươi tháng mười một, toàn chuỗi đạt 21.165 đơn vị và 817.332.500 đồng, còn chi nhánh một đạt 1.893 đơn vị và 73.852.000 đồng. Với tổng quan dashboard, toàn chuỗi có 17.850 đơn và 552 lô tồn kho, còn chi nhánh một có 1.785 đơn và 62 lô. Với báo cáo hao hụt khung ba mươi ngày, tổng tồn kho giảm từ 331.239 xuống 36.142 đơn vị và giá trị nguy cơ giảm từ 834.809.519 xuống 179.692.169 đồng.
+
+Kết quả mùa vụ cho thấy việc tính lại chỉ số trong phạm vi cửa hàng là cần thiết. Với toàn chuỗi, sản phẩm đứng đầu mùa Đông là bong bóng sáng với chỉ số 1,0065. Với chi nhánh một, sản phẩm đứng đầu là nước tăng lực với chỉ số 1,0147. Nếu dùng chung một bộ đệm, chi nhánh sẽ nhận danh sách của toàn chuỗi và bảng xếp hạng trở nên vô nghĩa.
+
+> [Hình 4.14] Dashboard với bộ lọc cửa hàng và bốn thẻ chỉ số cập nhật theo chi nhánh
+> [Hình 4.15] Trang dự báo chọn một cửa hàng, hai tab dùng chung phạm vi
+
+## 4.10. Tạo đơn hàng từ tệp Excel và CSV
+
+### 4.10.1. Mục tiêu và luồng nhập
+
+Trang đơn hàng đã có biểu mẫu tạo đơn gõ tay, nhưng nhập từng mặt hàng cho một đơn vài chục dòng rất chậm. Tính năng tạo đơn từ tệp cho phép chuẩn bị danh sách trên bảng tính rồi tải lên một lần. Tệp chỉ cần ba cột: mã sản phẩm hoặc mã số sản phẩm, số lượng và phần trăm giảm giá nếu có. Hệ thống nhận ba định dạng xlsx, xls và csv, giới hạn năm megabyte và năm trăm dòng để tránh tệp quá lớn làm chậm máy chủ.
+
+Giao diện nhập tệp gồm ô chọn cửa hàng bắt buộc, ô tên khách hàng không bắt buộc, vùng kéo thả tệp, nút tải tệp mẫu và bảng mô tả cấu trúc tệp. Tệp mẫu là tệp CSV chứa mã sản phẩm thật của hệ thống, mã hóa UTF-8 có ký tự đánh dấu thứ tự byte, để mở bằng Excel trên Windows không bị lỗi dấu. Khi tải lên thành công, giao diện hiển thị thông báo xanh, tải lại danh sách, xóa bộ lọc và về trang một để đơn mới hiện ngay.
+
+Một chi tiết kỹ thuật ở lớp gọi API là lớp này mặc định gắn kiểu nội dung JSON, khiến thư viện gọi tự chuyển dữ liệu biểu mẫu thành JSON và tệp bị mất. Vì vậy riêng hai thao tác tải tệp lên và tải tệp mẫu xuống dùng hàm gọi gốc của trình duyệt, để trình duyệt tự viết kiểu nội dung nhiều phần kèm ranh giới và tự nhận dữ liệu nhị phân về.
+
+### 4.10.2. Kiểm tra tệp và thông báo lỗi
+
+Tệp được kiểm tra theo thứ tự: phần mở rộng, kích thước, bốn byte đầu và cấu trúc cột. Bốn byte đầu giúp phân biệt tệp thật với tệp bị đổi tên. Một tệp xlsx luôn bắt đầu bằng hai ký tự PK và hai byte tiếp theo, vì bản chất xlsx là một gói nén. Một tệp xls cũ bắt đầu bằng chuỗi byte D0 CF 11 E0. Nếu người dùng đổi tên tệp Excel thành csv, hệ thống phát hiện và trả lỗi kèm hướng dẫn thay vì để thư viện đọc ném lỗi mã hóa khó hiểu.
+
+Với tệp csv, hệ thống thử đọc theo UTF-8 có ký tự đánh dấu trước, nếu lỗi thì chuyển sang bảng mã ANSI của Windows tiếng Việt. Lý do là Excel trên Windows mặc định lưu csv theo bảng mã ANSI, nên chỉ thử UTF-8 sẽ hỏng dấu ở tên sản phẩm và tên khách hàng.
+
+Giá bán và giá vốn không lấy từ tệp mà lấy từ bảng sản phẩm. Đây là quyết định có chủ ý: nếu cho tệp gửi giá, một bảng tính sai có thể tạo hóa đơn sai giá mà không ai phát hiện. Nhờ lấy từ cơ sở dữ liệu, đơn nhập từ tệp và đơn gõ tay luôn ra cùng một số tiền.
+
+Tệp cũng bị chặn nếu có hai dòng cùng một sản phẩm, vì bảng dòng hàng có ràng buộc duy nhất theo cặp đơn và sản phẩm. Thay vì để cơ sở dữ liệu báo lỗi kỹ thuật, hệ thống báo rõ hai dòng trùng và hướng dẫn gộp lại. Số dòng trong thông báo lỗi là số dòng thật trên tệp Excel, đã cộng một vì dòng đầu là tiêu đề, để người dùng mở tệp là thấy đúng dòng được nhắc.
+
+Mọi thông báo lỗi đều bằng tiếng Việt có dấu và hiện ngay trong hộp thoại, không dùng thông báo mặc định của trình duyệt. Các trường hợp đã kiểm tra gồm thiếu cột số lượng, mã sản phẩm không tồn tại, trùng sản phẩm, số lượng âm, tệp không đúng định dạng, tệp rỗng và cửa hàng không tồn tại.
+
+### 4.10.3. Dùng lại procedure tạo đơn
+
+Điểm quan trọng về thiết kế là tính năng này không thêm procedure và không đổi lược đồ. Bộ phận đọc tệp chỉ dựng chuỗi JSON các dòng hàng rồi gọi đúng procedure tạo đơn mà biểu mẫu gõ tay đang dùng. Nhờ vậy hai đường tạo đơn không thể lệch nhau về cách tính tổng tiền, cách sinh mã đơn hay cách ghi chi tiết. Nếu sau này procedure tạo đơn thay đổi, cả hai đường cùng hưởng.
+
+Mã đơn do máy chủ sinh khi người dùng bỏ trống, theo dạng tiền tố ngày giờ kèm bốn ký tự ngẫu nhiên. Bốn ký tự ngẫu nhiên để hai nhân viên lưu trong cùng một giây không đụng ràng buộc duy nhất và nhận lỗi trùng mã oan. Người tạo đơn mặc định là người đang đăng nhập, nên đơn nhập từ tệp vẫn truy được ai tải lên.
+
+### 4.10.4. Kết quả kiểm thử
+
+Kiểm thử qua API cho thấy tệp xlsx và tệp csv hai dòng đều trả mã tạo thành công, với tổng tiền 196.500 đồng khớp tuyệt đối với tổng thành tiền của các dòng trong cơ sở dữ liệu. Các trường hợp lỗi đều trả mã bốn trăm kèm câu tiếng Việt: thiếu cột số lượng, mã sản phẩm không tồn tại, trùng sản phẩm, số lượng âm, tệp văn bản thường, tệp rỗng và cửa hàng không tồn tại. Gọi khi chưa đăng nhập trả mã bốn trăm lẻ một. Tệp mẫu tải về nặng sáu mươi chín byte, đúng ba cột.
+
+Kiểm thử trên trình duyệt ghi nhận thông báo thành công hiện sau khoảng hai trăm mili giây với nội dung "Đã tạo đơn hàng với hai mặt hàng, tổng 196.500 đồng". Đơn tạo ra có đúng hai dòng, một dòng tám mươi bốn nghìn đồng và một dòng một trăm mười hai nghìn năm trăm đồng. Khi tải tệp thiếu cột, hộp thoại hiện chữ đỏ hướng dẫn thay vì đóng lại. Các đơn kiểm thử sau đó được xóa sạch, cơ sở dữ liệu trở về 17.850 đơn và không còn dòng hàng mồ côi.
+
+> [Hình 4.16] Hộp thoại tạo đơn hàng từ tệp Excel với vùng kéo thả và tệp mẫu
+> [Hình 4.17] Thông báo tạo đơn thành công sau khi tải tệp lên
+
+## 4.11. Nâng cấp gợi ý điều chuyển với thẻ nhãn và tiêu chí thương mại
+
+### 4.11.1. Tốc độ bán tương đối theo từng sản phẩm
+
+Gợi ý điều chuyển ban đầu chỉ so số ngày phủ hàng, nên chỉ trả lời câu hỏi "cửa hàng nào sắp thiếu" mà không trả lời câu hỏi "chuyển hàng đi đâu thì bán được". Migration 022 bổ sung hai cột tốc độ bán cho cửa hàng gửi và cửa hàng nhận, với ba mức cao, trung bình và thấp. Mức được xác định bằng cách so nhu cầu mỗi ngày của cửa hàng với nhu cầu trung bình của chính sản phẩm đó trên toàn chuỗi. Nếu đạt từ một trăm mười lăm phần trăm trở lên là cao, từ tám mươi lăm phần trăm trở xuống là thấp, còn lại là trung bình.
+
+Cách so tương đối này là bài học lặp lại từ chỉ số mùa vụ. Nếu dùng ngưỡng tuyệt đối, một sản phẩm bán tám trăm đơn vị mỗi ngày sẽ được xếp loại cao ở mọi chi nhánh và nhãn mất ý nghĩa. So với trung bình của chính sản phẩm giúp phân biệt được chi nhánh nào bán nhanh hơn và chi nhánh nào bán chậm hơn, bất kể sản phẩm đó bán nhiều hay ít.
+
+### 4.11.2. Ưu tiên cặp bán chậm chuyển cho nơi bán chạy
+
+Từ hai cột tốc độ bán, procedure đẩy mức khẩn cấp lên mức nghiêm trọng khi nơi nhận bán rất chạy còn nơi gửi bán rất chậm, bất kể số ngày phủ còn lại. Đây là tiêu chí thương mại thuần túy: hàng đang nằm ở nơi khó bán nên chuyển sang nơi bán tốt để tối ưu doanh thu, không chỉ để cứu kho thiếu. Vì vậy có cặp còn phủ hơn mười một ngày vẫn được xếp nghiêm trọng, và điều này là đúng thiết kế chứ không phải lỗi tính toán.
+
+Thứ tự sắp xếp cũng đổi theo. Nhóm bán chậm chuyển cho nơi bán chạy đứng đầu, sau đó mới đến nhóm phủ dưới ba ngày, nhóm phủ từ ba đến bảy ngày và phần còn lại. Trong cùng nhóm, cặp thiếu nhiều đơn vị hơn đứng trước, nếu bằng nhau thì cặp gần hơn đứng trước. Cách sắp này phản ánh đúng thứ tự ưu tiên vận hành: cơ hội doanh thu rõ ràng trước, nguy cơ thiếu hàng sau, và khoảng cách là tiêu chí phụ.
+
+### 4.11.3. Thẻ nhãn trên giao diện
+
+Khối lý do bốn câu dài trước đây được thay bằng một hàng nhãn nhỏ và một câu giải thích ngắn. Câu giải thích được rút từ khoảng bốn trăm ký tự xuống còn một trăm sáu mươi mốt đến một trăm sáu mươi lăm ký tự, đủ để lưu vào ghi chú khi tạo yêu cầu mà vẫn dưới giới hạn năm trăm ký tự của trường lý do. Câu đầy đủ được giữ trong chú thích hiện khi rê chuột lên hàng nhãn, nên không mất thông tin.
+
+Năm loại nhãn có màu cố định: khẩn cấp màu đỏ, cảnh báo màu vàng, tồn kho cao màu xanh dương, bán rất chạy màu xanh lá và bán chậm màu tím. Nhãn "tồn kho cao" chỉ xuất hiện khi kho gửi dư ít nhất hai lần mức phục vụ mục tiêu, vì mọi gợi ý đều dư ít nhất bằng mức mục tiêu nên gắn nhãn cho tất cả sẽ vô nghĩa. Nhãn bán chạy và bán chậm kèm mã cửa hàng để người đọc biết nơi nào đang bán nhanh. Màu được chọn theo tiền tố của nhãn, nhờ vậy thêm loại nhãn mới chỉ cần thêm một mục cấu hình.
+
+Mảng nhãn do máy chủ dựng và trả về, không dựng trong câu lệnh SQL, để tệp SQL vẫn thuần ASCII và câu tiếng Việt nằm một chỗ. Giao diện vẫn có phương án dự phòng tự dựng nhãn từ các cột số nếu gặp dữ liệu cũ chưa có mảng nhãn, tránh thẻ gợi ý trống sau khi máy chủ mới lên mà trình duyệt còn giữ phản hồi cũ.
+
+### 4.11.4. Kết quả đo
+
+Gọi API gợi ý với số ngày mục tiêu mười bốn, giới hạn hai mươi dòng, mô hình Prophet cho ra hai mươi gợi ý gồm tám mức nghiêm trọng, chín mức cảnh báo và ba mức bình thường. Cả tám cặp nghiêm trọng đều thuộc nhóm bán chậm chuyển cho nơi bán chạy, với số ngày phủ từ 1,08 đến 11,62 ngày. Dòng đầu tiên là sản phẩm SP0025 chuyển từ cửa hàng NH02 sang CH03, số lượng đề xuất 122,667 làm tròn thành 123, khoảng cách 9,9 km, bộ nhãn gồm khẩn cấp, bán rất chạy tại CH03 và bán chậm tại NH02.
+
+> [Hình 4.18] Thẻ gợi ý điều chuyển với hàng nhãn màu và chú thích giải thích
+> [Hình 4.19] Bộ lọc số ngày mục tiêu và danh sách gợi ý sắp theo ưu tiên thương mại
+
+## 4.12. Chuẩn hóa định dạng tiền tệ và số liệu
+
+### 4.12.1. Quy ước định dạng
+
+Toàn bộ giao diện dùng chung một quy ước định dạng theo tiếng Việt. Số tiền đầy đủ dùng dấu chấm phân cách hàng nghìn và hậu tố "đ" ở cuối, ví dụ một tỷ bốn trăm hai mươi triệu đồng được viết thành 1.420.000.000 đ. Số tiền rút gọn chia theo đơn vị nghìn tỷ, tỷ, triệu và nghìn, giữ tối đa hai chữ số thập phân, ví dụ 2,16 tỷ đ và 842 triệu đ. Số lượng dùng dấu chấm phân cách hàng nghìn, ví dụ 134.377. Ngày giờ dùng dạng ngày tháng năm và giờ phút.
+
+Điểm dễ sai là dấu phẩy và dấu chấm bị đảo so với tiếng Anh. Trong tiếng Việt, dấu chấm ngăn cách hàng nghìn còn dấu phẩy ngăn cách phần thập phân. Nếu dùng định dạng mặc định của trình duyệt, số hiển thị theo kiểu Mỹ và người đọc Việt Nam sẽ hiểu sai, đặc biệt với số tiền lớn. Vì vậy mọi định dạng đều chỉ đi qua một tệp tiện ích dùng chung, không viết lại ở từng trang.
+
+Hàm rút gọn tiền được viết thủ công thay vì dùng chế độ rút gọn có sẵn của thư viện quốc tế hóa. Lý do là chế độ đó với tiếng Việt trả về "1,42 T" và "842 Tr", không phải cách viết tiếng Việt. Việc tự chia đơn vị và ghép chữ "nghìn tỷ", "tỷ", "triệu", "nghìn" cho ra câu đọc tự nhiên và kiểm soát được số chữ số thập phân.
+
+### 4.12.2. Các vị trí đã sửa
+
+Đợt rà soát quét toàn bộ mã nguồn giao diện để tìm ba dấu hiệu lỗi: gọi định dạng số không kèm ngôn ngữ, dùng thư viện quốc tế hóa với ngôn ngữ mặc định, và dùng hàm cắt số thập phân thủ công. Kết quả cho thấy phần lớn màn hình đã dùng hàm chung, nhưng còn hai chỗ lệch.
+
+Chỗ thứ nhất là trang điều chuyển tự viết hàm định dạng ngày giờ riêng bằng hàm định dạng của đối tượng ngày. Hàm này trùng chức năng với hàm chung nên được bỏ và thay bằng hàm dùng chung, nhờ vậy định dạng ngày giờ của trang điều chuyển khớp các trang khác.
+
+Chỗ thứ hai là tab mùa vụ dùng hàm cắt ba chữ số thập phân, vốn luôn hiển thị dấu chấm thập phân kiểu Mỹ. Chỉ số mùa vụ như 1,0147 bị hiển thị thành 1.015, lẫn với quy ước hàng nghìn. Hàm định dạng số chung được mở rộng để nhận số chữ số thập phân cố định, và tab mùa vụ gọi hàm này với ba chữ số, cho ra 1,015 đúng quy ước. Việc mở rộng giữ tương thích ngược: lời gọi cũ không truyền tham số vẫn giữ một chữ số thập phân như trước.
+
+Một số chỗ còn dùng hàm cắt số thập phân nhưng không thuộc phạm vi tiền tệ, ví dụ hiển thị kích thước tệp theo kilobyte và megabyte. Những chỗ này được giữ nguyên vì đơn vị đo kỹ thuật không cần theo quy ước tiền tệ, và sửa chúng chỉ làm tăng rủi ro mà không cải thiện trải nghiệm.
+
+### 4.12.3. Kiểm tra thực tế
+
+Các giá trị kiểm tra được chạy trực tiếp trên hàm định dạng. Số 2.160.000.000 cho ra 2,16 tỷ đ. Số 8.880.000.000 cho ra 8,88 tỷ đ. Số 842.000.000 cho ra 842 triệu đ. Số 134.377 cho ra 134.377. Số 1.420.000.000 cho ra 1.420.000.000 đ.
+
+Trên giao diện, bốn thẻ chỉ số của Dashboard và bốn thẻ của báo cáo hao hụt đều hiển thị đúng dấu chấm hàng nghìn và dấu phẩy thập phân. Bảng đơn hàng, bảng sản phẩm, bảng kho hàng và trang bán chạy cũng đồng bộ. Việc đổi hậu tố từ ký hiệu đồng sang chữ "đ" được áp dụng toàn hệ thống có chủ ý, để không còn hai kiểu viết khác nhau giữa các trang. Lệnh build giao diện chạy thành công, không có lỗi, kích thước gói khoảng 986,91 kilobyte.
+
+> [Hình 4.20] Bốn thẻ chỉ số Dashboard với định dạng tiền tệ chuẩn Việt Nam
+
+## 4.13. Kịch bản trình diễn
 
 Phần này trình bày kịch bản trình diễn theo thứ tự từ đăng nhập đến báo cáo, mỗi bước nêu mục đích và kết quả mong đợi. Kịch bản được thiết kế để chạy trong khoảng mười lăm phút.
 
@@ -284,10 +417,16 @@ Bước mười một, xem báo cáo hao hụt. Đăng nhập lại bằng tài 
 
 Bước mười hai, xem bán chạy và chatbot. Mở trang bán chạy, dùng mũi tên đổi ngày, gõ "sua" vào ô tìm kiếm. Kết quả mong đợi là danh sách lọc đúng. Cuối cùng mở chatbot, hỏi "Cửa hàng nào sắp hết sữa chua" và "Hệ thống có bao nhiêu cảnh báo chưa xử lý". Kết quả mong đợi là câu trả lời tiếng Việt dùng tên sản phẩm và tên cửa hàng, không dùng mã nội bộ.
 
-## 4.10. Tổng kết chương
+Bước mười ba, kiểm tra bộ lọc cửa hàng đồng bộ. Ở Dashboard, chọn một chi nhánh trong ô chọn góc trên bên phải; bốn thẻ chỉ số, biểu đồ doanh thu, top sản phẩm và bảng lô sắp hết hạn phải cùng đổi theo chi nhánh. Sang trang Mặt hàng bán chạy, chọn cùng chi nhánh và quan sát số liệu giảm từ toàn chuỗi xuống còn của chi nhánh. Sang trang Dự báo, chọn cùng chi nhánh, bảng còn mười cặp và biểu đồ còn mười cột; chuyển sang tab mùa vụ, phạm vi phải được giữ nguyên.
 
-Chương này đã trình bày kết quả triển khai với số liệu thực đo. Hệ thống chạy được trên môi trường đã nêu, với mười một bảng, năm view và chín mươi sáu Stored Procedure. Dữ liệu hiện tại gồm 17.850 đơn hàng, 892.499 dòng hàng, 1.333 lô tồn kho, 1.600 giao dịch kho, 275 cảnh báo và 3.000 dòng dự báo.
+Bước mười bốn, tạo đơn hàng từ tệp. Mở trang đơn hàng, bấm nút tạo từ tệp, chọn cửa hàng, tải tệp mẫu về và điền hai dòng sản phẩm. Tải tệp lên, kết quả mong đợi là thông báo xanh nêu số mặt hàng và tổng tiền, đơn mới nằm đầu danh sách. Sau đó thử tải một tệp thiếu cột số lượng để thấy thông báo đỏ tiếng Việt ngay trong hộp thoại.
 
-Các kết quả nổi bật gồm: Prophet thắng 97/100 cặp với RMSE 9,97; gợi ý điều chuyển cho ra một cặp nghiêm trọng, mười lăm cặp cảnh báo và bốn cặp bình thường; báo cáo hao hụt ba mươi ngày cho ra 834.809.519 đồng nguy cơ, tương đương 9,4% giá trị tồn kho; báo cáo bán chạy ngày 16/11 cho ra 26.441 đơn vị và hơn một tỷ đồng doanh thu; và chatbot trả lời trong dưới hai giây với câu hỏi nghiệp vụ thông thường.
+Bước mười lăm, kiểm tra thẻ nhãn gợi ý điều chuyển. Mở trang điều chuyển, sang tab gợi ý, chọn số ngày mục tiêu mười bốn. Kết quả mong đợi là các thẻ gợi ý có hàng nhãn màu thay cho khối lý do dài; rê chuột lên hàng nhãn để xem câu giải thích đầy đủ. Bấm tạo yêu cầu trên thẻ đầu tiên và kiểm tra biểu mẫu điền sẵn đúng số lượng, mức ưu tiên và ghi chú.
+
+## 4.14. Tổng kết chương
+
+Chương này đã trình bày kết quả triển khai với số liệu thực đo. Hệ thống chạy được trên môi trường đã nêu, với mười một bảng, năm view và chín mươi sáu Stored Procedure sau hai mươi hai migration. Dữ liệu hiện tại gồm 17.850 đơn hàng, 892.499 dòng hàng, 1.333 lô tồn kho, 1.600 giao dịch kho, 275 cảnh báo và 3.000 dòng dự báo. Bốn tính năng mới nhất được trình bày ở cuối chương: bộ lọc cửa hàng đồng bộ, tạo đơn hàng từ tệp, nâng cấp gợi ý điều chuyển theo tiêu chí thương mại và chuẩn hóa định dạng tiền tệ.
+
+Các kết quả nổi bật gồm: Prophet thắng 97/100 cặp với RMSE 9,97; gợi ý điều chuyển sau nâng cấp cho ra tám cặp nghiêm trọng, chín cặp cảnh báo và ba cặp bình thường, trong đó cả tám cặp nghiêm trọng đều là hàng bán chậm chuyển sang nơi bán chạy; báo cáo hao hụt ba mươi ngày cho ra 834.809.519 đồng nguy cơ, tương đương 9,4% giá trị tồn kho; báo cáo bán chạy ngày 16/11 cho ra 26.441 đơn vị và hơn một tỷ đồng doanh thu; và chatbot trả lời trong dưới hai giây với câu hỏi nghiệp vụ thông thường.
 
 Chương tiếp theo sẽ trình bày kiểm thử có hệ thống, đánh giá ưu nhược điểm, các hạn chế phải nêu rõ và hướng phát triển. Trọng tâm là phân biệt giữa cái đã kiểm chứng và cái chưa kiểm chứng, để người đọc có đánh giá đúng về độ tin cậy của hệ thống.

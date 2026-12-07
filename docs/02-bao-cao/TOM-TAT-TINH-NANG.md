@@ -1,6 +1,6 @@
 # Tóm tắt tính năng hệ thống — Supply Chain Spoilage Predictor
 
-> **Cập nhật:** 30/11/2026 · Dùng làm nguồn viết Chương 4 (Triển khai ứng dụng) cho báo cáo Word.
+> **Cập nhật:** 07/12/2026 · Dùng làm nguồn viết Chương 4 (Triển khai ứng dụng) cho báo cáo Word.
 > **Quy ước số liệu:** mọi con số dưới đây đã đối chiếu với CSDL SQL Server (`spoilage_predictor`) hoặc gọi thật qua API. Số sai số mô hình là kết quả backtest gốc 03/10/2026, **chưa tính lại** sau khi dời lịch dữ liệu 20/11/2026.
 > **Mốc dữ liệu hiện tại:** `orders` 17.850 đơn (2022-01-01 → 20/11/2026) · `order_items` **892.499** dòng (nguồn Kaggle gốc 912.999, sau khi thay khối 2017 bằng 162.000 dòng sinh lại của 2026) · `forecasts` 3.000 dòng (21/11 → 20/12/2026) · **11 bảng · 5 view · 96 Stored Procedure**.
 
@@ -55,16 +55,26 @@ Mỗi tài khoản lưu 7 cột `BIT` riêng. Cấp quyền cho một nhân viê
 - Thứ tự sắp xếp: **urgency → `shortage_qty DESC` → `distance_km ASC`** (bản cũ xếp theo số lượng, làm CRITICAL thiếu 5 đơn bị đẩy xuống dưới NORMAL thiếu 900).
 - `urgency_label` tiếng Việt do router trả (`Khẩn cấp`/`Cảnh báo`/`Bình thường`); SQL chỉ trả mã ASCII.
 
-### 3.4 Lý do gợi ý chi tiết
-Router Python viết **4 câu**: (1) tình trạng kho nhận → (2) kho gửi → (3) khuyến nghị kèm km và mức phủ sau chuyển → (4) câu kết theo urgency. Tiền tố `[Gợi ý AI · <mức>]`. Đo thực tế **389–407 ký tự** + tiền tố, vẫn dưới `max_length = 500` của `TransferCreate.reason`.
+### 3.4 Lý do ngắn + thẻ nhãn lý do (07/12/2026)
+- Router Python rút `reason` từ **~400 ký tự xuống còn 161–165 ký tự**, ví dụ *"CH03 đang bán rất chạy mặt hàng này (76,1 lon/ngày), trong khi NH02 bán rất chậm (46,2 lon/ngày). Nên điều chuyển để tối ưu doanh thu."* Câu ngắn này là nội dung **lưu vào ghi chú** khi tạo yêu cầu, vẫn dưới `max_length = 500`.
+- Thêm mảng **`tags`** (`list[str]` trong `TransferSuggestion`) do router dựng, **không dựng trong SQL** để tệp SQL giữ ASCII. Thứ tự cố định: mức khẩn cấp → `Tồn kho cao` → `Bán rất chạy tại <mã>` → `Bán chậm tại <mã>`.
+- `Tồn kho cao` **chỉ thêm khi kho gửi dư ≥ 2 lần mức phục vụ mục tiêu** — mọi gợi ý đều dư ít nhất `@TargetDays` nên gắn cho tất cả thì nhãn vô nghĩa.
+- Giao diện thay khối "Lý do gợi ý" dài bằng **hàng badge màu** (Khẩn cấp đỏ · Cảnh báo vàng · Tồn kho cao xanh dương · Bán rất chạy xanh lá · Bán chậm tím); câu giải thích đầy đủ nằm ở **tooltip** `title`. Màu chọn theo **tiền tố** nhãn (`startsWith`) vì nhãn có kèm mã cửa hàng.
+- FE có **fallback tự dựng `tags` từ các cột số** (`suggestionTags`) cho payload cache cũ chưa có mảng `tags`.
 
-### 3.5 Đơn vị tính (ĐVT) thông minh (mới 27/11)
+### 3.5 Tiêu chí tốc độ bán tương đối (migration 022)
+- `sp_Transfer_SuggestAI` trả thêm **`demand_category_from` / `demand_category_to`** (`HIGH` / `MEDIUM` / `LOW`): so nhu cầu/ngày của từng cửa hàng với **mức trung bình của chính sản phẩm đó trên toàn chuỗi**.
+- Ngưỡng: `>= 115%` → `HIGH`, `<= 85%` → `LOW`, còn lại `MEDIUM`. **Không dùng ngưỡng tuyệt đối** — sản phẩm bán 800/ngày sẽ "HIGH" ở mọi chi nhánh và nhãn mất ý nghĩa (cùng bài học với chỉ số mùa vụ).
+- **Đẩy `transfer_urgency` lên `CRITICAL`** khi `to = HIGH` và `from = LOW`, **bất kể số ngày phủ** — tiêu chí thương mại: hàng nằm nơi khó bán thì chuyển sang nơi bán tốt để tối ưu doanh thu, không chỉ cứu kho thiếu.
+- `ORDER BY`: nhóm `LOW → HIGH` lên đầu, rồi `< 3 ngày` → `<= 7 ngày` → còn lại, sau đó `shortage_qty DESC`, `distance_km ASC`. Lặp lại đúng biểu thức `CASE` (câu có `TOP` không dùng alias trong `ORDER BY`).
+
+### 3.6 Đơn vị tính (ĐVT) thông minh (mới 27/11)
 - Backend `_display_unit()` (trong `transfer_router.py`) suy ra đơn vị từ **tên sản phẩm → danh mục → mã `unit` lưu trong DB** (chuẩn hoá bỏ dấu, chuyển `đ → d`). **Không đổi SP/bảng.**
 - Ánh xạ thực tế: `Nuoc sui 330ml` → **lon**; `Nuoc loc 500ml` / nước, suối → **chai**; `Thit bo` / thịt/heo/bò → **kg**; `Sua chua 500g`, kem ngành Dairy → **hộp**; `Keo mut`, bánh, mì, hạt → **gói**; mã lưu `cai → cái`, `thung → thùng`, `tube → tuýp`, `bo → bó`; không xác định được → **"sản phẩm"**.
 - ĐVT được dùng ở **mọi chỗ**: thẻ gợi ý, lý do 4 câu, ô "Có thể xuất"/"Cần nhập", form tạo yêu cầu. Số lượng làm tròn ở cả UI (`Math.round`) lẫn `_vi_num(..., 0)` → cùng hiển thị **123**, không còn "122,7 lon".
 
-### 3.6 Kết quả thực đo
-Target 14 ngày, limit 20: **1 CRITICAL / 15 WARNING / 4 NORMAL**. Dòng đầu: *Rượu dừa cơ* NH02 → CH03, **9,9 km**, phủ **1,08 ngày**, đề xuất 122,667 → **123 lon**. Form prefill đúng 123 / `urgent` / ghi chú đầy đủ.
+### 3.7 Kết quả thực đo
+Target 14 ngày, limit 20, model Prophet: **20 gợi ý = 8 CRITICAL + 9 WARNING + 3 NORMAL**. **Cả 8 cặp CRITICAL đều là `LOW → HIGH`** (phủ 1,08–11,62 ngày, tức có cặp vượt 7 ngày vẫn CRITICAL đúng thiết kế). Dòng đầu: `SP0025` (Rượu dừa cơ) NH02 → CH03, **9,9 km**, phủ **1,08 ngày**, thiếu 983, đề xuất 122,667 → **123 lon**, tags `["Khẩn cấp","Bán rất chạy tại CH03","Bán chậm tại NH02"]`. Form prefill đúng 123 / `urgent` / ghi chú đầy đủ.
 
 ---
 
@@ -121,7 +131,66 @@ Target 14 ngày, limit 20: **1 CRITICAL / 15 WARNING / 4 NORMAL**. Dòng đầu:
 
 ---
 
-## 9. Kiểm thử & chất lượng
+## 9. Bộ lọc cửa hàng đồng bộ toàn hệ thống (06/12/2026)
+
+### 9.1 Vấn đề
+- Trước khi đồng bộ, mỗi trang xử lý phạm vi một kiểu: Cảnh báo & Báo cáo hao hụt đã có lọc chi nhánh; **Dashboard và Mặt hàng bán chạy chỉ có số toàn chuỗi**; Dự báo có lọc nhưng **tab mùa vụ không nhận cùng lựa chọn** → chuyển tab là đổi phạm vi mà người dùng không biết.
+- Mỗi trang tự gọi `/stores` riêng → chuyển qua 5 trang phát sinh 5 request giống nhau.
+
+### 9.2 Đưa phạm vi xuống tầng dữ liệu
+- Migration `020-store-filters.sql` `CREATE OR ALTER` **3 procedure** thêm `@StoreId INT = NULL`: `sp_Dashboard_Overview`, `sp_Dashboard_Revenue`, `sp_Reports_TopSelling`. Migration `021-forecast-store-filter.sql` thêm `@StoreId` cho `sp_Forecasts_Seasonal`. `sp_Reports_SpoilageRisk/SpoilageSummary`, `sp_Forecasts_Latest`, `sp_Dashboard_TopProducts/Expiring/AlertsSummary/LowStock` **đã có từ trước**.
+- **Tham số có default luôn đặt CUỐI** danh sách tham số — chèn vào giữa làm lời gọi đặt vị trí lệch nghĩa mà SQL Server không báo lỗi.
+- `sp_Reports_TopSelling`: filter áp vào **cả câu fallback `MAX(order_date)`** lẫn câu SELECT. Nếu chỉ lọc câu SELECT, chọn chi nhánh không bán trong ngày bán gần nhất của toàn chuỗi sẽ ra bảng rỗng.
+- `sp_Dashboard_Overview`: `total_products` đổi nghĩa thành "số sản phẩm đang có tồn kho ở cửa hàng đó", `total_stores` = 1 (0 nếu id không tồn tại) — đúng phạm vi một cửa hàng.
+- `sp_Dashboard_Revenue`: filter đặt ở `WHERE`, **ngoài `CROSS APPLY` dựng bucket** → ranh giới ngày/tuần/tháng/năm không đổi.
+- `sp_Forecasts_Seasonal`: filter ở bước dựng `#tagged`, mọi bảng tạm phía sau thu hẹp theo; **chỉ số mùa vụ tính lại trong phạm vi cửa hàng** (mẫu số là tỷ trọng của chính cửa hàng đó).
+
+### 9.3 Giao diện & cache
+- Component dùng chung **`frontend/src/components/common/StoreFilter.jsx`**: dropdown "Tất cả cửa hàng" + danh sách, tải `/stores?page_size=100` **một lần cho cả app** bằng promise ở module level (lỗi thì reset để lần sau thử lại); nhận `value`/`onChange` dạng **chuỗi** (`''` = toàn chuỗi).
+- Gắn vào `DashboardPage`, `TopSellingPage`, `SpoilageReportPage`, `AlertsPage`, `ForecastsPage` (tab mới nhất) và `SeasonalPanel` (tab mùa vụ). Hai tab Dự báo dùng **chung một `storeId`** ở trang cha.
+- Đổi cửa hàng ở Dự báo phải `setPage(1)` (một chi nhánh chỉ có 10 cặp, đang ở trang 5 sẽ ra bảng rỗng); `SeasonalPanel` reset `seasonCode`; Mặt hàng bán chạy `setDate(null)` để lấy ngày bán gần nhất **của chi nhánh đó**.
+- `services/seasonal.py`: `_CACHE` đổi từ 1 ô sang **dict theo `store_id`** (cache 300 giây) — payload mỗi cửa hàng khác nhau, dùng chung sẽ trả nhầm dữ liệu toàn chuỗi.
+- `DashboardPage` gửi **cùng một object `scope`** cho cả 5 endpoint (`overview`, `revenue`, `top-products`, `expiring`, `alerts-summary`).
+
+### 9.4 Kết quả đo
+| Phép đo | Toàn chuỗi | `store_id=1` |
+|---------|-----------|--------------|
+| `/forecasts/latest` | 97 cặp | **10 cặp** (đều `store_id=1`) |
+| `/reports/top-selling` ngày 20/11 | 21.165 đơn vị · 817.332.500 đ | **1.893 · 73.852.000 đ** |
+| `/dashboard/overview` | 17.850 đơn · 552 lô | **1.785 đơn · 62 lô** |
+| `/reports/spoilage/summary` (30 ngày) | 331.239 đơn vị · 834.809.519 đ nguy cơ | **36.142 · 179.692.169 đ** |
+| Top mùa Đông `/forecasts/seasonal` | "Bong bóng sáng" 1,0065 | **"Nước tăng lực" 1,0147** |
+
+---
+
+## 10. Tạo đơn hàng từ tệp Excel/CSV (05/12/2026)
+
+- Trang `/orders` thêm nút **"Tạo từ Excel"** (`components/orders/OrderImportModal.jsx`) cạnh "Tạo đơn hàng": dropdown cửa hàng, ô tên khách hàng, vùng kéo thả tệp, nút **"Tải tệp mẫu"**, bảng mô tả cấu trúc, lỗi đỏ tiếng Việt **ngay trong modal**.
+- Tệp chỉ cần 3 cột: `product_code` (hoặc `product_id`), `quantity`, `discount_percent` (tuỳ chọn). Nhận `.xlsx`, `.xls`, `.csv`; tối đa **5 MB / 500 dòng**.
+- **Đơn giá và giá vốn lấy từ `products`**, không lấy từ tệp — một bảng tính sai giá không thể tạo hoá đơn sai. Nhờ vậy đơn nhập tệp và đơn gõ tay ra cùng một số tiền.
+- **Không thêm procedure, không đổi schema:** backend dựng `ItemsJson` rồi gọi lại `sp_Orders_Create`. Endpoint: `POST /api/v1/orders/import-excel` (multipart) + `GET /api/v1/orders/import-template` (CSV mã sản phẩm thật, UTF-8 BOM, 69 byte).
+- Kiểm **magic bytes** trước khi đọc: `.xlsx` phải bắt đầu `PK\x03\x04` (xlsx là gói ZIP), `.xls` phải bắt đầu `D0 CF 11 E0`; sai → **400 kèm hướng dẫn** thay vì lỗi giải mã khó hiểu. CSV đọc `utf-8-sig` rồi fallback `cp1258` (Excel Windows lưu ANSI).
+- Chặn **trùng sản phẩm trong tệp** bằng câu tiếng Việt yêu cầu gộp dòng (vì `order_items` UNIQUE `(order_id, product_id)`). Số dòng trong thông báo là **dòng Excel thật** (`offset + 2`).
+- Route `/import-template` và `/import-excel` khai báo **TRƯỚC `GET /{order_id}`** — nếu không `"import-template"` bị parse thành `int` → 422.
+- `api.js` mặc định gắn `Content-Type: application/json` → axios biến `FormData` thành JSON. Vì vậy hai thao tác tải tệp dùng `fetch` trực tiếp để trình duyệt tự viết `multipart/form-data; boundary=...`.
+- **Đo thật:** xlsx + csv 2 dòng → 201, `total_amount = 196.500 đ` khớp `SUM(line_total)`; 400 tiếng Việt cho thiếu cột `quantity`, mã `SP9999`, trùng sản phẩm, số lượng âm, `.txt`, tệp rỗng, cửa hàng không tồn tại; 401 khi chưa đăng nhập. Trình duyệt: Toast xanh sau **208 ms**; đơn #18276 đúng 2 dòng (84.000 + 112.500).
+
+---
+
+## 11. Chuẩn hoá định dạng tiền tệ và số liệu (07/12/2026)
+
+- **Một nguồn duy nhất:** `frontend/src/utils/format.js` — quét toàn bộ `frontend/src` xác nhận `Intl.NumberFormat` chỉ còn trong tệp này (đều `vi-VN`), không còn `toLocaleString` trong code hiển thị.
+- `formatCurrency(1420000000)` → **`1.420.000.000 đ`** (dấu chấm hàng nghìn, hậu tố `đ` thay ký hiệu `₫`).
+- `formatCompactCurrency` **không dùng `Intl notation:'compact'`** (bản `vi-VN` trả `1,42 T` / `842 Tr`, không phải tiếng Việt) mà tự chia đơn vị `nghìn tỷ → tỷ → triệu → nghìn`, giữ **2 chữ số thập phân**: `2,16 tỷ đ`, `842 triệu đ`, `1,85 triệu đ`.
+- `formatNumber(134377)` → **`134.377`**; mở rộng nhận `options` (số chữ số thập phân) và **giữ tương thích ngược** (không truyền → 1 chữ số như cũ).
+- `formatDateTime` dùng chung: `TransfersPage.jsx` bỏ hàm cục bộ, dùng helper chung nên khớp định dạng các trang khác.
+- `SeasonalPanel.jsx` bỏ `toFixed(3)` (luôn in dấu chấm thập phân kiểu Mỹ, `1,0147` → `1.015` lẫn với hàng nghìn) và gọi `formatNumber(v, 3)` → **`1,015`** đúng quy ước.
+- `toFixed` còn lại ở `OrderImportModal.jsx` (kích thước tệp KB/MB) là **đơn vị kỹ thuật, ngoài phạm vi tiền tệ** — giữ nguyên có chủ ý.
+- **Đo thật:** `2.160.000.000` → `2,16 tỷ đ`; `8.880.000.000` → `8,88 tỷ đ`; `842.000.000` → `842 triệu đ`; `134377` → `134.377`; `1.420.000.000` → `1.420.000.000 đ`. Bốn thẻ KPI Dashboard, bốn thẻ báo cáo hao hụt, bảng đơn hàng/sản phẩm/kho/bán chạy đều đồng bộ. `npm run build` PASS (**986,91 kB**), `npm run lint` 0 error.
+
+---
+
+## 12. Kiểm thử & chất lượng
 
 | Hạng mục | Kết quả |
 |-----------|---------|
@@ -129,11 +198,14 @@ Target 14 ngày, limit 20: **1 CRITICAL / 15 WARNING / 4 NORMAL**. Dòng đầu:
 | API điều chuyển | **30/30** |
 | API users & phân quyền | **30/30** |
 | RBAC lan quyền | staff **3/3** · manager **2/2** |
-| Gợi ý AI (target 14) | **1 CRITICAL · 15 WARNING · 4 NORMAL** |
+| Gợi ý AI (target 14, limit 20) | **8 CRITICAL · 9 WARNING · 3 NORMAL** (8/8 CRITICAL là `LOW → HIGH`) |
+| Tạo đơn từ Excel/CSV | 201 + `total_amount` khớp `SUM(line_total)`; 7 nhóm lỗi trả **400** tiếng Việt |
+| Bộ lọc cửa hàng | 5 endpoint dashboard cùng `store_id`; dự báo 97 → **10 cặp** |
+| Định dạng tiền tệ | `2,16 tỷ đ` · `842 triệu đ` · `134.377` · `1.420.000.000 đ` |
 | Backtest 100 cặp | Prophet thắng **97/100** · MAPE **10,43%** |
-| `npm run build` | PASS (≈957–963 kB) |
+| `npm run build` | PASS (**986,91 kB**) |
 | `npm run lint` | **0 error** |
-| CSDL | **11 bảng · 5 view · 96 SP** · 0 lỗi FK sau dời lịch 2026 |
+| CSDL | **11 bảng · 5 view · 96 SP** · 22 migration · 0 lỗi FK sau dời lịch 2026 |
 
 ### Hạn chế phải nêu trong Chương 4/5
 1. MAPE 10,43% là **tập test nội bộ**, chưa kiểm chứng ngoài mẫu trên 2026 (`forecast-vs-actual` → `mape: null`).
