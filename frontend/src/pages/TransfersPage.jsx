@@ -8,7 +8,7 @@ import Toast from '../components/common/Toast.jsx'
 import AISuggestionsPanel from '../components/transfers/AISuggestionsPanel.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
-import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
+import { formatDate, formatDateTime, formatNumber, getErrorMessage } from '../utils/format.js'
 
 const PAGE_SIZE = 10
 
@@ -91,18 +91,6 @@ const EMPTY_FORM = {
   reason: '',
 }
 
-function formatDateTime(value) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
 
 function StatusBadge({ status }) {
   const meta = STATUS_META[status] ?? STATUS_META.proposed

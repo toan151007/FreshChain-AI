@@ -49,9 +49,14 @@ export function formatCompactCurrency(value) {
   return `${compactNumberFormatter.format(scaled)} ${unit.suffix} đ`
 }
 
-export function formatNumber(value) {
+export function formatNumber(value, options) {
   const number = Number(value)
-  return Number.isFinite(number) ? numberFormatter.format(number) : '—'
+  if (!Number.isFinite(number)) return '—'
+  if (options && typeof options === 'object') {
+    return new Intl.NumberFormat('vi-VN', options).format(number)
+  }
+  const maxDigits = typeof options === 'number' ? options : 1
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxDigits }).format(number)
 }
 
 export function formatDate(value) {

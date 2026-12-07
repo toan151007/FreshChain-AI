@@ -50,7 +50,7 @@ function ProductRow({ item, tone }) {
       </div>
       <div className="shrink-0 text-right">
         <p className={`text-sm font-semibold tabular-nums ${tone}`}>
-          {Number(item.seasonal_index).toFixed(3)}
+          {formatNumber(Number(item.seasonal_index), { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
         </p>
         <p className="text-xs text-slate-400 dark:text-slate-500">
           hạng {item.rank_in_season}/{item.season_products}
