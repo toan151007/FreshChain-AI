@@ -53,6 +53,7 @@ BULLET_RE = re.compile(r"^(\s*)[-*]\s+(.*)$")
 NUMBER_RE = re.compile(r"^(\s*)(\d+)\.\s+(.*)$")
 QUOTE_RE = re.compile(r"^(\s*)>\s?(.*)$")
 TABLE_SEP_RE = re.compile(r"\s*\|?[\s:|-]+\|?\s*")
+TABLE_CAPTION_RE = re.compile(r"^Bảng\s+([0-9A-Z]+\.\d+)\.?\s+(.+)$")
 
 ABBREVIATIONS = [
     ("AI", "Trí tuệ nhân tạo (Artificial Intelligence)"),
@@ -408,6 +409,21 @@ def add_figure_list(doc: Document, figures: list[tuple[str, str]]) -> None:
     add_simple_table(doc, ["STT", "Hình ảnh", "Mô tả"], rows, widths=[1.5, 3.0, 11.0])
 
 
+def add_table_list(doc: Document, tables: list[tuple[str, str]]) -> None:
+    """Generate DANH MỤC BẢNG from the 'Bang X.Y.' captions."""
+    add_heading(doc, 1, "DANH MỤC BẢNG")
+    note = doc.add_paragraph()
+    note.paragraph_format.space_after = Pt(8)
+    run = note.add_run(
+        "Lưu ý: Bảng X.Y, trong đó X là số thứ tự chương, Y là số thứ tự bảng trong chương. "
+        "Danh mục được sinh tự động từ chú thích bảng trong nội dung."
+    )
+    set_run_font(run, size=Pt(11), italic=True, color=GREY)
+
+    rows = [(index, label, description) for index, (label, description) in enumerate(tables, start=1)]
+    add_simple_table(doc, ["STT", "Bảng", "Mô tả"], rows, widths=[1.5, 3.0, 11.0])
+
+
 def add_abbreviations(doc: Document) -> None:
     """Generate DANH MỤC TỪ VIẾT TẮT."""
     add_heading(doc, 1, "DANH MỤC TỪ VIẾT TẮT")
@@ -538,6 +554,17 @@ def collect_markers(lines: list[str], label: str) -> list[tuple[str, str]]:
     return found
 
 
+def collect_tables(lines: list[str]) -> list[tuple[str, str]]:
+    """Collect (label, caption) pairs from the 'Bang X.Y.' caption lines."""
+    found: list[tuple[str, str]] = []
+    for line in lines:
+        match = TABLE_CAPTION_RE.match(line.strip())
+        if not match:
+            continue
+        found.append((f"Bảng {match.group(1)}", plain_text(match.group(2))))
+    return found
+
+
 def read_inputs(inputs: list[Path]) -> list[str]:
     """Read every Markdown part in order and join them with blank lines."""
     lines: list[str] = []
@@ -563,6 +590,7 @@ def convert(inputs: list[Path], output_path: Path) -> dict:
     """Convert the Markdown parts into the formatted official Word report."""
     lines = read_inputs(inputs)
     figures = collect_markers(lines, "Hình")
+    tables = collect_tables(lines)
 
     doc = Document()
     setup_document(doc)
@@ -571,11 +599,13 @@ def convert(inputs: list[Path], output_path: Path) -> dict:
     doc.add_page_break()
     add_cover(doc, primary=False)
     doc.add_page_break()
+    add_toc(doc)
+    doc.add_page_break()
     add_figure_list(doc, figures)
     doc.add_page_break()
-    add_abbreviations(doc)
+    add_table_list(doc, tables)
     doc.add_page_break()
-    add_toc(doc)
+    add_abbreviations(doc)
 
     start_body_section(doc)
 
@@ -646,6 +676,7 @@ def convert(inputs: list[Path], output_path: Path) -> dict:
         "paragraphs": len(doc.paragraphs),
         "tables": len(doc.tables),
         "images": len(figures),
+        "tables_listed": len(tables),
         "tables_to_insert": len(collect_markers(lines, "Bảng")),
         "headings": len(headings),
         "characters": sum(len(p.text) for p in doc.paragraphs),
@@ -693,6 +724,7 @@ def verify_output(path: Path, expected_images: int) -> None:
         p.text == "DANH MỤC HÌNH ẢNH" for p in doc.paragraphs
     ), "Missing figure list heading"
     assert any(p.text == "DANH MỤC TỪ VIẾT TẮT" for p in doc.paragraphs), "Missing abbreviation heading"
+    assert any(p.text == "DANH MỤC BẢNG" for p in doc.paragraphs), "Missing table list heading"
     assert len(doc.sections) >= 2, "Body section with page numbering was not created"
 
 
@@ -723,6 +755,7 @@ def main() -> int:
     print(f"Characters       : {stats['characters']:,}")
     print(f"Sections         : {stats['sections']}")
     print(f"Image placeholders: {stats['images']}")
+    print(f"Tables listed    : {stats['tables_listed']}")
     print(f"Table placeholders: {stats['tables_to_insert']}")
     print("Verification     : PASS")
     return 0
