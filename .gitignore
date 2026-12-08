@@ -38,5 +38,8 @@ backend/.env
 .DS_Store
 Thumbs.db
 
+# Office lock files (WPS/Word) - temporary, never commit
+~$*
+
 # Bao cao mau cua truong (chi de tham khao bo cuc, ~14 MB, khong commit)
 docs/BaoCao_GymMaster_v2.docx
