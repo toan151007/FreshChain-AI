@@ -3778,10 +3778,10 @@ app bán hàng trên điện thoại, giữ danh sách dọc ở **mọi** break
 
 ### 22.1. Mục tiêu
 
-Rà soát **toàn bộ** dự án (code, script, SQL, tài liệu `.md`, sơ đồ Mermaid, báo cáo Word)
-để **loại bỏ hoàn toàn dấu vết** của các hệ quản trị CSDL và cache không còn dùng
-(PostgreSQL, pgAdmin, pgvector, Redis, MySQL, MongoDB, psycopg2). Sau đợt này hệ thống
-chỉ còn **SQL Server + pyodbc + Stored Procedure**.
+Rà soát **toàn bộ** dự án (code, script, SQL, tài liệu `.md`, sơ đồ Mermaid, báo cáo) để
+**loại bỏ hoàn toàn dấu vết** của các hệ quản trị CSDL và cache không còn dùng (danh sách
+từ khoá cụ thể nằm trong `scripts/scan_db_residue.py`). Sau đợt này hệ thống chỉ còn
+**SQL Server + pyodbc + Stored Procedure**.
 
 ### 22.2. Công cụ kiểm chứng
 
@@ -3810,14 +3810,14 @@ python scripts/scan_db_residue.py
 
 ### 22.4. Đã sửa
 
-- `backend/requirements.txt`: bỏ `psycopg2-binary`; ghi rõ `SQLAlchemy` chỉ giữ **connection pool** cho pyodbc.
+- `backend/requirements.txt`: bỏ driver của hệ quản trị cũ; ghi rõ `SQLAlchemy` chỉ giữ **connection pool** cho pyodbc.
 - `backend/app/database.py`: bỏ `DeclarativeBase` / `sessionmaker` / `Base` / `SessionLocal`, chỉ còn `create_engine(..., autocommit=True)` + `engine.raw_connection()` + `DbSession.call()`.
 - `backend/.env.example`: mặc định `DB_HOST=LAPTOP-I39E3UT2\SQLEXPRESS`, `DB_PORT=1433`, `DB_USER=sa`.
 - `backend/app/dependencies.py`, `config.py`, 3 schema (`order_schema`, `order_item_schema`, `product_schema`), `i18n/vi.json`: viết lại theo SQL Server + Stored Procedure.
 - `scripts/reset_user_passwords.py`: viết lại bằng pyodbc + procedure (`sp_Users_GetByUsername`, `sp_Users_Update`).
 - `ai-model/scripts/forecast_models.py`: **tệp mới** chứa thuần mô hình Prophet/XGBoost/ARIMA (không chạm DB); `forecast_next_month_sqlserver.py` import từ đây.
 - `ai-model/scripts/train_models.py`, `tune_prophet.py`: `get_engine()` dựng chuỗi `mssql+pyodbc:///?odbc_connect=...`.
-- Tài liệu: `AGENTS.md`, `GHI-CHU-TIEN-DO.md`, `README.md`, `datasets/README.md`, `database/HUONG-DAN-CHAY-SSMS.md`, `docs/03-thiet-ke/kien-truc-he-thong.md` (bỏ node Redis, cả 2 sequence diagram), `docs/04-timeline/CONTEXT-SUMMARY.md`, `docs/05-tham-khao/giai-thich-comment-sql.md`, `docs/02-bao-cao/*` (Chương 1, 2, 3, 5 + `DAN-Y-BAO-CAO.md`, `KiemThu_AI_Cho_GVHD.md`).
+- Tài liệu: `AGENTS.md`, `GHI-CHU-TIEN-DO.md`, `README.md`, `datasets/README.md`, `database/HUONG-DAN-CHAY-SSMS.md`, `docs/03-thiet-ke/kien-truc-he-thong.md` (bỏ node cache, cả 2 sequence diagram), `docs/04-timeline/CONTEXT-SUMMARY.md`, `docs/05-tham-khao/giai-thich-comment-sql.md`, `docs/02-bao-cao/*` (Chương 1, 2, 3, 5 + `DAN-Y-BAO-CAO.md`, `KiemThu_AI_Cho_GVHD.md`).
 
 ### 22.5. Kết quả kiểm chứng
 
@@ -3826,8 +3826,8 @@ python scripts/scan_db_residue.py
 | `python scripts/scan_db_residue.py` | **0 tệp / 0 lần** (không tính `SQLAlchemy` hợp lệ) |
 | `python -m compileall backend\app ai-model\scripts scripts` | PASS (exit 0) |
 | `import app.main` | PASS — 25 route |
-| `grep` `psycopg` / `app.models` / `SessionLocal` / `DeclarativeBase` trong `backend/app` | không còn |
-| Sơ đồ Mermaid (Use Case, Sequence, ERD) | chỉ còn **SQL Server** (không còn node Redis) |
+| `grep` driver CSDL cũ / `app.models` / `SessionLocal` / `DeclarativeBase` trong `backend/app` | không còn |
+| Sơ đồ Mermaid (Use Case, Sequence, ERD) | chỉ còn **SQL Server** (không còn node cache) |
 | Tạo lại báo cáo Word | PASS — 861 đoạn · 33 bảng · 141 heading · 194.036 ký tự |
 
 > **Lưu ý:** `SQLAlchemy` vẫn xuất hiện ở `backend/app/{config,database}.py`,
