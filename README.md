@@ -35,7 +35,7 @@ Trong ngành bán lẻ và F&B, việc nhập hàng dựa trên kinh nghiệm th
 |-----|-----------|---------|
 | **Frontend** | React 19, Vite 8, Tailwind CSS 3.4, React Router 7, Axios, Recharts | Dark Mode, Responsive (Sidebar/Drawer) |
 | **Backend** | Python 3.14, FastAPI 0.143, Uvicorn, Pydantic v2 | JWT Authentication, phân quyền theo role |
-| **Database** | Microsoft SQL Server 2025 Express | **100% Stored Procedure** (74 SP), `pyodbc` + ODBC Driver 18 |
+| **Database** | Microsoft SQL Server 2025 Express | **100% Stored Procedure** (96 Stored Procedure), `pyodbc` + ODBC Driver 18 |
 | **AI/ML** | Prophet (mô hình chính), XGBoost, ARIMA, scikit-learn | Dự báo nhu cầu 30 ngày tới |
 | **AI Chatbot** | Google Gemini API (`google-genai` SDK) | Hỏi đáp dựa trên dữ liệu thật của hệ thống |
 | **Real-time** | WebSocket (FastAPI native) | Push cảnh báo tức thời, không cần reload |
@@ -120,8 +120,8 @@ supply-chain-spoilage-predictor/
 │   ├── vite.config.js          # Proxy /api → localhost:8000
 │   └── package.json
 ├── database/                   # Schema + Stored Procedure
-│   ├── HUONG-DAN-CHAY-SSMS.md  # 10 bảng + 49 SP (chạy bằng SSMS)
-│   ├── 03-migrations/          # Migration 010: 25 SP phân tích/báo cáo
+│   ├── HUONG-DAN-CHAY-SSMS.md  # Tạo database + 10 bảng + index + trigger + view + SP nền tảng
+│   ├── 03-migrations/          # 13 migration (010 → 022), nâng lên đủ 96 Stored Procedure
 │   ├── 02-seed/                # Seed data SQL Server
 │   └── 04-queries/             # Truy vấn kiểm tra
 ├── ai-model/                   # Jupyter notebooks + script huấn luyện
@@ -129,6 +129,13 @@ supply-chain-spoilage-predictor/
 │   └── scripts/                # train_models.py, forecast_models.py, forecast_next_month_sqlserver.py
 ├── datasets/                   # Dữ liệu mẫu (raw không commit CSV)
 ├── docs/                       # Tài liệu đồ án (báo cáo, thiết kế, timeline)
+│   ├── 01-de-cuong/            # Đề cương
+│   ├── 02-bao-cao/             # Báo cáo hoàn chỉnh + bản Word
+│   ├── 03-thiet-ke/            # Thiết kế hệ thống
+│   ├── 04-timeline/            # Kế hoạch thực hiện
+│   ├── 05-tham-khao/           # Kết quả đánh giá mô hình, tài liệu tham khảo
+│   ├── 06-bao-ve/              # Slide bảo vệ
+│   └── images/                 # Ảnh minh hoạ: sơ đồ Mermaid, biểu đồ, ảnh chụp giao diện
 ├── scripts/                    # Script tiện ích (smoke test, nạp dữ liệu, xuất Word)
 ├── tests/                      # Unit tests
 ├── start_all.bat               # Script khởi động nhanh cả 2 server
@@ -217,12 +224,32 @@ GEMINI_MODEL=gemini-2.5-flash
 3. Mở file `database/HUONG-DAN-CHAY-SSMS.md`, copy/paste từng khối T-SQL theo thứ tự:
    - Tạo database `spoilage_predictor`
    - 10 bảng + index + 6 trigger + 4 view
-   - **49 Stored Procedure**
-4. Chạy migration bổ sung 25 SP phân tích/báo cáo:
+   - Stored Procedure nền tảng (CRUD, đơn hàng, cảnh báo…)
+4. Chạy **lần lượt 13 migration** trong `database/03-migrations/` — **đúng thứ tự, không bỏ file nào**:
 
+```text
+010-sqlserver-analytics-procedures.sql   # dashboard, đề xuất nhập hàng, báo cáo, import
+011-transfers-seasonal.sql               # điều chuyển hàng (5 bước) + dự báo mùa vụ
+012-refresh-alert-demo-data.sql          # làm mới dữ liệu cảnh báo demo
+013-users-permissions.sql                # 7 cột quyền, avatar, quản lý người dùng
+014-smart-transfer.sql                   # gợi ý điều chuyển từ AI
+015-spoilage-risk-report.sql             # view v_spoilage_risk + báo cáo rủi ro hao hụt
+016-top-selling.sql                      # mặt hàng bán chạy theo ngày
+017-smart-transfer-urgency.sql           # mức khẩn cấp + khoảng cách giữa cửa hàng
+018-rbac-inheritance.sql                 # kế thừa quyền theo vai trò
+019-alerts-search-filter.sql             # tìm kiếm cảnh báo theo sản phẩm/cửa hàng
+020-store-filters.sql                    # lọc theo cửa hàng cho dashboard + top-selling
+021-forecast-store-filter.sql            # lọc theo cửa hàng cho dự báo mùa vụ
+022-smart-transfer-insights.sql          # tốc độ bán + gợi ý điều chuyển thông minh
 ```
-database/03-migrations/010-sqlserver-analytics-procedures.sql
-```
+
+    Sau bước này CSDL có đủ **96 Stored Procedure**. Có thể chạy cả 13 file bằng một lệnh PowerShell (tự sắp đúng thứ tự 010 → 022):
+
+    ```powershell
+    Get-ChildItem database\03-migrations\*.sql | Sort-Object Name | ForEach-Object {
+      sqlcmd -S "LAPTOP-I39E3UT2\SQLEXPRESS" -U sa -P "mat_khau_cua_ban" -C -I -b -d spoilage_predictor -i $_.FullName
+    }
+    ```
 
 5. (Tuỳ chọn) Nạp dữ liệu mẫu:
 
@@ -231,6 +258,7 @@ python scripts/load_sqlserver_data.py
 ```
 
 > ⚠️ **KHÔNG chạy lại script tạo schema khi DB đã có dữ liệu** — file đó có `DROP TABLE`.
+> Chỉ chạy các file trong `database/03-migrations/` khi cần nâng cấp.
 
 ### Bước 6 — Chạy nhanh bằng `start_all.bat` ⭐
 
@@ -313,7 +341,9 @@ Ba tài khoản mẫu đã được seed sẵn (mật khẩu hash bcrypt thật)
 |------|----------|
 | `AGENTS.md` | Quy tắc phát triển bắt buộc (SQL, Python, React) |
 | `GHI-CHU-TIEN-DO.md` | Nhật ký tiến độ chi tiết từng bước |
-| `database/HUONG-DAN-CHAY-SSMS.md` | Schema + 49 Stored Procedure |
+| `database/HUONG-DAN-CHAY-SSMS.md` | Schema nền tảng (10 bảng, index, trigger, view, SP) |
+| `database/03-migrations/` | 13 migration `010` → `022`, nâng lên 96 Stored Procedure |
+| `docs/images/` | Ảnh minh hoạ dùng trong báo cáo Word |
 | `docs/` | Báo cáo đồ án, thiết kế hệ thống, timeline |
 
 ---
@@ -322,11 +352,11 @@ Ba tài khoản mẫu đã được seed sẵn (mật khẩu hash bcrypt thật)
 
 | Thông tin | Giá trị |
 |-----------|---------|
-| **Sinh viên thực hiện** | *(điền tên của bạn)* |
-| **MSSV** | *(điền MSSV)* |
-| **Lớp** | *(điền lớp)* |
-| **GVHD** | *(điền tên giảng viên hướng dẫn)* |
-| **Trường** | *(điền tên trường)* |
+| **SVTH** | Nguyễn Hữu Toàn |
+| **MSSV** | 425000180 |
+| **Lớp** | 25CT401 |
+| **GVHD** | Nguyễn Minh Phúc |
+| **Trường** | Đại học Lạc Hồng |
 | **Năm** | 2026 |
 
 ---
