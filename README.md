@@ -1,4 +1,4 @@
-# Supply Chain Spoilage Predictor
+# FreshChain-AI
 
 **Nền tảng Quản trị Chuỗi cung ứng Chống lãng phí**
 
@@ -16,7 +16,7 @@
 
 Trong ngành bán lẻ và F&B, việc nhập hàng dựa trên kinh nghiệm thường dẫn đến **lãng phí thực phẩm** nghiêm trọng — hàng hóa bị hỏng, hết hạn sử dụng hoặc tồn kho quá lâu. Theo thống kê ngành, khoảng **30–40%** sản phẩm thực phẩm bị lãng phí mỗi năm.
 
-**Supply Chain Spoilage Predictor** là nền tảng quản trị chuỗi cung ứng chống lãng phí, giúp chủ cửa hàng:
+**FreshChain-AI** là nền tảng quản trị chuỗi cung ứng chống lãng phí, giúp chủ cửa hàng:
 
 - **Dự báo nhu cầu** bán hàng chính xác bằng AI (Prophet, XGBoost, ARIMA)
 - **Tối ưu nhập hàng** dựa trên dự báo nhu cầu và hạn sử dụng
@@ -93,7 +93,7 @@ Mọi thao tác đọc/ghi dữ liệu đều đi qua `EXEC dbo.sp_...` — khô
 ## Cấu trúc thư mục
 
 ```
-supply-chain-spoilage-predictor/
+FreshChain-AI/
 ├── backend/                    # FastAPI server
 │   ├── app/
 │   │   ├── config.py           # Cấu hình (đọc từ .env)
@@ -161,8 +161,8 @@ supply-chain-spoilage-predictor/
 ### Bước 1 — Clone dự án
 
 ```bash
-git clone https://github.com/toan151007/supply-chain-spoilage-predictor.git
-cd supply-chain-spoilage-predictor
+git clone https://github.com/toan151007/FreshChain-AI.git
+cd FreshChain-AI
 ```
 
 ### Bước 2 — Cài đặt Backend
@@ -368,7 +368,7 @@ Dự án phát hành theo giấy phép **MIT License**.
 ```
 MIT License
 
-Copyright (c) 2026 Supply Chain Spoilage Predictor
+Copyright (c) 2026 FreshChain-AI
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -393,6 +393,6 @@ SOFTWARE.
 
 <div align="center">
 
-**Supply Chain Spoilage Predictor** — Giảm lãng phí, tăng lợi nhuận 🌱
+**FreshChain-AI** — Giảm lãng phí, tăng lợi nhuận 🌱
 
 </div>
