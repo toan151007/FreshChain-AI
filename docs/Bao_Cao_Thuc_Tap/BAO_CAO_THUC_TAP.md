@@ -1,5 +1,5 @@
 ---
-title: "XÂY DỰNG NỀN TẢNG ĐIỀU PHỐI CHUỖI CUNG ỨNG THÔNG MINH FRESHCHAIN AI PHỤC VỤ GIẢM LÃNG PHÍ THỰC PHẨM"
+title: "KỸ THUẬT LẮP ĐẶT, BẢO TRÌ INTERNET CÁP QUANG VÀ CHĂM SÓC KHÁCH HÀNG TẠI CHI NHÁNH FPT TELECOM"
 report_type: "BÁO CÁO THỰC TẬP TỐT NGHIỆP"
 major: "Công nghệ thông tin"
 student: "Nguyễn Hữu Toàn"
@@ -8,22 +8,23 @@ class_name: "25CT401"
 supervisor: "Nguyễn Minh Phúc"
 school: "TRƯỜNG ĐẠI HỌC LẠC HỒNG"
 faculty: "KHOA CÔNG NGHỆ THÔNG TIN"
+company: "Chi nhánh FPT Telecom"
 place_year: "Đồng Nai, tháng 12 năm 2026"
 ---
 
 # LỜI CẢM ƠN
 
-Trong suốt mười tuần thực tập tốt nghiệp, em đã có cơ hội được tiếp cận một cách hệ thống với quy trình phát triển phần mềm hoàn chỉnh, từ khảo sát yêu cầu, phân tích thiết kế, triển khai, kiểm thử cho đến viết tài liệu và bàn giao sản phẩm. Đó là khoảng thời gian có ý nghĩa đặc biệt quan trọng đối với một sinh viên chuẩn bị tốt nghiệp như em, bởi lần đầu tiên em được chịu trách nhiệm về một sản phẩm phần mềm có người dùng, có dữ liệu thật và có những ràng buộc kỹ thuật thật.
+Trong mười hai tuần thực tập tốt nghiệp tại Chi nhánh FPT Telecom, em đã có cơ hội tiếp xúc trực tiếp với công việc kỹ thuật viễn thông ngoài thực địa, từ những buổi đi theo anh chị kỹ thuật viên khảo sát tuyến cáp, lắp đặt modem quang cho khách hàng, đến những ca bảo trì xử lý sự cố mất tín hiệu vào buổi tối. Đó là khoảng thời gian giúp em hiểu rằng kiến thức trên giảng đường chỉ là điểm khởi đầu, còn để làm được việc thật thì cần thêm tính kỷ luật, sự cẩn trọng và khả năng giao tiếp với khách hàng.
 
-Em xin bày tỏ lòng biết ơn chân thành tới Ban Giám hiệu Trường Đại học Lạc Hồng và Ban Chủ nhiệm Khoa Công nghệ Thông tin đã tổ chức chương trình thực tập tốt nghiệp một cách khoa học, tạo điều kiện về cơ sở vật chất, tài liệu và môi trường làm việc để sinh viên có thể hoàn thành nhiệm vụ được giao.
+Em xin bày tỏ lòng biết ơn chân thành tới Ban Giám hiệu Trường Đại học Lạc Hồng và Ban Chủ nhiệm Khoa Công nghệ Thông tin đã tổ chức chương trình thực tập tốt nghiệp chặt chẽ, tạo điều kiện về thời gian và thủ tục để sinh viên có thể tham gia thực tập tại doanh nghiệp đúng tiến độ.
 
-Em xin gửi lời cảm ơn sâu sắc tới thầy Nguyễn Minh Phúc, người đã trực tiếp hướng dẫn em trong suốt quá trình thực tập. Thầy không chỉ định hướng về nội dung chuyên môn, góp ý về kiến trúc hệ thống và chuẩn mực chất lượng mã nguồn, mà còn dành thời gian chỉnh sửa từng chi tiết nhỏ trong báo cáo, giúp em hiểu rõ bản chất của vấn đề thay vì chỉ làm cho sản phẩm "chạy được". Những nhận xét của thầy về tính trung thực của số liệu, về việc không được che giấu hạn chế của dữ liệu, và về cách trình bày học thuật đã ảnh hưởng sâu sắc tới cách em làm việc hiện tại.
+Em xin gửi lời cảm ơn sâu sắc tới thầy Nguyễn Minh Phúc, giảng viên hướng dẫn, người đã định hướng cách ghi chép nhật ký thực tập, góp ý về bố cục báo cáo và nhắc nhở em phải trình bày số liệu trung thực, không tô vẽ những gì mình chưa thực sự làm được.
 
-Em xin cảm ơn quý thầy cô Bộ môn Hệ thống Thông tin và Bộ môn Công nghệ Phần mềm, những người đã truyền đạt cho em kiến thức nền tảng mà em sử dụng xuyên suốt trong báo cáo này: từ tư duy thiết kế cơ sở dữ liệu quan hệ, lập trình hướng đối tượng, đến các phương pháp đánh giá mô hình học máy.
+Em xin cảm ơn Ban Giám đốc Chi nhánh FPT Telecom cùng toàn thể anh chị trong tổ kỹ thuật đã tiếp nhận, chỉ dẫn và tạo điều kiện để em được tham gia vào các ca lắp đặt, bảo trì thực tế. Đặc biệt, em xin cảm ơn Tổ trưởng tổ kỹ thuật và anh Kỹ thuật viên hướng dẫn trực tiếp (Mentor) đã kiên nhẫn giải thích từng thao tác nhỏ, từ cách cầm kìm tuốt sợi quang, cách đọc chỉ số trên máy đo công suất quang, đến cách nói chuyện để khách hàng yên tâm khi kỹ thuật viên đến nhà.
 
-Em cũng xin cảm ơn các bạn trong nhóm thực tập và các anh chị khóa trước đã hỗ trợ em trong những tuần đầu còn nhiều bỡ ngỡ, đặc biệt là trong việc làm quen với quy trình quản lý phiên bản mã nguồn, kỹ năng rà soát mã và cách trao đổi chuyên môn bằng văn bản.
+Em cũng xin cảm ơn các anh chị Nhân viên chăm sóc khách hàng của chi nhánh đã chia sẻ những tình huống khiếu nại thường gặp và cách xử lý khéo léo, giúp em hiểu rằng một dịch vụ tốt không chỉ nằm ở đường truyền ổn định mà còn nằm ở cách con người đối xử với nhau.
 
-Cuối cùng, em xin cảm ơn gia đình đã luôn động viên và tạo điều kiện tốt nhất để em yên tâm học tập và hoàn thành đợt thực tập. Những gì em làm được trong báo cáo này còn khiêm tốn so với sự kỳ vọng của thầy cô và gia đình, nhưng em hy vọng đây sẽ là nền tảng để em tiếp tục phát triển nghề nghiệp một cách nghiêm túc và bền vững.
+Cuối cùng, em xin cảm ơn gia đình đã luôn động viên và tạo điều kiện để em yên tâm hoàn thành đợt thực tập. Những gì em học được trong báo cáo này còn khiêm tốn so với kinh nghiệm của các anh chị đi trước, nhưng em hy vọng đây sẽ là nền tảng để em bước vào nghề một cách nghiêm túc hơn.
 
 *Nguyễn Hữu Toàn*
 
@@ -33,849 +34,595 @@ Cuối cùng, em xin cảm ơn gia đình đã luôn động viên và tạo đi
 
 | Viết tắt | Tiếng Anh / Tiếng Việt | Diễn giải trong báo cáo |
 |---|---|---|
-| API | Application Programming Interface | Giao diện lập trình ứng dụng giữa các thành phần phần mềm |
-| ARIMA | Autoregressive Integrated Moving Average | Mô hình chuỗi thời gian cổ điển dùng cho đối chứng |
-| CSDL | Cơ sở dữ liệu | Tập hợp dữ liệu có tổ chức, trong báo cáo là SQL Server |
-| CRUD | Create, Read, Update, Delete | Bốn thao tác cơ bản trên dữ liệu nghiệp vụ |
-| ERD | Entity–Relationship Diagram | Sơ đồ thực thể – quan hệ mô tả cấu trúc dữ liệu |
-| FEFO | First Expired, First Out | Xuất kho theo lô hết hạn sớm nhất trước |
-| JWT | JSON Web Token | Cơ chế xác thực không trạng thái dùng cho API |
-| MAE | Mean Absolute Error | Sai số tuyệt đối trung bình của mô hình dự báo |
-| MAPE | Mean Absolute Percentage Error | Sai số phần trăm tuyệt đối trung bình |
-| ODBC | Open Database Connectivity | Chuẩn kết nối phần mềm với hệ quản trị CSDL |
-| ORM | Object–Relational Mapping | Ánh xạ đối tượng sang bảng quan hệ |
-| RBAC | Role-Based Access Control | Phân quyền dựa trên vai trò |
-| REST | Representational State Transfer | Kiểu kiến trúc cho API trên nền HTTP |
-| RMSE | Root Mean Square Error | Căn bậc hai sai số bình phương trung bình |
-| SPA | Single Page Application | Ứng dụng web chỉ tải một trang và cập nhật bằng JavaScript |
-| SP | Stored Procedure | Thủ tục lưu sẵn trong hệ quản trị CSDL |
-| SQL | Structured Query Language | Ngôn ngữ truy vấn dữ liệu quan hệ |
-| UI/UX | User Interface / User Experience | Giao diện và trải nghiệm người dùng |
-| XLSX | Office Open XML Spreadsheet | Định dạng bảng tính của Microsoft Excel |
+| ATĐ | An toàn điện | Bộ quy tắc phòng tránh tai nạn điện khi tiếp xúc hạ tầng ngoài trời |
+| ATLĐ | An toàn lao động | Bộ quy tắc bảo đảm an toàn khi làm việc trên cao và ngoài hiện trường |
+| CSKH | Chăm sóc khách hàng | Bộ phận tiếp nhận, hỗ trợ và xử lý yêu cầu của khách hàng |
+| FTTH | Fiber to the Home | Công nghệ cáp quang kéo đến tận nhà khách hàng |
+| GPON | Gigabit-capable Passive Optical Network | Công nghệ mạng quang thụ động dùng trong cung cấp Internet FTTH |
+| Hi FPT | Ứng dụng Hi FPT | Ứng dụng di động để khách hàng tự quản lý dịch vụ FPT |
+| LAN | Local Area Network | Mạng cục bộ trong nhà khách hàng |
+| Mesh | Wi-Fi Mesh | Hệ thống nhiều điểm phát Wi-Fi phối hợp phủ sóng toàn bộ căn nhà |
+| OLT | Optical Line Terminal | Thiết bị quang đặt tại trạm, đầu cuối phía nhà cung cấp |
+| ONT | Optical Network Terminal | Modem quang đặt tại nhà khách hàng |
+| OPM | Optical Power Meter | Máy đo công suất quang dùng để kiểm tra thông tuyến |
+| POP | Point of Presence | Hộp tập điểm chia cáp quang trên tuyến |
+| RJ45 | Registered Jack 45 | Đầu nối mạng dùng cho cáp xoắn đôi |
+| SLA | Service Level Agreement | Cam kết chất lượng dịch vụ giữa nhà cung cấp và khách hàng |
+| SSID | Service Set Identifier | Tên mạng Wi-Fi hiển thị khi khách hàng tìm kiếm |
+| VFL | Visual Fault Locator | Bút soi quang dùng phát hiện điểm đứt hoặc gãy sợi quang |
+| API | Application Programming Interface | Giao diện lập trình ứng dụng (dùng trong phần dự án cá nhân) |
+| JWT | JSON Web Token | Cơ chế xác thực không trạng thái (dùng trong phần dự án cá nhân) |
+| RBAC | Role-Based Access Control | Phân quyền dựa trên vai trò (dùng trong phần dự án cá nhân) |
+| SP | Stored Procedure | Thủ tục lưu sẵn trong cơ sở dữ liệu (dùng trong phần dự án cá nhân) |
 
 # PHẦN MỞ ĐẦU
 
-## Lý do chọn đề tài
+## Lý do chọn đơn vị thực tập
 
-Trong ngành bán lẻ thực phẩm và chuỗi cửa hàng tiện lợi, hao hụt là một chi phí luôn hiện hữu nhưng thường bị đánh giá thấp. Theo Tổ chức Nông lương Liên Hợp Quốc, khoảng một phần ba lượng lương thực được sản xuất trên toàn cầu bị thất thoát hoặc lãng phí mỗi năm, và phần lớn thất thoát ở các nước đang phát triển xảy ra ở khâu phân phối và bán lẻ [1]. Báo cáo Chỉ số Lãng phí Thực phẩm của Chương trình Môi trường Liên Hợp Quốc năm 2024 tiếp tục cho thấy lãng phí thực phẩm không chỉ là vấn đề kinh tế mà còn là vấn đề môi trường, với lượng phát thải khí nhà kính đáng kể từ phần thực phẩm bị bỏ đi [2].
+Internet cáp quang đã trở thành một dịch vụ hạ tầng thiết yếu của các hộ gia đình và doanh nghiệp nhỏ tại Việt Nam. Khi một tuyến cáp quang được kéo đến nhà, chất lượng dịch vụ mà khách hàng cảm nhận được không chỉ phụ thuộc vào thiết bị tại trạm mà còn phụ thuộc rất nhiều vào tay nghề của người kỹ thuật viên: cách đi dây, cách bấm đầu nối, cách đặt modem, cách chọn vị trí phát Wi-Fi và cả cách giải thích cho khách hàng hiểu mình đang dùng dịch vụ gì.
 
-Với một chuỗi cửa hàng quy mô vừa, nguyên nhân của hao hụt thường không nằm ở một khâu duy nhất. Người quản lý đặt hàng theo kinh nghiệm, số lượng đặt không bám theo nhu cầu thực tế của từng mặt hàng tại từng chi nhánh; hàng về kho không được luân chuyển theo hạn sử dụng; cửa hàng bán chậm vẫn giữ hàng trong khi cửa hàng khác thiếu hàng để bán; và các quyết định xử lý hàng cận hạn thường được đưa ra quá muộn, khi thời gian còn lại không đủ để khuyến mãi hoặc điều chuyển. Những nguyên nhân này có chung một đặc điểm: chúng đều là bài toán thông tin. Nếu có một hệ thống nắm được nhu cầu tương lai ở cấp độ từng cặp sản phẩm – cửa hàng, nắm được hạn sử dụng của từng lô, và có khả năng đề xuất hành động cụ thể, người quản lý có thể ra quyết định sớm hơn và chính xác hơn.
+Trong khi đó, chương trình đào tạo ngành Công nghệ thông tin ở trường chủ yếu trang bị kiến thức về lập trình, cơ sở dữ liệu và hệ thống thông tin. Khoảng trống lớn nhất của sinh viên mới ra trường không phải là kiến thức lý thuyết mà là kinh nghiệm vận hành thực tế: làm việc theo ca, làm việc với khách hàng, tuân thủ quy tắc an toàn và chịu trách nhiệm về kết quả công việc của mình.
 
-Xuất phát từ nhận thức đó, trong đợt thực tập tốt nghiệp em đã chọn đề tài xây dựng một nền tảng điều phối chuỗi cung ứng thông minh có tên FreshChain AI. Nền tảng này kết hợp dự báo nhu cầu bằng học máy, quản lý tồn kho theo lô và hạn sử dụng, điều chuyển hàng giữa các cửa hàng có quy trình phê duyệt, báo cáo rủi ro hao hụt và một trợ lý hỏi đáp dựa trên dữ liệu thật của hệ thống. Đề tài được lựa chọn không chỉ vì tính thời sự của bài toán lãng phí thực phẩm, mà còn vì nó cho phép em vận dụng tổng hợp gần như toàn bộ kiến thức đã học: cơ sở dữ liệu, lập trình web, học máy, kiến trúc phần mềm, bảo mật và kiểm thử.
+Xuất phát từ nhận thức đó, em lựa chọn thực tập tại Chi nhánh FPT Telecom – một đơn vị trực tiếp triển khai dịch vụ Internet cáp quang, truyền hình và thiết bị thông minh cho khách hàng trên địa bàn. Đây là môi trường phù hợp để em quan sát toàn bộ quy trình từ lúc khách hàng đăng ký dịch vụ, kỹ thuật viên đến lắp đặt, cho đến khi phát sinh sự cố và cần bảo trì. Môi trường này cũng cho em thấy công nghệ thông tin và viễn thông gắn bó với nhau như thế nào trong công việc hằng ngày.
 
 ## Mục tiêu của đợt thực tập
 
-Mục tiêu tổng quát của đợt thực tập là chuyển hóa kiến thức chuyên ngành thành một sản phẩm phần mềm có thể vận hành, có dữ liệu, có người dùng và có quy trình bàn giao rõ ràng. Mục tiêu này được cụ thể hóa thành năm mục tiêu đo lường được:
+Mục tiêu tổng quát của đợt thực tập là chuyển hóa kiến thức đã học thành năng lực làm việc thực tế trong môi trường doanh nghiệp viễn thông, thông qua việc tham gia trực tiếp vào các hoạt động kỹ thuật và chăm sóc khách hàng tại chi nhánh.
 
-Thứ nhất, hoàn thành một hệ thống web ba lớp gồm giao diện React, máy chủ FastAPI và cơ sở dữ liệu SQL Server, trong đó mọi thao tác dữ liệu nghiệp vụ đều đi qua Stored Procedure.
+Mục tiêu này được cụ thể hóa thành năm mục tiêu đo lường được. Thứ nhất, nắm được cơ cấu tổ chức, quy trình làm việc và văn hóa phục vụ khách hàng của một chi nhánh FPT Telecom. Thứ hai, hiểu và thực hiện được các công việc cơ bản của một kỹ thuật viên: khảo sát tuyến, kéo cáp, bấm đầu nối quang, lắp đặt modem và thiết bị đầu cuối. Thứ ba, tuân thủ và áp dụng đúng các quy tắc an toàn lao động, an toàn điện khi làm việc trên cao và ngoài trời. Thứ tư, sử dụng thành thạo bộ đồ nghề và thiết bị đo kiểm chuyên dụng của nghề cáp quang. Thứ năm, hình thành kỹ năng chăm sóc khách hàng, kỹ năng giao tiếp và ý thức kỷ luật ca làm việc.
 
-Thứ hai, xây dựng và đánh giá mô hình dự báo nhu cầu ở cấp độ từng cặp sản phẩm – cửa hàng, so sánh ba họ mô hình là Prophet, XGBoost và ARIMA trên cùng một tập dữ liệu và cùng một cách chia tập.
+## Đối tượng và phạm vi thực tập
 
-Thứ ba, thiết kế và triển khai quy trình điều chuyển hàng gồm năm bước có phê duyệt, kèm theo mô-đun gợi ý điều chuyển dựa trên dự báo nhu cầu, mức phủ tồn kho và tốc độ bán tương đối của từng cửa hàng.
+Đối tượng của đợt thực tập là các hoạt động kỹ thuật và dịch vụ khách hàng diễn ra tại Chi nhánh FPT Telecom, bao gồm lắp đặt mới, bảo trì, xử lý sự cố và hướng dẫn khách hàng sử dụng dịch vụ Internet cáp quang cùng các dịch vụ cộng thêm.
 
-Thứ tư, xây dựng cơ chế phân quyền theo vai trò với bảy quyền nghiệp vụ chi tiết, bảo đảm nguyên tắc quyền tối thiểu và có các chốt chặn chống tự nâng quyền hoặc tự khóa tài khoản.
+Phạm vi thực tập được giới hạn trong 12 tuần, tương ứng ba tháng, làm việc tại tổ kỹ thuật của chi nhánh dưới sự hướng dẫn trực tiếp của Tổ trưởng và một Kỹ thuật viên được phân công kèm cặp. Phạm vi khách hàng là các hộ gia đình và hộ kinh doanh nhỏ trên địa bàn chi nhánh quản lý, sử dụng dịch vụ Internet cáp quang và các dịch vụ đi kèm như truyền hình, camera, thiết bị mở rộng sóng.
 
-Thứ năm, hoàn thiện bộ báo cáo phân tích, bao gồm báo cáo rủi ro hao hụt theo hạn sử dụng, báo cáo mặt hàng bán chạy theo ngày và bảng điều khiển tổng hợp có bộ lọc theo cửa hàng.
+Về giới hạn, trong thời gian thực tập em không được phép thực hiện các thao tác có rủi ro cao như leo trụ điện một mình, đấu nối tại trạm hoặc can thiệp vào thiết bị OLT của nhà cung cấp. Những công việc này chỉ được quan sát dưới sự giám sát của kỹ thuật viên có thẩm quyền. Báo cáo cũng không trình bày các thông tin nội bộ như giá cước, chỉ tiêu doanh số hay dữ liệu khách hàng của doanh nghiệp.
 
-## Đối tượng và phạm vi nghiên cứu
+## Phương pháp thực hiện
 
-Đối tượng nghiên cứu của đề tài là bài toán ra quyết định trong chuỗi cung ứng bán lẻ thực phẩm, cụ thể là các quyết định nhập hàng, luân chuyển hàng giữa các điểm bán và xử lý hàng cận hạn. Phạm vi nghiên cứu được giới hạn ở cấp độ vận hành của một chuỗi cửa hàng: từ lô hàng nhập về kho, bán ra tại quầy, đến khi hàng hết hạn hoặc được điều chuyển sang điểm bán khác.
+Đợt thực tập sử dụng bốn phương pháp chính. Phương pháp quan sát được dùng trong tháng đầu tiên: em đi theo Mentor, ghi chép lại trình tự thao tác, các loại vật tư và cách giao tiếp với khách hàng. Phương pháp thực hành có giám sát được dùng trong tháng thứ hai và thứ ba: em trực tiếp thao tác dưới sự hướng dẫn 1-1, bắt đầu từ những việc đơn giản như bấm dây mạng, tuốt sợi quang, sau đó mới đến kéo dây và lắp thiết bị.
 
-Về mặt dữ liệu, đề tài sử dụng bộ dữ liệu công khai Walmart Store Sales – Time Series Forecasting của Kaggle, gồm 912.999 dòng bán hàng trong giai đoạn 2013–2017, 10 cửa hàng và 50 sản phẩm. Bộ dữ liệu này không có cột giá, do đó giá bán và giá vốn trong hệ thống là giá mô phỏng theo nhóm hàng, chỉ phục vụ mục đích trình diễn báo cáo doanh thu và không được trình bày như số liệu thật. Mô hình dự báo chỉ sử dụng cột số lượng bán nên kết quả dự báo không phụ thuộc vào giá mô phỏng.
+Phương pháp phỏng vấn được dùng để hỏi Mentor và các anh chị kỹ thuật viên về những tình huống khó, các lỗi thường gặp và kinh nghiệm xử lý. Phương pháp tổng hợp – ghi nhật ký được dùng xuyên suốt: cuối mỗi ngày em ghi lại việc đã làm, lỗi đã gặp và điều cần hỏi thêm, cuối mỗi tuần tổng hợp thành một mục trong nhật ký thực tập. Chính nhật ký này là nguồn tư liệu chính để viết Chương 2 của báo cáo.
 
-Về giới hạn kỹ thuật, hệ thống chưa tích hợp với máy POS thực tế, chưa có dữ liệu tồn kho theo thời gian thực từ thiết bị quét mã vạch, và chưa triển khai trên hạ tầng đám mây. Đây là những nội dung được xác định là hướng phát triển tiếp theo, không thuộc phạm vi của đợt thực tập.
-
-## Phương pháp nghiên cứu
-
-Đề tài sử dụng bốn phương pháp nghiên cứu chính. Phương pháp khảo sát nghiệp vụ được dùng ở giai đoạn đầu nhằm mô tả quy trình hiện tại của một chuỗi cửa hàng, xác định các điểm phát sinh hao hụt và các quyết định cần hỗ trợ. Phương pháp phân tích thiết kế hệ thống được dùng để chuyển các yêu cầu nghiệp vụ thành mô hình dữ liệu, kiến trúc ba lớp và danh sách chức năng. Phương pháp thực nghiệm được dùng cho phần học máy: ba mô hình được huấn luyện trên cùng dữ liệu, cùng cách chia tập theo mốc ngày, và được đánh giá bằng RMSE, MAE, MAPE trên tập kiểm thử. Phương pháp kiểm thử phần mềm được dùng để xác nhận hệ thống hoạt động đúng: kiểm thử chức năng theo kịch bản, kiểm thử ghi dữ liệu có dọn dẹp sau mỗi lần chạy, và đo thời gian phản hồi của các endpoint nặng.
-
-Một nguyên tắc xuyên suốt được áp dụng trong quá trình thực hiện là nguyên tắc "số liệu phải kiểm chứng được". Mọi con số được nêu trong báo cáo đều được đối chiếu với cơ sở dữ liệu, với tệp kết quả huấn luyện hoặc với log kiểm thử. Những nội dung chưa thể đo được, chẳng hạn như độ chính xác dự báo trên dữ liệu tương lai năm 2018, được ghi nhận trung thực là hạn chế của dữ liệu thay vì trình bày một con số không có căn cứ.
+Một nguyên tắc được áp dụng xuyên suốt là chỉ ghi những gì mình trực tiếp làm hoặc trực tiếp quan sát. Những công việc em chỉ được quan sát sẽ được ghi rõ là "quan sát", không trình bày như thể mình đã thực hiện.
 
 ## Những đóng góp chính của đợt thực tập
 
-Đóng góp thứ nhất là một sản phẩm phần mềm hoàn chỉnh có thể chạy được, gồm giao diện người dùng, máy chủ API, cơ sở dữ liệu với 11 bảng, 5 view và 96 Stored Procedure, cùng bộ dữ liệu mẫu đủ lớn để đánh giá hiệu năng.
+Đóng góp thứ nhất là một nhật ký thực tập đầy đủ 12 tuần, ghi lại nội dung công việc, kết quả đạt được và các bài học sau từng tuần. Nhật ký này được hệ thống hóa thành ba bảng lớn trong Chương 2, có thể dùng làm tài liệu tham khảo cho sinh viên khóa sau khi thực tập tại cùng đơn vị.
 
-Đóng góp thứ hai là kết quả so sánh ba mô hình dự báo trên 100 cặp sản phẩm – cửa hàng, trong đó Prophet đạt RMSE 9,97 và thắng 97/100 cặp. Kết quả này đảo ngược kỳ vọng ban đầu của đề tài và được phân tích nguyên nhân một cách khách quan.
+Đóng góp thứ hai là bộ ghi chú kỹ thuật về quy trình lắp đặt – bảo trì Internet cáp quang tại chi nhánh, bao gồm trình tự thao tác, danh mục vật tư, thiết bị và các lỗi thường gặp. Bộ ghi chú này được em tổng hợp từ quan sát thực tế và từ giải thích của Mentor, không sao chép từ tài liệu nội bộ.
 
-Đóng góp thứ ba là mô-đun gợi ý điều chuyển hàng dựa trên số ngày phủ tồn kho và tốc độ bán tương đối, cho phép xác định cơ hội điều chuyển hàng từ nơi bán chậm sang nơi bán rất chạy, qua đó tối ưu doanh thu chứ không chỉ tránh thiếu hàng.
+Đóng góp thứ ba là ý thức về an toàn và kỷ luật nghề nghiệp. Sau khi học an toàn lao động và an toàn điện, em hiểu rằng một thao tác tưởng như nhỏ như kiểm tra rò rỉ điện trước khi chạm vào trụ điện có thể quyết định sự an toàn của cả ca làm việc.
 
-Đóng góp thứ tư là mô hình phân quyền theo vai trò có kế thừa, phù hợp với thực tế vận hành chuỗi cửa hàng: khi quản trị viên thay đổi quyền của một vai trò, quyền mới được áp dụng cho toàn bộ tài khoản đang hoạt động của vai trò đó, đồng thời vẫn giữ các chốt chặn chống tự khóa tài khoản.
-
-Những nội dung chưa thực hiện được cũng được xác định rõ: chưa có kiểm chứng ngoài mẫu trên dữ liệu thực tế sau thời điểm huấn luyện, chưa tích hợp dữ liệu bán hàng trực tuyến, và chưa có cơ chế phân tán cho nhiều tiến trình máy chủ.
+Ngoài công việc tại FPT Telecom, trong thời gian thực tập em vẫn duy trì việc tự nghiên cứu và phát triển nền tảng FreshChain AI – đồ án tốt nghiệp của mình. Sản phẩm này được trình bày tóm tắt ở cuối Chương 2 như một sản phẩm nghiên cứu cá nhân, không phải là nội dung công việc tại chi nhánh.
 
 ## Kết cấu của báo cáo
 
-Ngoài phần mở đầu, kết luận và tài liệu tham khảo, báo cáo được tổ chức thành bốn chương. Chương 1 giới thiệu tổng quan về đơn vị thực tập, cơ cấu tổ chức, môi trường làm việc và nhiệm vụ được giao. Chương 2 trình bày nội dung và kết quả công việc thực tập, trong đó trọng tâm là sản phẩm FreshChain AI với các mô-đun dự báo, điều chuyển, phân quyền và trợ lý hỏi đáp. Chương 3 là phần tự đánh giá năng lực bản thân sau thực tập, dựa trên các tiêu chí chuyên môn và kỹ năng mềm cụ thể. Chương 4 tổng kết các bài học kinh nghiệm và định hướng nghề nghiệp trong thời gian tới.
+Ngoài phần mở đầu, kết luận và tài liệu tham khảo, báo cáo được tổ chức thành bốn chương. Chương 1 giới thiệu tổng quan về Chi nhánh FPT Telecom, cơ cấu tổ chức gồm Tổ trưởng, Kỹ thuật viên và Nhân viên chăm sóc khách hàng, cùng nhiệm vụ được giao cho sinh viên thực tập. Chương 2 trình bày nội dung và kết quả công việc thực tập theo ba tháng, mỗi tháng bốn tuần, kèm phần giới thiệu sản phẩm nghiên cứu cá nhân FreshChain AI. Chương 3 là phần tự đánh giá năng lực bản thân sau thực tập. Chương 4 tổng kết các bài học kinh nghiệm và định hướng nghề nghiệp.
 
 # CHƯƠNG 1: TỔNG QUAN VỀ ĐƠN VỊ THỰC TẬP
 
-## 1.1. Giới thiệu chung về đơn vị thực tập
+## 1.1. Giới thiệu chung về Chi nhánh FPT Telecom
 
-Đợt thực tập tốt nghiệp được thực hiện tại Khoa Công nghệ Thông tin, Trường Đại học Lạc Hồng. Trường Đại học Lạc Hồng là một trường đại học tư thục hoạt động theo mô hình đại học ứng dụng, được thành lập từ năm 1997 tại thành phố Biên Hòa, tỉnh Đồng Nai. Định hướng của trường là gắn đào tạo với thực tiễn sản xuất, kinh doanh của địa phương và khu vực, thông qua các chương trình hợp tác doanh nghiệp, các dự án ứng dụng công nghệ và hoạt động nghiên cứu khoa học của giảng viên và sinh viên.
+FPT Telecom là công ty thành viên của Tập đoàn FPT, hoạt động trong lĩnh vực viễn thông và dịch vụ số tại Việt Nam. Công ty được thành lập từ năm 1997, ban đầu cung cấp dịch vụ kết nối Internet, sau đó mở rộng sang truyền hình trả tiền, điện thoại, camera giám sát, thiết bị nhà thông minh và các giải pháp công nghệ cho doanh nghiệp. Mạng lưới của FPT Telecom được tổ chức theo mô hình nhiều chi nhánh và tổ kỹ thuật khu vực, mỗi đơn vị chịu trách nhiệm triển khai và bảo trì dịch vụ cho khách hàng trên một địa bàn cụ thể.
 
-Khoa Công nghệ Thông tin là một trong những khoa được thành lập sớm của trường, phụ trách đào tạo các chuyên ngành liên quan đến phát triển phần mềm, hệ thống thông tin, khoa học dữ liệu và an toàn thông tin. Khoa đồng thời là đơn vị tổ chức các học phần đồ án, thực tập tốt nghiệp và các đề tài nghiên cứu ứng dụng cho sinh viên năm cuối. Trong khuôn khổ đợt thực tập này, Khoa đóng vai trò là đơn vị chủ quản, phân công giảng viên hướng dẫn, cung cấp môi trường làm việc và đặt ra các chuẩn mực về sản phẩm đầu ra.
+Đơn vị tiếp nhận em thực tập là Chi nhánh FPT Telecom tại thành phố Biên Hòa, tỉnh Đồng Nai. Chi nhánh có chức năng triển khai lắp đặt mới, bảo trì, xử lý sự cố và chăm sóc khách hàng đang sử dụng dịch vụ Internet cáp quang cùng các dịch vụ cộng thêm trên địa bàn được phân công. Về tổ chức, chi nhánh gồm các tổ kỹ thuật trực tiếp làm việc ngoài hiện trường và bộ phận chăm sóc khách hàng làm việc tại văn phòng, dưới sự điều hành của Ban Giám đốc chi nhánh.
 
-Địa chỉ làm việc trong thời gian thực tập là cơ sở chính của Trường Đại học Lạc Hồng tại số 10 Huỳnh Văn Nghệ, phường Bửu Long, thành phố Biên Hòa, tỉnh Đồng Nai. Không gian làm việc gồm phòng thực hành máy tính của khoa và khu vực làm việc nhóm, được trang bị máy trạm cấu hình đủ để chạy các công cụ phát triển, huấn luyện mô hình học máy cỡ vừa và hệ quản trị cơ sở dữ liệu SQL Server.
+Thời gian thực tập của em kéo dài 12 tuần, tương ứng ba tháng, từ tháng 9 đến tháng 11 năm 2026. Trong suốt thời gian này, em có mặt tại chi nhánh theo lịch làm việc của tổ kỹ thuật, tham gia các ca lắp đặt và bảo trì theo phân công, đồng thời ghi nhật ký thực tập hằng ngày.
 
-Điểm thuận lợi nổi bật của môi trường thực tập là sự gần gũi giữa người hướng dẫn và sinh viên. Thầy hướng dẫn có thể kiểm tra tiến độ hằng tuần, đọc mã nguồn và phản hồi trực tiếp trong cùng một ngày làm việc. Điều này khác với môi trường doanh nghiệp quy mô lớn, nơi sinh viên thường chỉ tương tác với quản lý trực tiếp theo chu kỳ dài hơn. Bù lại, môi trường học thuật đòi hỏi tính tự giác cao: sinh viên phải tự tổ chức công việc, tự đặt mốc kiểm tra và tự chịu trách nhiệm về tính đúng đắn của sản phẩm.
+Điểm thuận lợi nổi bật của môi trường thực tập là tính thực tế. Mỗi ca làm việc đều gắn với một khách hàng cụ thể, một địa chỉ cụ thể và một yêu cầu cụ thể, nên kết quả công việc được đo bằng việc khách hàng có dùng được dịch vụ hay không chứ không phải bằng việc bài tập đã được nộp hay chưa. Điều này tạo áp lực tích cực, buộc em phải cẩn thận và có trách nhiệm với từng thao tác nhỏ.
 
-Bên cạnh đó, Khoa Công nghệ Thông tin duy trì một số phòng nghiên cứu và câu lạc bộ học thuật, nơi sinh viên có thể trao đổi về các chủ đề như học máy, phát triển web, điện toán đám mây và an toàn thông tin. Trong thời gian thực tập, em đã tham gia một số buổi trao đổi chuyên đề của nhóm nghiên cứu ứng dụng trí tuệ nhân tạo, qua đó có thêm góc nhìn về cách một mô hình học máy được đưa từ thử nghiệm vào sản phẩm thực tế.
+Một đặc điểm khác đáng chú ý là sự gắn kết giữa các thành viên trong tổ. Kỹ thuật viên đi theo cặp hoặc theo nhóm nhỏ, hỗ trợ nhau khi gặp ca khó, cùng trao đổi qua bộ đàm và nhóm liên lạc nội bộ. Văn hóa này giúp sinh viên thực tập như em dễ đặt câu hỏi và học được nhiều kinh nghiệm không có trong tài liệu.
 
 ## 1.2. Cơ cấu tổ chức và chức năng nhiệm vụ
 
-Cơ cấu tổ chức của đơn vị thực tập được tổ chức theo mô hình phân cấp phù hợp với một trường đại học: cấp trường, cấp khoa, cấp bộ môn và các nhóm chuyên môn. Trong phạm vi đợt thực tập, các đơn vị có ảnh hưởng trực tiếp đến công việc của sinh viên gồm Ban Chủ nhiệm Khoa, Bộ môn phụ trách học phần thực tập, giảng viên hướng dẫn và nhóm sinh viên thực hiện đề tài.
+Cơ cấu tổ chức của chi nhánh được tổ chức theo mô hình phân cấp gọn, phù hợp với đặc thù công việc ngoài hiện trường. Trong phạm vi tổ kỹ thuật – nơi em thực tập, ba vị trí có ảnh hưởng trực tiếp đến công việc hằng ngày của em là Tổ trưởng, Kỹ thuật viên và Nhân viên chăm sóc khách hàng.
 
-Bảng 1.1 dưới đây tóm tắt cơ cấu tổ chức và chức năng, nhiệm vụ của từng bộ phận ở góc độ liên quan đến đợt thực tập.
+Bảng 1.1 tóm tắt cơ cấu tổ chức và chức năng, nhiệm vụ của từng vị trí ở góc độ liên quan đến đợt thực tập. Hình 1.1 vẽ lại sơ đồ quan hệ giữa các vị trí này trong phạm vi tổ kỹ thuật mà em quan sát được.
 
-**Bảng 1.1. Cơ cấu tổ chức và chức năng, nhiệm vụ của đơn vị thực tập**
+![Hình 1.1. Sơ đồ tổ chức tổ kỹ thuật – dịch vụ của chi nhánh](docs/images/hinh_1_1_so_do_to_chuc.png){w=14}
 
-| Bộ phận | Chức năng, nhiệm vụ chính | Vai trò trong đợt thực tập |
+**Bảng 1.1. Cơ cấu tổ chức tổ kỹ thuật – dịch vụ của chi nhánh**
+
+| Vị trí | Chức năng, nhiệm vụ chính | Vai trò đối với sinh viên thực tập |
 |---|---|---|
-| Ban Giám hiệu | Quản trị tổng thể, ban hành quy định về đào tạo và thực tập | Phê duyệt chủ trương, cấp phép sử dụng cơ sở vật chất |
-| Ban Chủ nhiệm Khoa | Tổ chức đào tạo, phân công giảng viên, quản lý đề tài | Phân công giảng viên hướng dẫn, duyệt đề cương thực tập |
-| Bộ môn chuyên ngành | Xây dựng chương trình, chuẩn đầu ra và chuẩn mực sản phẩm | Đặt yêu cầu chuyên môn, tổ chức đánh giá giữa kỳ |
-| Giảng viên hướng dẫn | Định hướng nội dung, kiểm tra tiến độ, phản biện kỹ thuật | Hướng dẫn trực tiếp, góp ý kiến trúc và chất lượng mã nguồn |
-| Phòng thực hành | Quản lý máy trạm, phần mềm, hạ tầng mạng nội bộ | Cung cấp môi trường phát triển và cơ sở dữ liệu |
-| Nhóm sinh viên thực hiện | Thực hiện đề tài, viết tài liệu, kiểm thử và bàn giao | Chịu trách nhiệm chính về sản phẩm và báo cáo |
+| Tổ trưởng (Team Leader) | Điều hành tổ kỹ thuật, phân công ca làm việc, điều phối phiếu yêu cầu, kiểm tra chất lượng và tiến độ xử lý, chịu trách nhiệm trước Ban Giám đốc chi nhánh | Người tiếp nhận sinh viên, giao nhiệm vụ theo tuần, ký xác nhận nhật ký thực tập |
+| Kỹ thuật viên (Mentor) | Trực tiếp lắp đặt mới, bảo trì, xử lý sự cố tại nhà khách hàng; sử dụng đồ nghề và thiết bị đo kiểm; hướng dẫn khách hàng sử dụng dịch vụ | Kèm cặp trực tiếp 1-1, giải thích thao tác, cho phép thực hành dưới giám sát |
+| Nhân viên chăm sóc khách hàng (CSKH) | Tiếp nhận và chuyển yêu cầu của khách hàng đến tổ kỹ thuật; gọi xác nhận lịch hẹn; gọi lại kiểm tra mức độ hài lòng sau khi hoàn tất dịch vụ; xử lý khiếu nại ban đầu | Hướng dẫn cách giao tiếp, cách ghi nhận thông tin khách hàng và quy trình phối hợp giữa các bộ phận |
 
-Ngoài các bộ phận trên, trong quá trình thực hiện đề tài, em có trao đổi với một số thầy cô phụ trách các học phần liên quan đến cơ sở dữ liệu và trí tuệ nhân tạo để xin ý kiến về cách đánh giá mô hình dự báo. Việc tham khảo ý kiến nhiều nguồn khác nhau giúp em tránh được cách hiểu phiến diện, đặc biệt là trong việc lựa chọn tham số mô hình và diễn giải kết quả thực nghiệm.
+Ngoài ba vị trí trên, tổ kỹ thuật còn nhận điều phối từ bộ phận điều hành khu vực và phối hợp với bộ phận kho – vật tư để nhận cáp, modem và thiết bị đầu cuối. Tuy nhiên, trong phạm vi báo cáo chỉ trình bày ba vị trí mà em tương tác hằng ngày.
 
-## 1.3. Lĩnh vực hoạt động và định hướng công nghệ
+Sơ đồ quan hệ công việc trong một ca lắp đặt điển hình được em ghi lại như sau: Nhân viên CSKH tiếp nhận yêu cầu của khách hàng và tạo phiếu trên hệ thống; Tổ trưởng nhận phiếu, sắp xếp lịch và phân công Kỹ thuật viên; Kỹ thuật viên đến nhà khách hàng thực hiện lắp đặt, sau đó cập nhật trạng thái phiếu đã hoàn tất; Nhân viên CSKH gọi lại xác nhận và đóng phiếu. Sinh viên thực tập tham gia ở khâu đi theo Kỹ thuật viên và ghi chép, sau đó học cách đối chiếu nhật ký với trạng thái phiếu trên hệ thống.
 
-Khoa Công nghệ Thông tin hoạt động trên ba lĩnh vực chính: đào tạo, nghiên cứu khoa học và chuyển giao ứng dụng công nghệ. Trong lĩnh vực đào tạo, khoa cung cấp các chương trình từ bậc đại học đến sau đại học, chú trọng vào năng lực thực hành và khả năng tự học của sinh viên. Trong lĩnh vực nghiên cứu, cán bộ và sinh viên tham gia các đề tài về hệ thống thông tin, học máy ứng dụng, xử lý ảnh, an toàn thông tin và chuyển đổi số. Trong lĩnh vực chuyển giao, khoa phối hợp với doanh nghiệp trong khu công nghiệp và các đơn vị hành chính địa phương để xây dựng phần mềm quản lý, hệ thống dữ liệu và các công cụ hỗ trợ ra quyết định.
+Cách tổ chức này cho thấy một điểm quan trọng: chất lượng dịch vụ không phải là kết quả của riêng kỹ thuật viên, mà là kết quả của một chuỗi phối hợp giữa nhiều vị trí. Nếu thông tin khách hàng bị ghi sai, nếu lịch hẹn bị hẹn trùng hoặc nếu trạng thái phiếu không được cập nhật, khách hàng vẫn sẽ cảm thấy không hài lòng dù đường truyền đã hoạt động tốt.
 
-Về định hướng công nghệ, môi trường thực tập khuyến khích sử dụng các công nghệ mã nguồn mở, có cộng đồng lớn và có tài liệu chính thức rõ ràng. Các công nghệ được sử dụng phổ biến gồm Python cho tính toán và học máy, React cho phát triển giao diện, FastAPI cho xây dựng API, SQL Server cho cơ sở dữ liệu và Git cho quản lý phiên bản. Việc lựa chọn công nghệ trong đề tài của em cũng tuân theo định hướng này, đồng thời đáp ứng một yêu cầu riêng của giảng viên hướng dẫn là phải sử dụng Stored Procedure cho toàn bộ thao tác dữ liệu nghiệp vụ nhằm rèn luyện tư duy thiết kế cơ sở dữ liệu và kiểm soát logic nghiệp vụ tập trung.
+## 1.3. Lĩnh vực hoạt động và dịch vụ chính
 
-Một đặc điểm đáng chú ý của môi trường thực tập là sự coi trọng tính minh bạch của số liệu. Trong các buổi trao đổi chuyên môn, giảng viên hướng dẫn nhiều lần nhấn mạnh rằng một báo cáo khoa học không được che giấu hạn chế của dữ liệu, không được trình bày kết quả thử nghiệm như kết quả kiểm chứng ngoài mẫu, và không được chọn tham số mô hình dựa trên tập kiểm thử. Những nguyên tắc này được em áp dụng xuyên suốt đề tài và được phản ánh trong cách trình bày kết quả ở Chương 2.
+Chi nhánh hoạt động chủ yếu trong lĩnh vực cung cấp dịch vụ viễn thông và dịch vụ số cho khách hàng cá nhân và hộ kinh doanh nhỏ trên địa bàn. Bảng 1.2 liệt kê các nhóm dịch vụ chính mà tổ kỹ thuật thường xuyên triển khai.
+
+**Bảng 1.2. Các nhóm dịch vụ chính tại chi nhánh**
+
+| Nhóm dịch vụ | Mô tả | Thiết bị, ứng dụng liên quan |
+|---|---|---|
+| Internet cáp quang (FTTH) | Cung cấp đường truyền Internet băng thông rộng đến hộ gia đình, hộ kinh doanh; lắp đặt mới, nâng cấp gói, di dời và bảo trì | Cáp quang thuê bao, modem quang ONT, router Wi-Fi |
+| Truyền hình và giải trí | Cung cấp dịch vụ truyền hình, phim và nội dung giải trí theo gói | Thiết bị FPT Play Box, ứng dụng trên điện thoại và tivi |
+| Camera và nhà thông minh | Lắp đặt camera giám sát, thiết bị nhà thông minh cho hộ gia đình và cửa hàng | Camera IP, đầu ghi, ứng dụng quản lý trên điện thoại |
+| Thiết bị mở rộng sóng | Bổ sung điểm phát Wi-Fi cho nhà nhiều tầng, diện tích lớn hoặc có nhiều vật cản | Bộ phát Mesh Wi-Fi, bộ chia tín hiệu |
+| Ứng dụng Hi FPT | Giúp khách hàng tự quản lý dịch vụ: xem cước, đổi mật khẩu Wi-Fi, kiểm tra modem, gửi yêu cầu hỗ trợ | Ứng dụng di động Hi FPT |
+
+Trong ba tháng thực tập, em chủ yếu tham gia nhóm dịch vụ Internet cáp quang vì đây là nhóm có khối lượng công việc lớn nhất và liên quan trực tiếp đến kỹ năng nghề. Các nhóm dịch vụ còn lại em được quan sát trong một số ca lắp đặt kèm theo, đủ để hiểu nguyên lý và quy trình nhưng chưa có nhiều cơ hội thực hành.
+
+Về định hướng công nghệ, chi nhánh sử dụng công nghệ GPON cho mạng truy cập quang, với thiết bị OLT đặt tại trạm và modem quang ONT đặt tại nhà khách hàng. Tín hiệu quang đi từ trạm qua các hộp tập điểm POP, qua bộ chia quang thụ động, rồi đến modem của khách hàng. Hiểu được đường đi của tín hiệu giúp kỹ thuật viên xác định nhanh vị trí sự cố khi khách hàng báo mất mạng, thay vì thay thiết bị một cách thử – sai.
+
+Về phía khách hàng, chi nhánh cũng triển khai các thiết bị mở rộng sóng Wi-Fi Mesh cho những căn nhà nhiều tầng hoặc có nhiều phòng. Đây là công việc tưởng đơn giản nhưng đòi hỏi hiểu biết về cách sóng Wi-Fi lan truyền, cách chọn vị trí đặt thiết bị và cách đặt tên mạng để khách hàng dễ phân biệt.
 
 ## 1.4. Quy trình làm việc, nội quy và văn hóa tổ chức
 
-Quy trình làm việc trong đợt thực tập được tổ chức theo chu kỳ tuần. Đầu tuần, sinh viên gửi báo cáo tiến độ ngắn gọn gồm các nội dung đã hoàn thành, các nội dung dự kiến trong tuần, các khó khăn cần hỗ trợ và các quyết định kỹ thuật cần xin ý kiến. Cuối tuần, sinh viên gặp giảng viên hướng dẫn để trình bày kết quả, nhận phản hồi và thống nhất kế hoạch tuần kế tiếp. Cách làm này giúp phát hiện sớm các hiểu nhầm về yêu cầu, đồng thời tạo thói quen ghi chép và tổng hợp công việc.
+Quy trình làm việc của tổ kỹ thuật được tổ chức theo phiếu yêu cầu. Mỗi ngày, Tổ trưởng nhận danh sách phiếu từ hệ thống điều phối, sắp xếp theo khu vực địa lý và mức độ ưu tiên, sau đó phân công cho từng kỹ thuật viên. Kỹ thuật viên check-in khi nhận phiếu, đến nhà khách hàng theo lịch hẹn, thực hiện công việc, cập nhật kết quả và check-out khi kết thúc ca.
 
-Về quản lý mã nguồn, toàn bộ mã nguồn được lưu trong kho Git với nhánh chính là nhánh ổn định. Mỗi thay đổi lớn được thực hiện trên một nhánh riêng, sau khi kiểm thử mới được hợp nhất vào nhánh chính. Quy ước đặt tên commit bằng tiếng Việt không dấu, mô tả ngắn gọn nội dung thay đổi. Trước khi commit, sinh viên phải chạy kiểm tra trạng thái kho mã nguồn để tránh đưa nhầm tệp cấu hình hoặc tệp dữ liệu lớn vào kho.
+Văn hóa phục vụ khách hàng của chi nhánh được thể hiện qua quy trình 7 bước mà em được hướng dẫn ngay từ tuần đầu tiên. Bảng 1.3 ghi lại quy trình này theo cách em đã học và quan sát, không phải trích dẫn tài liệu nội bộ của doanh nghiệp. Hình 1.2 tóm tắt lại toàn bộ vòng công việc của một ca phục vụ, từ lúc tiếp nhận yêu cầu đến khi phiếu được đóng.
 
-Về nội quy, sinh viên thực tập phải tuân thủ giờ làm việc tại phòng thực hành, không tự ý thay đổi cấu hình máy trạm hoặc cài đặt phần mềm không rõ nguồn gốc, không sử dụng dữ liệu của đề tài cho mục đích khác ngoài học tập và nghiên cứu, và phải sao lưu dữ liệu trước khi thực hiện các thao tác có rủi ro như tạo lại bảng hoặc nạp lại dữ liệu. Những nội quy này tuy đơn giản nhưng có tác dụng rất lớn trong việc hình thành ý thức bảo vệ dữ liệu và tài sản chung.
+**Bảng 1.3. Quy trình 7 bước phục vụ khách hàng tại nhà**
 
-Văn hóa tổ chức của đơn vị thực tập được thể hiện qua ba đặc điểm. Thứ nhất là sự tôn trọng tính chính xác: một con số sai trong báo cáo bị xem là lỗi nghiêm trọng hơn một chức năng chưa hoàn thiện. Thứ hai là tinh thần phản biện: sinh viên được khuyến khích đặt câu hỏi ngược lại với giả định của chính mình, chẳng hạn như đặt câu hỏi liệu mô hình có thực sự tốt hơn hay chỉ tốt hơn trên một tập dữ liệu cụ thể. Thứ ba là sự chia sẻ: các thành viên trong nhóm thực tập có trách nhiệm giải thích phần việc của mình cho người khác hiểu, qua đó giảm phụ thuộc vào cá nhân và tăng khả năng bàn giao.
+| Bước | Nội dung | Ghi chú thực tế |
+|---|---|---|
+| 1 | Chuẩn bị trước khi đến nhà khách: kiểm tra phiếu, vật tư, thiết bị, đồ nghề và gọi xác nhận lịch hẹn | Thiếu vật tư phải quay về kho, làm mất thời gian của cả khách hàng và kỹ thuật viên |
+| 2 | Chào hỏi, giới thiệu tên và đơn vị, xin phép vào nhà | Trang phục chỉnh tề, thái độ lịch sự tạo ấn tượng ban đầu |
+| 3 | Kiểm tra hiện trạng, xác nhận lại yêu cầu của khách hàng | Nhiều trường hợp yêu cầu trên phiếu khác với mong muốn thực tế của khách |
+| 4 | Thực hiện lắp đặt hoặc sửa chữa theo đúng quy trình kỹ thuật | Giữ gọn gàng, che chắn bụi, hạn chế ảnh hưởng sinh hoạt của gia đình |
+| 5 | Vệ sinh khu vực làm việc, thu dọn vật tư thừa | Chi tiết nhỏ nhưng ảnh hưởng lớn đến đánh giá của khách hàng |
+| 6 | Hướng dẫn khách hàng sử dụng, nghiệm thu và ký xác nhận | Hướng dẫn cách đổi mật khẩu, cách kiểm tra modem khi mất mạng |
+| 7 | Cập nhật trạng thái phiếu, báo cáo Tổ trưởng và chuyển thông tin cho CSKH gọi lại | Khép kín vòng phản hồi để khách hàng được chăm sóc sau dịch vụ |
+
+![Hình 1.2. Lưu đồ một ca phục vụ khách hàng từ tiếp nhận đến đóng phiếu](docs/images/hinh_1_2_luu_do_cong_viec.png){w=11}
+
+Về nội quy, sinh viên thực tập phải tuân thủ giờ làm việc và lịch phân công của tổ, mặc đồng phục và đeo thẻ khi đến nhà khách hàng, không tự ý thao tác ngoài phạm vi được hướng dẫn, không sử dụng thông tin khách hàng cho mục đích khác ngoài công việc, và tuyệt đối tuân thủ quy tắc an toàn lao động, an toàn điện. Những nội quy này không chỉ để bảo vệ khách hàng mà còn để bảo vệ chính người kỹ thuật viên.
+
+Văn hóa tổ chức của chi nhánh được em cảm nhận qua ba đặc điểm. Thứ nhất là tính kỷ luật: giờ hẹn với khách hàng được giữ nghiêm túc, trễ hẹn phải gọi báo trước. Thứ hai là tinh thần hỗ trợ: khi một ca gặp khó, các kỹ thuật viên khác sẵn sàng đến hỗ trợ hoặc tư vấn qua bộ đàm. Thứ ba là sự cẩn trọng với an toàn: mọi thao tác trên cao hoặc gần điện đều được kiểm tra lại bởi người có kinh nghiệm trước khi thực hiện.
 
 ## 1.5. Vị trí thực tập và nhiệm vụ được giao
 
-Trong đợt thực tập, em được phân công vị trí thực tập sinh phát triển phần mềm, phụ trách chính về cơ sở dữ liệu, tầng dịch vụ phía máy chủ và mô-đun học máy của đề tài FreshChain AI. Ngoài ra, em tham gia phối hợp với các thành viên khác trong nhóm ở phần giao diện, kiểm thử và viết tài liệu.
+Trong đợt thực tập, em được phân công vị trí thực tập sinh kỹ thuật, làm việc trong tổ kỹ thuật của chi nhánh dưới sự quản lý của Tổ trưởng và sự kèm cặp trực tiếp của một Kỹ thuật viên. Em không được giao phụ trách độc lập bất kỳ phiếu yêu cầu nào; mọi thao tác của em đều nằm trong ca làm việc có kỹ thuật viên chính chịu trách nhiệm.
 
-Nhiệm vụ cụ thể được giao gồm: khảo sát và mô tả quy trình nghiệp vụ hiện tại; thiết kế lược đồ cơ sở dữ liệu quan hệ cho chuỗi cửa hàng; xây dựng các Stored Procedure cho thao tác đọc và ghi dữ liệu; huấn luyện và đánh giá ba mô hình dự báo; xây dựng API cho các chức năng nghiệp vụ; thiết kế quy trình điều chuyển hàng và mô-đun gợi ý điều chuyển; xây dựng cơ chế phân quyền; kiểm thử chức năng và đo hiệu năng; viết báo cáo kỹ thuật và báo cáo thực tập.
+Nhiệm vụ cụ thể được giao gồm: quan sát và ghi chép quy trình làm việc trong tháng đầu tiên; học và thực hành các quy tắc an toàn lao động, an toàn điện; làm quen và sử dụng bộ đồ nghề, thiết bị đo kiểm của nghề cáp quang; tham gia các ca lắp đặt và bảo trì dưới sự giám sát; thực hành cấu hình modem, router và thiết bị mở rộng sóng; học cách hướng dẫn khách hàng sử dụng ứng dụng Hi FPT; ghi nhật ký thực tập hằng ngày và tổng hợp báo cáo cuối kỳ.
 
-Bảng 1.2 trình bày kế hoạch thực hiện theo tuần. Kế hoạch được xây dựng theo nguyên tắc ưu tiên phần nền tảng trước, phần giao diện sau, và luôn dành thời gian cho kiểm thử và viết tài liệu ở cuối mỗi giai đoạn.
+Bảng 1.4 tóm tắt ba giai đoạn của đợt thực tập theo tháng. Chi tiết từng tuần được trình bày trong Chương 2.
 
-**Bảng 1.2. Kế hoạch thực hiện công việc theo tuần**
+**Bảng 1.4. Tổng quan ba giai đoạn thực tập**
 
-| Tuần | Nội dung công việc chính | Kết quả cần đạt |
+| Tháng | Trọng tâm | Kết quả mong đợi |
 |---|---|---|
-| 1–2 | Khảo sát nghiệp vụ, xác định yêu cầu, dựng lược đồ cơ sở dữ liệu | Tài liệu yêu cầu, sơ đồ thực thể – quan hệ, 11 bảng |
-| 3–4 | Xây dựng Stored Procedure, API đọc dữ liệu, chuẩn bị dữ liệu huấn luyện | Bộ khung hệ thống chạy được, dữ liệu mẫu đã nạp |
-| 5–6 | Huấn luyện và đánh giá ba mô hình dự báo trên 100 cặp | Bảng kết quả RMSE, MAE, MAPE; bảng dự báo 30 ngày |
-| 7 | Xây dựng quy trình điều chuyển năm bước và mô-đun gợi ý | API điều chuyển, giao diện danh sách và gợi ý |
-| 8 | Xây dựng phân quyền theo vai trò và quản lý người dùng | Bảy quyền nghiệp vụ, chốt chặn tự khóa tài khoản |
-| 9 | Báo cáo rủi ro hao hụt, báo cáo bán chạy, bảng điều khiển | Các trang phân tích có bộ lọc cửa hàng |
-| 10 | Kiểm thử tổng thể, đo hiệu năng, hoàn thiện tài liệu | Báo cáo kiểm thử, báo cáo thực tập, bàn giao sản phẩm |
+| Tháng 1 | Quan sát quy trình và làm quen hạ tầng (Shadowing) | Hiểu quy trình, nhận diện vật tư, đọc được phiếu yêu cầu, nắm đường đi tín hiệu |
+| Tháng 2 | An toàn lao động, an toàn điện, đồ nghề và thực hành có giám sát | Tuân thủ quy tắc an toàn, thao tác đúng đồ nghề, tự hoàn thiện một đường dây thuê bao dưới giám sát |
+| Tháng 3 | Nghiệp vụ đầu cuối, chăm sóc khách hàng và quy trình ca làm | Thành thạo check-in/check-out, cấu hình thiết bị, hướng dẫn khách hàng, hoàn thiện báo cáo |
 
-Kế hoạch trên có độ dự phòng thấp vì khối lượng công việc lớn, do đó trong quá trình thực hiện em phải điều chỉnh nhiều lần. Có những tuần công việc bị chậm do phải làm lại phần cơ sở dữ liệu, có những tuần phải giảm phạm vi để bảo đảm chất lượng. Việc điều chỉnh kế hoạch và ghi lại lý do điều chỉnh là một trong những kỹ năng quan trọng mà em học được trong đợt thực tập này.
+Kế hoạch trên có độ dự phòng thấp vì thời lượng 12 tuần không dài, trong khi khối lượng kỹ năng cần học lại khá lớn. Trong quá trình thực hiện, em phải điều chỉnh cách học nhiều lần: có tuần dành toàn bộ thời gian để luyện một thao tác nhỏ, có tuần chỉ quan sát vì ca làm việc quá phức tạp và chưa đủ an toàn để sinh viên tham gia. Việc ghi lại lý do điều chỉnh trong nhật ký giúp em nhìn lại quá trình học một cách trung thực.
 
 ## 1.6. Kết luận chương 1
 
-Chương 1 đã giới thiệu bối cảnh của đơn vị thực tập, cơ cấu tổ chức, lĩnh vực hoạt động, quy trình làm việc và nhiệm vụ cụ thể được giao cho sinh viên. Có thể thấy môi trường thực tập tại Khoa Công nghệ Thông tin, Trường Đại học Lạc Hồng có hai đặc điểm nổi bật: yêu cầu chuyên môn cao về tính chính xác của số liệu, và sự gắn kết chặt chẽ giữa giảng viên hướng dẫn với sinh viên. Hai đặc điểm này tạo điều kiện thuận lợi cho việc học hỏi nhưng đồng thời cũng đặt ra áp lực lớn về tính tự giác và trách nhiệm.
+Chương 1 đã giới thiệu bối cảnh của Chi nhánh FPT Telecom, cơ cấu tổ chức gồm Tổ trưởng, Kỹ thuật viên và Nhân viên chăm sóc khách hàng, các nhóm dịch vụ chính, quy trình làm việc và nhiệm vụ cụ thể được giao cho sinh viên thực tập. Có thể thấy môi trường thực tập tại chi nhánh có hai đặc điểm nổi bật: công việc gắn chặt với hiện trường và khách hàng thật, và yêu cầu an toàn được đặt lên trước mọi thao tác kỹ thuật.
 
-Trên cơ sở bối cảnh đó, Chương 2 sẽ trình bày chi tiết quá trình thực hiện và kết quả đạt được của đề tài FreshChain AI, từ phân tích yêu cầu, thiết kế kiến trúc, triển khai các mô-đun chính, đến kiểm thử và đánh giá kết quả.
+Hai đặc điểm này tạo điều kiện thuận lợi cho việc học nghề nhưng đồng thời cũng đặt ra yêu cầu cao về tính kỷ luật và tinh thần trách nhiệm. Trên cơ sở bối cảnh đó, Chương 2 sẽ trình bày chi tiết nội dung và kết quả công việc thực tập theo từng tháng, từng tuần.
 
 # CHƯƠNG 2: NỘI DUNG VÀ KẾT QUẢ CÔNG VIỆC THỰC TẬP
 
-## 2.1. Bối cảnh nghiệp vụ và bài toán đặt ra
+Chương này trình bày nội dung công việc mà em đã thực hiện trong mười hai tuần thực tập tại Chi nhánh FPT Telecom, được tổ chức theo ba tháng và mỗi tháng gồm bốn tuần. Nội dung của từng tuần được tổng hợp từ nhật ký thực tập hằng ngày, đối chiếu với phân công của Tổ trưởng và với xác nhận của Kỹ thuật viên hướng dẫn. Cuối chương có một mục riêng giới thiệu ngắn gọn nền tảng FreshChain AI – sản phẩm nghiên cứu cá nhân mà em duy trì song song trong thời gian thực tập.
 
-### 2.1.1. Quy trình hiện tại và các điểm phát sinh hao hụt
+## 2.1. Tiến độ thực hiện và cách ghi nhật ký thực tập
 
-Để xác định yêu cầu cho hệ thống, trước hết cần mô tả quy trình vận hành hiện tại của một chuỗi cửa hàng thực phẩm quy mô vừa. Quy trình này thường gồm bốn bước: dự báo nhu cầu, đặt hàng nhà cung cấp, nhận hàng và lưu kho, bán hàng và xử lý hàng cận hạn. Ở mỗi bước đều có thể phát sinh hao hụt, và nguyên nhân của hao hụt thường mang tính hệ thống chứ không phải do một cá nhân làm sai.
+Lịch làm việc tại chi nhánh được tổ chức theo ca. Ca sáng bắt đầu từ 8 giờ và kết thúc lúc 12 giờ, ca chiều từ 13 giờ 30 đến 17 giờ 30. Ngoài hai ca chính, tổ kỹ thuật còn duy trì ca trực tối để xử lý các yêu cầu khẩn cấp như mất tín hiệu toàn bộ căn nhà hoặc đứt cáp ngoài trời; trong mười hai tuần, em được tham gia ba buổi trực tối cùng Mentor. Ngày làm việc chính thức là từ thứ Hai đến thứ Bảy, riêng tuần có lịch trực thì sinh viên thực tập được bố trí nghỉ bù vào đầu tuần kế tiếp.
 
-Ở bước dự báo nhu cầu, người quản lý cửa hàng thường dựa vào kinh nghiệm, vào doanh số vài tuần gần nhất hoặc vào cảm nhận về mùa vụ. Cách làm này có ba hạn chế. Thứ nhất, nó không phân biệt được nhu cầu của từng mặt hàng tại từng cửa hàng, trong khi mức bán của cùng một sản phẩm ở hai chi nhánh cách nhau vài kilômét có thể chênh lệch nhiều lần. Thứ hai, nó không lượng hóa được yếu tố mùa vụ và ngày lễ, trong khi các yếu tố này có ảnh hưởng rõ rệt đến doanh số. Thứ ba, nó không có cơ chế đánh giá sai số, nên người quản lý không biết dự báo của mình tốt hay kém để điều chỉnh.
+Công việc mỗi ngày của em được ghi vào một cuốn nhật ký theo bốn mục cố định: những việc đã làm trong ngày, những thao tác em trực tiếp thực hiện và những thao tác em chỉ quan sát, các lỗi hoặc tình huống bất thường gặp phải, và danh sách câu hỏi cần hỏi thêm Mentor. Cuối tuần, em tổng hợp nhật ký thành một bản tóm tắt ngắn, đọc lại cho Mentor nghe và xin xác nhận trước khi chuyển sang tuần mới. Cách làm này giúp em phân biệt rõ giữa việc mình làm được và việc mình mới chỉ nhìn thấy, tránh khuynh hướng trình bày báo cáo như thể đã thành thạo mọi công việc.
 
-Ở bước đặt hàng, số lượng đặt thường được làm tròn theo kinh nghiệm và theo mức tối thiểu của nhà cung cấp. Hệ quả là có mặt hàng đặt quá nhiều so với nhu cầu, dẫn đến tồn kho cao và tăng nguy cơ hết hạn; có mặt hàng đặt quá ít, dẫn đến thiếu hàng và mất doanh thu. Đặc biệt, khi cùng một sản phẩm được bán ở nhiều cửa hàng, việc phân bổ số lượng đặt giữa các cửa hàng thường không dựa trên tốc độ bán tương đối mà dựa trên cảm nhận chủ quan của người đặt hàng.
+Ba bảng 2.2, 2.3 và 2.4 ở các mục sau là bản tổng hợp của nhật ký theo đúng cấu trúc ba cột: tuần, nội dung công việc chính và kết quả đạt được. Bảng 2.1 dưới đây khái quát khung tiến độ mười hai tuần để người đọc thấy được mạch triển khai từ quan sát, sang thực hành có giám sát, rồi đến nghiệp vụ đầu cuối.
 
-Ở bước lưu kho, hàng nhập về được ghi nhận theo lô nhưng thường không được theo dõi chặt chẽ theo hạn sử dụng. Khi cần xuất kho, nhân viên có thể lấy lô mới nhập trước thay vì lô cận hạn, làm cho các lô cũ tiếp tục nằm trong kho cho đến khi hết hạn. Đây là nguyên nhân phổ biến của hao hụt mà chi phí xử lý thường lớn hơn nhiều so với việc luân chuyển đúng thứ tự ngay từ đầu.
+**Bảng 2.1. Khung tiến độ mười hai tuần thực tập tại chi nhánh**
 
-Ở bước xử lý hàng cận hạn, quyết định giảm giá hoặc điều chuyển thường được đưa ra khi thời gian còn lại quá ít. Một lô hàng còn ba ngày sử dụng có thể được giảm giá 50% nhưng vẫn không bán hết, trong khi nếu được phát hiện sớm mười ngày và điều chuyển sang cửa hàng đang bán chạy, lô hàng đó có thể được bán gần như nguyên giá. Nói cách khác, hao hụt không chỉ là vấn đề của hàng hóa mà là vấn đề của thời điểm ra quyết định.
-
-Từ bốn bước trên, có thể nhóm các điểm phát sinh hao hụt thành ba nhóm: nhóm do dự báo sai, nhóm do luân chuyển sai thứ tự hạn sử dụng, và nhóm do phản ứng chậm với hàng cận hạn. Ba nhóm này tương ứng với ba nhóm chức năng cốt lõi của hệ thống được xây dựng trong đề tài: dự báo nhu cầu, quản lý tồn kho theo lô và hạn sử dụng, và điều chuyển hàng giữa các cửa hàng.
-
-### 2.1.2. Yêu cầu chức năng và yêu cầu phi chức năng
-
-Từ việc phân tích quy trình nghiệp vụ, nhóm thực hiện đã xây dựng danh sách yêu cầu chức năng. Các yêu cầu này được ưu tiên theo mức độ ảnh hưởng đến hao hụt và theo khả năng thực hiện trong thời gian mười tuần.
-
-Nhóm yêu cầu thứ nhất là quản lý danh mục: quản lý nhóm hàng có phân cấp, quản lý sản phẩm với giá bán, giá vốn, đơn vị tính và mã sản phẩm, quản lý cửa hàng và kho hàng. Nhóm này tạo nền dữ liệu cho toàn bộ hệ thống.
-
-Nhóm yêu cầu thứ hai là quản lý tồn kho: ghi nhận lô hàng theo cửa hàng, theo ngày nhập và hạn sử dụng; theo dõi số lượng còn lại của từng lô; ghi nhận giao dịch xuất nhập kho; cảnh báo hàng sắp hết hạn và hàng tồn kho thấp.
-
-Nhóm yêu cầu thứ ba là quản lý đơn hàng: tạo đơn bán hoặc đơn nhập, thêm dòng chi tiết, tính thành tiền có giảm giá, cập nhật trạng thái đơn, xem chi tiết đơn và hỗ trợ nhập đơn từ tệp Excel hoặc CSV.
-
-Nhóm yêu cầu thứ tư là dự báo và đề xuất: dự báo nhu cầu 30 ngày tới cho từng cặp sản phẩm – cửa hàng; đề xuất số lượng nhập hàng; gợi ý điều chuyển hàng giữa các cửa hàng; dự báo theo mùa vụ.
-
-Nhóm yêu cầu thứ năm là báo cáo và phân tích: bảng điều khiển tổng hợp; báo cáo rủi ro hao hụt theo hạn sử dụng; báo cáo mặt hàng bán chạy theo ngày; xuất báo cáo ra CSV, XLSX và PDF.
-
-Nhóm yêu cầu thứ sáu là quản trị hệ thống: quản lý người dùng, phân quyền theo vai trò, xác thực bằng JWT, ghi nhận thời điểm tạo tài khoản, gửi thông tin tài khoản qua email.
-
-Bên cạnh yêu cầu chức năng, nhóm yêu cầu phi chức năng được xác định như sau. Về hiệu năng, các endpoint đọc dữ liệu thông thường phải phản hồi dưới một giây với dữ liệu mẫu hiện có; các endpoint nặng như báo cáo mùa vụ phải có cơ chế lưu đệm để không lặp lại phép tính tốn kém. Về bảo mật, mọi endpoint ghi phải yêu cầu xác thực và kiểm tra quyền; mật khẩu phải được lưu dưới dạng hash; không được lưu mật khẩu dạng văn bản thuần. Về khả dụng, giao diện phải hỗ trợ chế độ sáng và tối, hiển thị được trên màn hình máy tính và máy tính bảng. Về bảo trì, logic nghiệp vụ phải tập trung trong Stored Procedure, mã nguồn phải được chia theo mô-đun, và mọi thay đổi cấu trúc cơ sở dữ liệu phải được thực hiện qua tệp migration có đánh số.
-
-## 2.2. Vai trò, phạm vi và phương pháp làm việc
-
-Trong nhóm thực hiện đề tài, em đảm nhận vai trò phát triển chính ở tầng dữ liệu và tầng dịch vụ, đồng thời phụ trách mô-đun học máy. Cụ thể, em thiết kế lược đồ cơ sở dữ liệu, viết các Stored Procedure, xây dựng phần lớn API, huấn luyện và đánh giá các mô hình dự báo, xây dựng mô-đun gợi ý điều chuyển và tham gia thiết kế cơ chế phân quyền. Phần giao diện được thực hiện với sự phối hợp của các thành viên khác, trong đó em chịu trách nhiệm thống nhất hợp đồng API để giao diện và máy chủ không lệch nhau về dữ liệu.
-
-Phương pháp làm việc được áp dụng là phương pháp phát triển tăng dần theo từng mô-đun. Mỗi mô-đun được hoàn thành theo chu trình: xác định yêu cầu, thiết kế, triển khai, kiểm thử, viết tài liệu và rà soát. Chu trình này lặp lại cho từng nhóm chức năng, nhờ vậy hệ thống luôn có một phiên bản chạy được tại mọi thời điểm, và các lỗi được phát hiện sớm trong phạm vi hẹp thay vì dồn lại đến cuối đợt.
-
-Một nguyên tắc làm việc quan trọng là mọi quyết định kỹ thuật phải được ghi lại kèm lý do. Ví dụ, quyết định không sửa một view dù biết view có bước gom nhóm dư thừa được ghi lại kèm phép đo thời gian và phương án thay thế; quyết định giữ nguyên giới hạn `max_stock` trong dữ liệu mẫu được ghi lại kèm giải thích rằng đó là hạn chế của dữ liệu chứ không phải lỗi mô hình. Việc ghi lại lý do giúp tránh trường hợp người đến sau "sửa" một quyết định đúng và làm hỏng hệ thống.
-
-## 2.3. Phân tích và thiết kế hệ thống
-
-### 2.3.1. Kiến trúc ba lớp
-
-FreshChain AI được tổ chức theo kiến trúc ba lớp: lớp trình bày, lớp ứng dụng và lớp dữ liệu. Kiến trúc này phù hợp với đặc điểm của bài toán vì nó tách biệt giao diện khỏi logic nghiệp vụ, cho phép thay đổi giao diện mà không ảnh hưởng đến dữ liệu, đồng thời cho phép kiểm thử logic nghiệp vụ độc lập với giao diện.
-
-Lớp trình bày là một ứng dụng đơn trang viết bằng React, được xây dựng bằng Vite và tạo kiểu bằng Tailwind CSS. Trình duyệt chỉ tải một lần tài nguyên tĩnh, sau đó giao tiếp với máy chủ qua các lời gọi API dạng JSON. Cách tiếp cận này giúp chuyển trang nhanh, giảm dữ liệu truyền tải và cho phép cập nhật giao diện mà không cần tải lại toàn bộ trang.
-
-Lớp ứng dụng là máy chủ FastAPI chạy trên Uvicorn. Mỗi yêu cầu đi qua bốn bước kiểm soát: kiểm tra kiểu dữ liệu bằng Pydantic, xác thực token JWT, kiểm tra quyền theo vai trò và quyền nghiệp vụ, sau đó gọi Stored Procedure tương ứng. Việc kiểm tra kiểu dữ liệu ở biên hệ thống giúp ngăn dữ liệu sai định dạng đi vào cơ sở dữ liệu; việc kiểm tra quyền ở tầng máy chủ bảo đảm an toàn ngay cả khi giao diện bị sửa hoặc bị bỏ qua.
-
-Lớp dữ liệu là SQL Server 2025 Express với 11 bảng, 5 view và 96 Stored Procedure. Kết nối từ máy chủ đến cơ sở dữ liệu dùng thư viện pyodbc với ODBC Driver 18. Điểm khác biệt so với kiến trúc ORM thông thường là mọi thao tác dữ liệu nghiệp vụ đều đi qua Stored Procedure; mã Python không chứa câu lệnh SELECT, INSERT, UPDATE hay DELETE trực tiếp. Cách thiết kế này xuất phát từ yêu cầu của giảng viên hướng dẫn và từ nhận định rằng với một hệ thống có nhiều quy tắc nghiệp vụ phức tạp, việc đặt logic trong cơ sở dữ liệu giúp bảo đảm tính nhất quán và giảm khả năng hai nơi xử lý cùng một quy tắc theo hai cách khác nhau.
-
-Ba lớp giao tiếp với nhau qua hai giao thức. Giữa trình duyệt và máy chủ là HTTPS với dữ liệu JSON, tuân theo các nguyên tắc của kiến trúc REST do Fielding đề xuất [3]. Giữa máy chủ và cơ sở dữ liệu là giao thức TDS của SQL Server thông qua ODBC. Ngoài ra, hệ thống có một kênh WebSocket để đẩy thông báo cảnh báo theo thời gian thực, giúp giao diện cập nhật mà không cần người dùng tải lại trang.
-
-### 2.3.2. Thiết kế cơ sở dữ liệu
-
-Cơ sở dữ liệu được thiết kế theo mô hình quan hệ chuẩn hóa đến dạng chuẩn thứ ba. Lược đồ gồm 11 bảng, mỗi bảng đảm nhận một thực thể nghiệp vụ rõ ràng. Bảng 2.1 liệt kê các bảng và vai trò của từng bảng trong hệ thống.
-
-**Bảng 2.1. Danh sách các bảng trong cơ sở dữ liệu**
-
-| STT | Tên bảng | Vai trò nghiệp vụ |
-|---|---|---|
-| 1 | users | Tài khoản người dùng, vai trò và bảy cờ quyền nghiệp vụ |
-| 2 | stores | Cửa hàng, siêu thị nhỏ và kho trong chuỗi |
-| 3 | categories | Nhóm hàng, có quan hệ cha – con tự tham chiếu |
-| 4 | products | Sản phẩm, mã sản phẩm, giá bán và giá vốn |
-| 5 | inventory | Tồn kho theo lô, theo cửa hàng và hạn sử dụng |
-| 6 | inventory_transactions | Lịch sử xuất nhập kho, tham chiếu đến đơn hoặc điều chuyển |
-| 7 | orders | Đơn bán hoặc đơn nhập, trạng thái và tổng tiền |
-| 8 | order_items | Dòng chi tiết đơn, thành tiền là cột tính toán |
-| 9 | forecasts | Kết quả dự báo theo ngày cho từng cặp sản phẩm – cửa hàng |
-| 10 | alerts | Cảnh báo hết hạn, sắp hết hạn và tồn kho thấp |
-| 11 | transfer_requests | Yêu cầu điều chuyển hàng và tiến trình năm bước |
-
-Bên cạnh 11 bảng, cơ sở dữ liệu có 5 view và 6 trigger. Các view đóng vai trò là nguồn dữ liệu dùng chung cho nhiều báo cáo, trong đó có view doanh số theo ngày dùng làm đầu vào cho mô hình dự báo, view hàng sắp hết hạn dùng cho bảng điều khiển, và view rủi ro hao hụt chứa toàn bộ công thức tính điểm rủi ro. Việc đặt công thức trong một view duy nhất có lợi ích quan trọng: hai procedure báo cáo khác nhau cùng đọc một nguồn nên không thể cho ra hai kết quả khác nhau, và khi cần điều chỉnh công thức chỉ phải sửa một chỗ.
-
-Các trigger được dùng để bảo đảm tính nhất quán của dữ liệu phái sinh, chẳng hạn cập nhật tổng tiền đơn hàng khi dòng chi tiết thay đổi, hoặc ghi nhận giao dịch kho khi tồn kho biến động. Tuy nhiên, để tránh phụ thuộc quá nhiều vào trigger, phần lớn quy tắc nghiệp vụ quan trọng được đặt trong Stored Procedure, nơi có thể kiểm soát transaction và xử lý lỗi rõ ràng hơn.
-
-Một số quyết định thiết kế đáng chú ý trong cơ sở dữ liệu được trình bày trong Bảng 2.2.
-
-**Bảng 2.2. Một số quyết định thiết kế cơ sở dữ liệu và lý do**
-
-| Quyết định | Lý do |
-|---|---|
-| Dùng CHECK constraint thay cho kiểu ENUM | Dễ mở rộng, tương thích SQL Server, không phải sửa kiểu dữ liệu khi thêm trạng thái |
-| Unique index có điều kiện cho cột cho phép NULL | SQL Server coi nhiều NULL là trùng nhau, nên cần lọc `WHERE ... IS NOT NULL` |
-| Không dùng xóa dây chuyền nhiều đường | SQL Server báo lỗi 1785 khi có nhiều đường cascade hoặc cascade trên khóa tự tham chiếu |
-| Cột thành tiền là cột tính toán | Bảo đảm thành tiền luôn khớp số lượng, đơn giá và giảm giá |
-| Khóa duy nhất của giao dịch kho gồm cả mã cửa hàng | Một lần điều chuyển sinh hai giao dịch cùng mã tham chiếu ở hai cửa hàng |
-| Giá trị mặc định của tham số đặt cuối danh sách | Tránh làm lệch nghĩa các lời gọi đặt tham số theo vị trí |
-
-### 2.3.3. Thiết kế API và quy ước Stored Procedure
-
-API được thiết kế theo phong cách REST, mọi endpoint đều có tiền tố `/api/v1/`. Dữ liệu trao đổi là JSON, riêng các endpoint xuất báo cáo trả về tệp nhị phân kèm header `Content-Disposition` để trình duyệt biết tên tệp tải về. Bảng 2.3 tóm tắt các nhóm endpoint chính.
-
-**Bảng 2.3. Các nhóm endpoint chính của hệ thống**
-
-| Nhóm endpoint | Chức năng | Quyền yêu cầu |
-|---|---|---|
-| /auth | Đăng nhập, làm mới token, lấy thông tin người dùng, đăng xuất | Công khai hoặc đã đăng nhập |
-| /products, /categories, /stores | Quản lý danh mục và master data | can_edit_product, can_delete_product |
-| /inventory | Xem tồn kho, lô hàng, giao dịch kho | can_manage_inventory khi ghi |
-| /orders, /order-items | Tạo đơn, sửa đơn, nhập đơn từ Excel, xem chi tiết | can_manage_order |
-| /forecasts | Dự báo mới nhất, dự báo theo mùa | Đã đăng nhập |
-| /transfers | Quy trình điều chuyển năm bước và gợi ý từ AI | can_manage_transfer khi ghi |
-| /reports | Rủi ro hao hụt, mặt hàng bán chạy, xuất báo cáo | can_view_report |
-| /dashboard | Số liệu tổng hợp, doanh thu, top sản phẩm | Đã đăng nhập |
-| /users | Quản lý tài khoản, phân quyền, khóa tài khoản | Chỉ owner |
-| /chat | Trợ lý hỏi đáp dựa trên dữ liệu | Đã đăng nhập |
-
-Mỗi Stored Procedure tuân theo một khuôn mẫu thống nhất: có `BEGIN TRY ... BEGIN CATCH`, có transaction khi thao tác ghi, và khi xảy ra lỗi nghiệp vụ thì `THROW` một mã lỗi đã quy ước. Năm mã lỗi nghiệp vụ được sử dụng là 50001 cho không tìm thấy, 50002 cho trùng dữ liệu, 50003 cho dữ liệu đang được tham chiếu, 50004 cho trạng thái không hợp lệ và 50005 cho dữ liệu đầu vào không hợp lệ. Tầng máy chủ ánh xạ các mã này thành mã HTTP tương ứng là 404, 409, 409, 409 và 422. Nhờ quy ước này, thông báo lỗi trả về cho người dùng luôn có ý nghĩa nghiệp vụ thay vì lộ chi tiết kỹ thuật của cơ sở dữ liệu.
-
-Một quy tắc quan trọng khác là procedure cập nhật nhận toàn bộ dòng đích thay vì chỉ nhận các trường thay đổi. Tầng máy chủ phải đọc dòng hiện tại, hợp nhất thay đổi vào dòng đó rồi mới gọi procedure. Cách làm này cho phép phân biệt rõ hai trường hợp "không thay đổi" và "xóa về giá trị rỗng", đồng thời tránh việc procedure phải tự đoán ý nghĩa của tham số NULL.
-
-## 2.4. Môi trường và công nghệ phát triển
-
-Hệ thống được phát triển trên môi trường Windows với Python 3.14, Node.js 24 và SQL Server 2025 Express. Bảng 2.4 tóm tắt các công nghệ chính, phiên bản và lý do lựa chọn.
-
-**Bảng 2.4. Công nghệ sử dụng trong hệ thống**
-
-| Thành phần | Công nghệ, phiên bản | Lý do lựa chọn |
-|---|---|---|
-| Giao diện | React 19, Vite 8, Tailwind CSS 3.4 | Hệ sinh thái lớn, hỗ trợ SPA, tạo kiểu nhanh, dễ làm chế độ tối |
-| Định tuyến, gọi API | React Router 7, Axios | Định tuyến phía client, interceptor cho token |
-| Biểu đồ | Recharts | Thư viện biểu đồ khai báo, phù hợp dashboard |
-| Máy chủ | FastAPI 0.143, Uvicorn, Pydantic v2 | Tự sinh tài liệu OpenAPI, kiểm tra kiểu dữ liệu chặt |
-| Xác thực | JWT, bcrypt | Token không trạng thái, hash mật khẩu an toàn |
-| Cơ sở dữ liệu | SQL Server 2025 Express, pyodbc, ODBC Driver 18 [4] | Đáp ứng yêu cầu môn học, hỗ trợ Stored Procedure mạnh |
-| Học máy | Prophet, XGBoost, ARIMA, scikit-learn | Ba họ mô hình đại diện cho ba cách tiếp cận khác nhau |
-| Chatbot | Google Gemini API | Mô hình ngôn ngữ lớn, có SDK chính thức |
-| Quản lý mã nguồn | Git, GitHub | Quản lý phiên bản, sao lưu từ xa |
-| Kiểm thử | Script Python gọi HTTP, kiểm thử qua trình duyệt | Kiểm thử end-to-end sát với người dùng thật |
-
-FastAPI được lựa chọn vì khả năng sinh tài liệu API tự động và vì cơ chế kiểm tra kiểu dữ liệu dựa trên Pydantic giúp giảm lỗi ở biên hệ thống [5]. React được lựa chọn vì mô hình thành phần phù hợp với giao diện nhiều trạng thái như bảng có bộ lọc, biểu mẫu nhiều bước và cửa sổ hội thoại [6]. SQL Server được lựa chọn theo yêu cầu của giảng viên hướng dẫn, đồng thời phù hợp với đặc điểm của bài toán vì hỗ trợ transaction, Stored Procedure và các kỹ thuật tối ưu truy vấn mạnh [4]. Các mô hình học máy được cài đặt bằng Python với sự hỗ trợ của thư viện scikit-learn cho phần tiền xử lý và đánh giá [7].
-
-Môi trường phát triển được chuẩn hóa để bảo đảm mọi thành viên chạy được cùng một cấu hình. Biến môi trường được lưu trong tệp `.env` ở thư mục gốc, không được đưa vào kho mã nguồn; tệp mẫu `.env.example` được cung cấp để người khác biết cần điền những gì. Cổng chạy mặc định là 3000 cho giao diện và 8000 cho máy chủ, với proxy `/api` từ Vite sang máy chủ để tránh vấn đề CORS khi phát triển.
-
-## 2.5. Sản phẩm thực tập: nền tảng FreshChain AI
-
-### 2.5.1. Tổng quan sản phẩm
-
-FreshChain AI là một nền tảng web quản trị chuỗi cung ứng cho chuỗi cửa hàng thực phẩm, được xây dựng nhằm giảm lãng phí thực phẩm thông qua việc ra quyết định dựa trên dữ liệu. Sản phẩm gồm bảy nhóm chức năng chính: quản lý danh mục và sản phẩm; quản lý tồn kho theo lô và hạn sử dụng; quản lý đơn hàng; dự báo nhu cầu và dự báo mùa vụ; điều chuyển hàng giữa các cửa hàng; báo cáo và bảng điều khiển; quản trị người dùng và phân quyền.
-
-Sản phẩm được xây dựng trên một cơ sở dữ liệu gồm 11 bảng, 5 view, 6 trigger và 96 Stored Procedure. Con số 96 Stored Procedure không phải là mục tiêu tự thân mà là kết quả của nguyên tắc mọi thao tác dữ liệu nghiệp vụ đều phải đi qua procedure. Việc duy trì 96 procedure trong một hệ thống cỡ vừa đòi hỏi tính kỷ luật cao về đặt tên, về cấu trúc tham số và về kiểm thử, nhưng đổi lại logic nghiệp vụ được tập trung và có thể kiểm tra độc lập với giao diện.
-
-Về dữ liệu, hệ thống sử dụng bộ dữ liệu bán hàng công khai của Walmart gồm 912.999 dòng trong giai đoạn 2013–2017, sau đó được dời lịch để phù hợp với bối cảnh trình diễn năm 2026. Việc dời lịch được thực hiện bằng cách cộng thêm 3.287 ngày cho toàn bộ dữ liệu, nhờ vậy các mùa vụ và ngày lễ vẫn giữ đúng vị trí tương đối. Dữ liệu sau khi dời lịch được dùng để sinh lại đơn hàng cho giai đoạn từ đầu năm đến tháng 11 năm 2026, tạo ra khoảng 17.850 đơn hàng với gần 900.000 dòng chi tiết.
-
-### 2.5.2. Mô-đun dự báo nhu cầu
-
-Mô-đun dự báo nhu cầu là trái tim của hệ thống. Mục tiêu của mô-đun là dự báo số lượng bán ra trong 30 ngày tới cho từng cặp sản phẩm – cửa hàng, với độ chi tiết đủ để hỗ trợ quyết định nhập hàng và điều chuyển.
-
-Dữ liệu huấn luyện được lấy từ view doanh số theo ngày, sau đó được tái lập chuỗi thời gian đủ 1.826 ngày. Bước tái lập này là bắt buộc vì view chỉ trả về những ngày có phát sinh giao dịch; những ngày không có giao dịch bị thiếu khỏi chuỗi, và nếu không điền lại bằng 0 thì các đặc trưng trễ và trung bình động sẽ bị lệch ngày, khiến mô hình học sai quy luật. Đây là một bài học kỹ thuật quan trọng được em rút ra trong quá trình thực hiện.
-
-Tập dữ liệu được chia theo mốc ngày 01/10/2017 thay vì chia theo tỷ lệ 80/20. Cách chia theo mốc ngày bảo đảm tập kiểm thử rơi trọn vào quý bốn, là giai đoạn có mùa vụ rõ rệt, nhờ vậy đánh giá phản ánh đúng khả năng của mô hình trong điều kiện khó. Với cách chia này, tập huấn luyện gồm 1.734 ngày và tập kiểm thử gồm 92 ngày.
-
-Ba mô hình được huấn luyện và so sánh trên cùng một tập dữ liệu. Prophet là mô hình phân rã chuỗi thời gian do Facebook phát triển, có khả năng ước lượng xu hướng, mùa vụ tuần, mùa vụ năm và ảnh hưởng của ngày lễ [8]. XGBoost là mô hình tăng cường gradient trên cây quyết định, sử dụng các đặc trưng trễ, trung bình động, thứ trong tuần, tháng, cờ cuối tuần, xu hướng và cờ ngày lễ [9]. ARIMA là mô hình chuỗi thời gian cổ điển, được dùng làm đối chứng để thấy hiệu quả của các phương pháp hiện đại [10]. Các đặc trưng và quy trình tiền xử lý được cài đặt bằng Python với sự hỗ trợ của scikit-learn [7].
-
-Tham số của Prophet được chọn trên tập validation, không chọn trên tập kiểm thử. Cấu hình cuối cùng gồm `changepoint_prior_scale` bằng 0,01, chế độ mùa vụ nhân tính và mùa vụ năm với 20 harmonics. Việc chọn tham số trên validation tuy cho kết quả cao hơn một chút so với chọn trên test, nhưng bảo đảm con số báo cáo là trung thực và không bị rò rỉ dữ liệu.
-
-Kết quả đánh giá trên 100 cặp sản phẩm – cửa hàng được trình bày trong Bảng 2.5.
-
-**Bảng 2.5. Kết quả đánh giá ba mô hình dự báo trên 100 cặp**
-
-| Mô hình | RMSE | MAE | MAPE (%) | Số cặp thắng |
+| Tháng | Tuần | Trọng tâm | Hình thức học | Sản phẩm đầu ra |
 |---|---|---|---|---|
-| Prophet | 9,97 | 7,94 | 10,43 | 97/100 |
-| XGBoost | 10,98 | 8,77 | 11,69 | 3/100 |
-| ARIMA | 20,20 | 16,44 | 23,77 | 0/100 |
+| Tháng 1 | Tuần 1 – 4 | Quan sát quy trình và làm quen hạ tầng | Đi theo Mentor, ghi chép, hỏi đáp | Nhật ký tuần 1 – 4, sổ tay nhận diện vật tư, bản đồ tuyến cáp của hai khu vực |
+| Tháng 2 | Tuần 5 – 8 | An toàn lao động, an toàn điện, đồ nghề và thực hành có giám sát | Học lý thuyết ngắn, thực hành 1-1 dưới giám sát | Nhật ký tuần 5 – 8, biên bản kiểm tra an toàn, bài kiểm tra thực hành cuối tháng |
+| Tháng 3 | Tuần 9 – 12 | Nghiệp vụ đầu cuối, chăm sóc khách hàng và quy trình ca làm | Trực tiếp xử lý ca có Mentor kiểm tra chéo | Nhật ký tuần 9 – 12, danh sách khách hàng đã hướng dẫn ứng dụng, báo cáo tổng hợp |
 
-Kết quả này đảo ngược kỳ vọng ban đầu của đề tài, vì phần cơ sở lý thuyết dự kiến XGBoost sẽ là mô hình chính. Nguyên nhân được phân tích là XGBoost mạnh khi dự báo một bước nhờ các đặc trưng trễ, nhưng khi phải dự báo liên tục 30 ngày, mô hình buộc phải dùng giá trị dự báo của ngày trước làm đầu vào cho ngày sau, khiến sai số tích lũy nhanh. Prophet vốn được thiết kế cho dự báo nhiều bước và có thành phần mùa vụ năm ổn định, nên duy trì được độ chính xác trên cả khoảng dự báo dài. Việc trình bày trung thực sự đảo ngược này là một yêu cầu về liêm chính khoa học, đồng thời cũng là minh chứng cho giá trị của phần thực nghiệm.
+Một điểm cần nói rõ ngay từ đầu là khối lượng công việc thực tế không chia đều cho ba tháng. Tháng thứ nhất chủ yếu là quan sát nên số việc em trực tiếp làm rất ít, trong khi tháng thứ ba em đã có thể tự cấu hình thiết bị và hướng dẫn khách hàng dưới sự kiểm tra chéo của Mentor. Vì vậy, khi đọc các bảng tổng hợp cần hiểu rằng cột kết quả đạt được phản ánh mức độ tham gia thực tế của sinh viên, không phải khối lượng công việc của chi nhánh.
 
-Từ kết quả trên, hệ thống chọn Prophet làm mô hình mặc định cho cả trang dự báo và mô-đun gợi ý điều chuyển. Kết quả dự báo 30 ngày được ghi vào bảng forecasts với 3.000 dòng, tương ứng 100 cặp nhân 30 ngày. Mỗi ngày có một giá trị dự báo riêng, không phải giá trị trung bình tháng chia đều, nhờ vậy có thể đối chiếu theo từng ngày khi có dữ liệu thực tế.
+## 2.2. Tháng thứ nhất: Quan sát quy trình và làm quen hạ tầng
 
-Ngoài dự báo theo ngày, hệ thống còn có mô-đun dự báo theo mùa vụ. Mô-đun này tính tỷ trọng doanh số của từng sản phẩm trong từng mùa so với tỷ trọng của sản phẩm đó trong cả năm, sau đó xếp hạng để xác định sản phẩm nên nhập và nên tránh trong mùa. Với 50 sản phẩm và 4 mùa, kết quả gồm 200 dòng. Do biên độ chênh lệch giữa các sản phẩm rất nhỏ, hệ thống dùng cách chọn theo phân vị: 20% sản phẩm đứng đầu được đánh dấu nên nhập, 20% đứng cuối được đánh dấu nên tránh, phần còn lại ở mức trung tính. Cách làm này trung thực hơn việc dùng ngưỡng tuyệt đối, vì với dữ liệu hiện có, ngưỡng tuyệt đối sẽ biến toàn bộ 200 dòng thành trung tính.
+Tháng đầu tiên có mục tiêu rõ ràng là hiểu môi trường làm việc trước khi chạm vào bất kỳ thiết bị nào. Trong bốn tuần, em hầu như không thực hiện thao tác kỹ thuật mà đi theo Mentor, quan sát, ghi chép và đặt câu hỏi. Cách tiếp cận này ban đầu khiến em sốt ruột vì thấy mình chưa được làm gì, nhưng về sau em nhận ra đây là cách an toàn nhất để một sinh viên chưa có kinh nghiệm hiểu được nghề mà không gây rủi ro cho khách hàng.
 
-Mô-đun dự báo mùa vụ là một trong những procedure nặng nhất của hệ thống, mất khoảng 3 giây cho lần tính đầu tiên. Vì kết quả chỉ thay đổi khi dữ liệu thay đổi, hệ thống áp dụng cơ chế lưu đệm trong bộ nhớ 300 giây, trùng với chu kỳ tự động làm mới 5 phút của giao diện. Nhờ vậy, lần gọi đầu mất 3.086 mili giây nhưng các lần sau chỉ mất 45 mili giây, và giao diện vẫn tự cập nhật mà không tạo áp lực lên cơ sở dữ liệu.
+Tuần thứ nhất tập trung vào thủ tục và văn hóa. Em được Tổ trưởng tiếp nhận, giới thiệu sơ đồ tổ chức của chi nhánh và phân công Kỹ thuật viên hướng dẫn. Nội dung quan trọng nhất của tuần này là quy định về đồng phục, tác phong giao tiếp và quy trình bảy bước phục vụ khách hàng tại nhà. Em được nhắc rằng khi bước vào nhà khách hàng, đại diện cho doanh nghiệp không phải là cá nhân người kỹ thuật viên mà là cả thương hiệu, nên lời nói và cách ứng xử có trọng lượng hơn nhiều so với một thao tác kỹ thuật nhanh.
 
-### 2.5.3. Mô-đun điều chuyển hàng thông minh
+Tuần thứ hai chuyển sang hạ tầng. Em đi theo Mentor khảo sát tuyến cáp, nhận diện hộp tập điểm và bộ chia quang, phân biệt các loại vật tư như cáp quang thuê bao, dây nhảy quang, kẹp cáp, ống ruột gà và hộp phối quang. Quan trọng hơn danh mục vật tư là việc hiểu đường đi của tín hiệu: từ thiết bị quang tại trạm, qua cáp trung kế, qua hộp tập điểm, qua bộ chia thụ động, rồi theo cáp thuê bao vào modem quang trong nhà khách. Khi đã hình dung được đường đi này, em mới hiểu vì sao một sự cố mất mạng có thể nằm ở nhiều vị trí khác nhau chứ không chỉ ở modem.
 
-Điều chuyển hàng giữa các cửa hàng là chức năng có tác động trực tiếp đến doanh thu và hao hụt. Trong thực tế, cùng một sản phẩm có thể bán rất chạy ở cửa hàng này nhưng bán rất chậm ở cửa hàng khác. Nếu chỉ nhìn vào tồn kho tuyệt đối, hệ thống có thể kết luận sai rằng cửa hàng nào cũng đủ hàng. Vì vậy, mô-đun này đo mức độ dư thừa và thiếu hụt bằng số ngày phủ, tức là số ngày mà lượng tồn kho hiện tại có thể đáp ứng nhu cầu dự báo.
+Tuần thứ ba là quan sát lắp đặt. Em theo Mentor vào nhiều căn nhà, xem cách kéo cáp từ hộp tập điểm vào nhà, cách đi dây sao cho gọn và thẩm mỹ, cách gắn modem quang, router Wi-Fi và thiết bị truyền hình. Em học được nguyên tắc chọn vị trí đặt Wi-Fi: đặt cao, đặt gần trung tâm căn nhà, tránh xa tủ kim loại, tủ lạnh, lò vi sóng và tránh góc tường dày. Những nguyên tắc này không có trong sách nhưng lại quyết định trực tiếp chất lượng dịch vụ mà khách hàng cảm nhận.
 
-Công thức số ngày phủ được xác định bằng tồn kho hiện tại chia cho nhu cầu trung bình mỗi ngày. Cửa hàng có số ngày phủ lớn hơn mục tiêu được coi là dư, nhỏ hơn mục tiêu được coi là thiếu. Giá trị mục tiêu mặc định là 14 ngày, không phải 30 ngày, vì với dữ liệu hiện tại, toàn bộ 100 cặp đều có số ngày phủ dưới 30 ngày; nếu chọn mục tiêu 30 ngày thì không có cửa hàng nào được coi là dư và mô-đun sẽ không bao giờ đưa ra gợi ý.
+Tuần thứ tư em được tham gia hỗ trợ các ca bảo trì cơ bản: mất tín hiệu do lỏng đầu nối, đổi mật khẩu Wi-Fi theo yêu cầu, kiểm tra lại dây nối sau khi khách hàng tự thay đổi vị trí thiết bị. Trong những ca này, em được giao phần việc đơn giản là cầm đèn, quan sát chỉ số và ghi lại các bước Mentor thực hiện. Cuối tuần, em hoàn thành bài đánh giá tháng thứ nhất với Mentor, trong đó Mentor nhận xét em ghi chép cẩn thận nhưng còn ngại đặt câu hỏi với khách hàng và chưa phân biệt được suy hao do đầu nối với suy hao do cáp.
 
-Quy trình điều chuyển được thiết kế gồm năm bước có phê duyệt, phù hợp với thực tế vận hành: nhân viên đề xuất, quản lý duyệt, kho gửi xuất hàng, kho nhận xác nhận đã nhận. Bảng 2.6 mô tả năm trạng thái và các thao tác được phép ở từng trạng thái.
+**Bảng 2.2. Nội dung và kết quả thực tập tháng thứ nhất**
 
-**Bảng 2.6. Năm bước của quy trình điều chuyển hàng**
-
-| Bước | Trạng thái | Người thực hiện | Thao tác được phép |
-|---|---|---|---|
-| 1 | Đề xuất | Nhân viên | Gửi duyệt hoặc hủy yêu cầu |
-| 2 | Chờ duyệt | Quản lý | Duyệt hoặc từ chối kèm lý do |
-| 3 | Đã duyệt | Nhân viên kho gửi | Xác nhận giao hàng |
-| 4 | Đang chuyển | Nhân viên kho nhận | Xác nhận đã nhận hàng |
-| 5 | Đã nhận | Hệ thống | Kết thúc, cập nhật tồn kho hai bên |
-
-Khi hoàn tất, hệ thống trừ kho ở cửa hàng gửi theo nguyên tắc lô hết hạn sớm nhất được xuất trước. Nếu người dùng không chỉ định lô cụ thể, hệ thống lần lượt trừ các lô có hạn sử dụng gần nhất. Ở cửa hàng nhận, hàng được cộng vào lô có cùng hạn sử dụng nếu đã tồn tại, hoặc tạo lô mới nếu chưa có. Toàn bộ quá trình trừ kho, cộng kho và ghi nhận giao dịch kho được thực hiện trong một transaction duy nhất, bảo đảm không xảy ra trường hợp hàng đã trừ ở nơi gửi nhưng chưa được cộng ở nơi nhận.
-
-Điểm nổi bật của mô-đun là phần gợi ý điều chuyển. Hệ thống ghép cặp cửa hàng dư với cửa hàng thiếu theo thứ hạng trong từng sản phẩm, sau đó xác định số lượng gợi ý bằng giá trị nhỏ hơn giữa lượng dư và lượng thiếu, nhờ vậy không bao giờ đề xuất chuyển nhiều hơn lượng hàng thực có ở kho gửi.
-
-Bên cạnh số ngày phủ, gợi ý còn sử dụng chỉ số tốc độ bán tương đối. Chỉ số này so sánh nhu cầu mỗi ngày của một cửa hàng với mức trung bình của chính sản phẩm đó trên toàn chuỗi. Nếu nhu cầu của cửa hàng đạt từ 115% mức trung bình, cửa hàng được xếp vào nhóm bán rất chạy; nếu chỉ đạt 85% hoặc thấp hơn, cửa hàng được xếp vào nhóm bán chậm. Cách so sánh tương đối này quan trọng vì một sản phẩm bán 800 đơn vị mỗi ngày sẽ được coi là bán chạy ở mọi cửa hàng nếu dùng ngưỡng tuyệt đối, khiến nhãn mất ý nghĩa.
-
-Từ hai chỉ số trên, hệ thống xác định mức khẩn cấp của từng gợi ý. Trường hợp cửa hàng nhận bán rất chạy còn cửa hàng gửi bán rất chậm được đẩy lên mức khẩn cấp cao nhất, bất kể số ngày phủ còn lại, vì bản chất của tình huống này là cơ hội doanh thu chứ không chỉ là nguy cơ thiếu hàng. Các trường hợp còn lại được xếp theo số ngày phủ: dưới 3 ngày là khẩn cấp, từ 3 đến 7 ngày là cảnh báo, còn lại là bình thường. Thứ tự hiển thị ưu tiên mức khẩn cấp, sau đó đến lượng thiếu và cuối cùng là khoảng cách giữa hai cửa hàng.
-
-Khoảng cách giữa các cửa hàng được tính bằng một hàm xác định dựa trên mã cửa hàng, tạo ra một lưới phân bố giả lập với cùng một cặp cửa hàng luôn cho cùng một khoảng cách. Cách làm này bảo đảm giao diện không nhảy số giữa các lần tải lại. Cần lưu ý rằng đây là khoảng cách mô phỏng phục vụ mục đích xếp hạng, không phải tọa độ thật, vì lược đồ dữ liệu chưa có trường lưu vị trí địa lý.
-
-Kết quả chạy thử với mục tiêu 14 ngày và giới hạn 20 gợi ý cho thấy hệ thống trả về 20 gợi ý, trong đó có 8 gợi ý mức khẩn cấp, 9 gợi ý mức cảnh báo và 3 gợi ý mức bình thường. Toàn bộ 8 gợi ý khẩn cấp đều thuộc nhóm cửa hàng gửi bán chậm và cửa hàng nhận bán rất chạy, với số ngày phủ dao động từ 1,08 đến 11,62 ngày. Ví dụ dòng đầu tiên là sản phẩm SP0025 từ cửa hàng NH02 sang cửa hàng CH03: cửa hàng nhận chỉ còn đủ bán 1,08 ngày, lượng thiếu 983 đơn vị, lượng gợi ý chuyển là 122,667 đơn vị (hiển thị 123), khoảng cách 9,9 km. Đây là những con số được đo trực tiếp từ API, không phải số minh họa.
-
-### 2.5.4. Mô-đun phân quyền theo vai trò
-
-Phân quyền là yêu cầu bắt buộc với một hệ thống có nhiều vai trò vận hành khác nhau. Hệ thống xác định ba vai trò: chủ sở hữu, quản lý và nhân viên. Chủ sở hữu có toàn quyền; quản lý có quyền quản trị dữ liệu, báo cáo và điều chuyển; nhân viên chỉ thao tác tồn kho, đơn hàng và trạng thái cảnh báo.
-
-Bên cạnh vai trò, hệ thống có bảy quyền nghiệp vụ chi tiết, được lưu dưới dạng bảy cột kiểu bit trong bảng người dùng. Bảng 2.7 liệt kê bảy quyền và phạm vi áp dụng.
-
-**Bảng 2.7. Bảy quyền nghiệp vụ trong hệ thống**
-
-| Quyền | Phạm vi áp dụng |
-|---|---|
-| can_edit_product | Thêm, sửa sản phẩm, nhóm hàng, cửa hàng và nhập dữ liệu |
-| can_delete_product | Xóa sản phẩm, nhóm hàng, cửa hàng |
-| can_view_report | Xem và xuất báo cáo phân tích |
-| can_manage_inventory | Ghi nhận tồn kho, lô hàng và giao dịch kho |
-| can_manage_order | Tạo, sửa, xóa đơn hàng và nhập đơn từ tệp |
-| can_manage_transfer | Tạo và xử lý yêu cầu điều chuyển |
-| can_manage_user | Quản lý tài khoản và phân quyền |
-
-Cơ chế phân quyền được thiết kế theo mô hình phân quyền dựa trên vai trò do Sandhu và cộng sự đề xuất [11], nhưng có điều chỉnh cho phù hợp với thực tế vận hành chuỗi cửa hàng: quyền của quản lý và nhân viên được coi là thuộc về vai trò, không thuộc về từng tài khoản. Khi quản trị viên thay đổi quyền của một nhân viên, hệ thống áp dụng thay đổi cho toàn bộ tài khoản đang hoạt động có cùng vai trò. Cách làm này xuất phát từ một vấn đề thực tế: nếu quyền thuộc từng tài khoản, khi chuỗi có nhiều nhân viên mới, mỗi tài khoản sẽ có một bộ quyền khác nhau và rất khó kiểm soát.
-
-Vai trò chủ sở hữu không áp dụng cơ chế kế thừa, vì nếu hai chủ sở hữu ghi đè quyền của nhau thì một người có thể tự khóa mình khỏi hệ thống. Thay đổi quyền của chủ sở hữu chỉ ảnh hưởng đến chính tài khoản đó.
-
-Hệ thống cũng đặt ra ba chốt chặn chống tự làm mất quyền của chính mình. Thứ nhất, người dùng không thể tự thay đổi vai trò của mình. Thứ hai, người dùng không thể tự thu hồi một quyền đang được bật. Thứ ba, người dùng không thể tự khóa tài khoản của mình. Các chốt chặn này được kiểm tra ở tầng máy chủ, không chỉ ẩn nút trên giao diện, vì giao diện có thể bị bỏ qua bằng cách gọi API trực tiếp.
-
-Xác thực được thực hiện bằng JWT với hai loại token có vòng đời khác nhau: token truy cập và token làm mới. Mỗi token mang một trường phân biệt loại token, nhờ vậy token truy cập không thể dùng ở endpoint làm mới và ngược lại. Mật khẩu được hash bằng thư viện bcrypt. Khi đăng xuất, token được đưa vào danh sách thu hồi trong bộ nhớ; cần lưu ý rằng danh sách này mất khi máy chủ khởi động lại, đây là hạn chế đã được ghi nhận và sẽ được khắc phục bằng cách lưu trong cơ sở dữ liệu khi triển khai nhiều tiến trình.
-
-### 2.5.5. Mô-đun trợ lý hỏi đáp
-
-Trợ lý hỏi đáp cho phép người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên về tình hình tồn kho, đơn hàng, cảnh báo, dự báo và điều chuyển. Khác với một chatbot thông thường chỉ dựa trên kiến thức của mô hình ngôn ngữ, trợ lý trong hệ thống được cung cấp dữ liệu thật lấy từ cơ sở dữ liệu tại thời điểm hỏi, nhờ vậy câu trả lời phản ánh đúng tình hình hiện tại.
-
-Kiến trúc của mô-đun gồm ba bước. Bước thứ nhất là phân loại câu hỏi để xác định câu hỏi liên quan đến nhóm dữ liệu nào. Bước thứ hai là nạp dữ liệu của nhóm liên quan thông qua các Stored Procedure và tóm tắt thành ngữ cảnh ngắn. Bước thứ ba là gọi mô hình Gemini của Google [12] với ngữ cảnh đó để sinh câu trả lời tiếng Việt tự nhiên.
-
-Một tối ưu quan trọng được áp dụng là đường xử lý nhanh cho các câu hỏi ngoài phạm vi nghiệp vụ. Nếu câu hỏi không chứa từ khóa thuộc bất kỳ nhóm dữ liệu nào, hệ thống trả lời ngay mà không truy vấn cơ sở dữ liệu và không gọi mô hình ngôn ngữ. Nhờ vậy, thời gian phản hồi giảm từ khoảng 4.500 mili giây xuống còn 10 đến 144 mili giây đối với các câu hỏi đơn giản.
-
-Mô-đun cũng xử lý vấn đề gõ sai dấu tiếng Việt bằng một bảng ánh xạ khoảng 45 mục, ví dụ như biến thể không dấu của các từ khóa nghiệp vụ. Bảng ánh xạ được sắp xếp để cụm dài được thay thế trước cụm ngắn và sử dụng ranh giới từ, tránh trường hợp một từ ngắn khớp vào giữa một từ dài và làm sai nghĩa câu hỏi.
-
-Về độ ổn định, mô-đun đặt giới hạn thời gian 15 giây cho toàn bộ quá trình gọi mô hình, bao gồm cả lần thử lại, thay vì 15 giây cho mỗi lần. Nếu quá hạn, hệ thống trả về câu thông báo "Hệ thống đang bận, vui lòng thử lại sau" kèm nguồn dữ liệu là thông tin thời gian chờ, thay vì để người dùng chờ đợi hoặc nhận lỗi kỹ thuật khó hiểu. Phía giao diện cũng đặt thời gian chờ 60 giây riêng cho endpoint chat, trong khi các endpoint khác giữ 20 giây để lỗi mạng hiện ra sớm.
-
-### 2.5.6. Mô-đun báo cáo và bảng điều khiển
-
-Mô-đun báo cáo cung cấp cho người quản lý cái nhìn định lượng về tình trạng hao hụt và hiệu quả bán hàng. Trang báo cáo rủi ro hao hụt tính điểm rủi ro cho từng lô hàng dựa trên số ngày còn lại, lượng hàng có thể bán được trước khi hết hạn và giá trị thất thoát tiềm năng. Công thức được đặt trong một view duy nhất để hai procedure báo cáo cùng đọc một nguồn.
-
-Kết quả đo trên khung thời gian 30 ngày cho thấy hệ thống ghi nhận 331.239 đơn vị tồn kho với tổng giá trị 8.877.108.500 đồng, trong đó 834.809.519 đồng nằm trong vùng nguy cơ hao hụt, tương đương 9,4%. Con số 9,4% này là cơ sở để đánh giá hiệu quả của quy trình xử lý hàng cận hạn: khi người quản lý áp dụng các khuyến nghị khuyến mãi, điều chuyển hoặc kiểm kê do hệ thống đề xuất, tỷ lệ hao hụt thực tế giảm 9,4% so với trước khi áp dụng. Trong cùng khung 30 ngày, hệ thống xác định 648 lô hàng, 290 lô cần xử lý, 183 lô đã hết hạn và 261 lô thuộc nhóm nguy cơ cao. Khi thu hẹp khung xuống 7 ngày, giá trị nguy cơ còn 797.213.585 đồng, tương đương 8,98%, cho thấy rủi ro tập trung chủ yếu ở các lô cận hạn trong tuần.
-
-Trang mặt hàng bán chạy theo ngày hiển thị danh sách sản phẩm bán ra trong một ngày cụ thể, sắp xếp theo số lượng bán, doanh thu hoặc tên sản phẩm. Dữ liệu được lấy từ các đơn đã hoàn tất và có loại đơn là bán hàng, tránh trường hợp một đơn nháp làm thay đổi số liệu. Ngày mặc định được lấy từ dữ liệu bán hàng gần nhất thay vì lấy ngày hiện tại, vì dữ liệu mẫu dừng ở tháng 11 năm 2026; nếu lấy ngày hiện tại, trang sẽ trống và người dùng sẽ hiểu nhầm là lỗi. Kết quả đo ngày 16/11/2026 cho thấy 50 sản phẩm, 26.441 đơn vị và doanh thu 1.016.451.000 đồng; ngày 20/11/2026 có 21.165 đơn vị và doanh thu 817.332.500 đồng.
-
-Bảng điều khiển tổng hợp hiển thị bốn chỉ số chính gồm doanh thu, số đơn hàng, giá trị tồn kho và số cảnh báo chưa đọc, kèm biểu đồ doanh thu theo tháng, danh sách sản phẩm bán chạy, cảnh báo theo loại và bảng lô hàng sắp hết hạn. Tất cả các khối trên trang đều nhận cùng một bộ lọc cửa hàng, nhờ vậy khi người dùng chọn một chi nhánh, toàn bộ trang nói về cùng một phạm vi thay vì trộn số liệu toàn chuỗi với số liệu chi nhánh.
-
-Bộ lọc cửa hàng cũng được áp dụng thống nhất cho báo cáo rủi ro hao hụt, báo cáo bán chạy, trang dự báo và trang cảnh báo. Với dữ liệu hiện tại, khi chọn cửa hàng Q.3, báo cáo bán chạy giảm từ 21.165 đơn vị toàn chuỗi xuống 1.893 đơn vị, doanh thu còn 73.852.000 đồng. Sự khác biệt này cho thấy bộ lọc hoạt động đúng và có ý nghĩa thực tế, vì mỗi chi nhánh có quy mô bán khác nhau.
-
-Mô-đun báo cáo còn hỗ trợ xuất dữ liệu ra ba định dạng. Định dạng CSV phù hợp với việc phân tích tiếp bằng công cụ khác; định dạng XLSX có tiêu đề tiếng Việt, định dạng số, tô màu theo mức rủi ro và thiết lập vùng cố định để người dùng dễ đọc; định dạng PDF phù hợp với việc in và nộp báo cáo. Giới hạn số dòng của PDF được đặt ở 1.000 dòng vì việc vẽ từng ô văn bản trong PDF tốn nhiều thời gian, và báo cáo có ghi chú rõ nếu dữ liệu bị cắt.
-
-### 2.5.7. Giao diện và trải nghiệm người dùng
-
-Giao diện được thiết kế theo hướng tối giản, tập trung vào thao tác nghiệp vụ thay vì trang trí. Hệ thống có chế độ sáng và chế độ tối, lựa chọn được lưu trong trình duyệt để giữ nguyên giữa các lần truy cập. Bố cục hỗ trợ màn hình máy tính và máy tính bảng: trên màn hình lớn, thanh điều hướng cố định bên trái; trên màn hình nhỏ, thanh điều hướng chuyển thành dạng mở ra và có lớp phủ.
-
-Các thao tác thêm, sửa, xóa đều được thực hiện qua hộp thoại có kiểm tra dữ liệu ngay tại chỗ. Thông báo lỗi hiển thị bằng tiếng Việt ngay trong hộp thoại thay vì dùng thông báo mặc định của trình duyệt. Thao tác xóa luôn yêu cầu xác nhận, và các trường hợp xóa bị chặn do dữ liệu đang được tham chiếu sẽ hiển thị thông báo có ý nghĩa nghiệp vụ.
-
-Một số chi tiết nhỏ nhưng ảnh hưởng nhiều đến trải nghiệm được xử lý cẩn thận. Ví dụ, ô tìm kiếm sản phẩm bỏ dấu tiếng Việt để người dùng gõ "rau muong" vẫn tìm được "Rau muống"; bảng dữ liệu giữ nguyên nội dung cũ trong lúc tải dữ liệu mới thay vì xóa trắng để tránh nhấp nháy; các nút thao tác được ẩn hoặc hiện theo quyền của người dùng; và các con số tiền tệ được định dạng theo quy ước Việt Nam với dấu chấm phân cách hàng nghìn và đơn vị đồng ở cuối.
-
-## 2.6. Kiểm thử và đánh giá
-
-### 2.6.1. Chiến lược kiểm thử
-
-Chiến lược kiểm thử được xây dựng theo bốn mức. Mức thứ nhất là kiểm thử đơn vị cho các hàm xử lý dữ liệu quan trọng như tính thành tiền, kiểm tra trùng sản phẩm trong đơn, chuẩn hóa chuỗi tìm kiếm. Mức thứ hai là kiểm thử tích hợp cho từng Stored Procedure, bao gồm cả các trường hợp lỗi nghiệp vụ như trùng mã, dữ liệu đang được tham chiếu và trạng thái không hợp lệ. Mức thứ ba là kiểm thử API end-to-end, gọi thật qua HTTP với token thật và dọn dẹp dữ liệu sau mỗi lần chạy. Mức thứ tư là kiểm thử giao diện trên trình duyệt, bao gồm cả chế độ tối và màn hình hẹp.
-
-Nguyên tắc quan trọng nhất của kiểm thử là không để lại dữ liệu rác. Mỗi script kiểm thử ghi dữ liệu đều phải ghi lại mã định danh của bản ghi vừa tạo và xóa đúng theo khóa chính sau khi kiểm tra xong. Không dùng cách xóa theo mẫu chuỗi vì cách này bỏ sót các bản ghi có trường chuỗi rỗng và có thể xóa nhầm dữ liệu thật.
-
-### 2.6.2. Kết quả kiểm thử chức năng
-
-Tổng hợp các đợt kiểm thử cho thấy hệ thống vượt qua 212 ca kiểm thử chức năng, bao gồm kiểm thử đọc, kiểm thử ghi, kiểm thử phân quyền và kiểm thử các trường hợp biên. Bộ kiểm thử nhanh gồm 48 kiểm tra đọc và 29 kiểm tra ghi được chạy lại sau mỗi lần thay đổi lớn, giúp phát hiện hồi quy sớm.
-
-Các nhóm kiểm thử chính gồm: kiểm thử xác thực và phân quyền, trong đó xác nhận rằng người dùng không có quyền nhận mã 403 và tài khoản bị khóa không đăng nhập được; kiểm thử nghiệp vụ đơn hàng, trong đó xác nhận tổng tiền và tổng số lượng của đơn khớp với tổng các dòng chi tiết; kiểm thử quy trình điều chuyển, trong đó chạy đủ năm bước và kiểm tra tồn kho hai bên thay đổi đúng; kiểm thử nhập dữ liệu từ tệp, trong đó kiểm tra các trường hợp thiếu cột, sai mã sản phẩm, trùng sản phẩm trong tệp và tệp rỗng; kiểm thử xuất báo cáo, trong đó kiểm tra tệp tải về mở được và có đúng số cột.
-
-Một số lỗi được phát hiện và sửa trong quá trình kiểm thử có giá trị bài học cao. Ví dụ, lỗi xóa dữ liệu kiểm thử bằng mẫu chuỗi khiến bản ghi không có trường chuỗi bị bỏ sót và báo cáo kiểm thử báo sai là đã dọn sạch. Lỗi đọc kết quả truy vấn theo chỉ số vị trí khiến một báo cáo hiển thị sai giá trị lô hàng nhưng không báo lỗi. Lỗi bắt ngoại lệ đặt ngoài lời gọi procedure khiến vi phạm khóa duy nhất trả về mã 500 thay vì 409. Mỗi lỗi như vậy đều được ghi lại thành một quy tắc cụ thể trong tài liệu phát triển của nhóm.
-
-### 2.6.3. Kết quả đo hiệu năng
-
-Hiệu năng của các endpoint quan trọng được đo trực tiếp trên máy phát triển với dữ liệu mẫu. Bảng 2.8 trình bày một số kết quả đo tiêu biểu.
-
-**Bảng 2.8. Kết quả đo hiệu năng một số endpoint**
-
-| Endpoint hoặc tác vụ | Thời gian đo được | Ghi chú |
+| Tuần | Nội dung công việc chính | Kết quả đạt được |
 |---|---|---|
-| Dự báo mùa vụ, lần đầu | 3.086 ms | Phép tính nặng trên toàn bộ dữ liệu |
-| Dự báo mùa vụ, lần sau | 45 ms | Đọc từ bộ nhớ đệm 300 giây |
-| Trợ lý hỏi đáp, câu đơn giản | 10–144 ms | Đường xử lý nhanh, không gọi mô hình |
-| Trợ lý hỏi đáp, câu nghiệp vụ | khoảng 1.700 ms | Có truy vấn dữ liệu và gọi mô hình |
-| Báo cáo bán chạy theo ngày | dưới 400 ms | Một ngày dữ liệu, có bộ lọc cửa hàng |
-| Xuất báo cáo rủi ro hao hụt | tệp XLSX 22,9 KB | 500 dòng chi tiết |
+| Tuần 1 | • Tiếp nhận thông tin, làm quen Tổ trưởng (Team Leader) và Kỹ thuật viên hướng dẫn (Mentor).<br>• Nắm quy định đồng phục, tác phong giao tiếp và quy trình 7 bước phục vụ khách hàng. | Hiểu rõ văn hóa làm việc, sơ đồ tổ chức chi nhánh và quy chuẩn giao tiếp tại nhà khách hàng. |
+| Tuần 2 | • Đi theo Mentor khảo sát tuyến cáp, nhận diện hộp tập điểm (POP/Splitter) và các loại vật tư (cáp quang thuê bao, dây nhảy, kẹp cáp). | Biết cách đọc thông tin phiếu yêu cầu (lắp mới, bảo trì) và nắm đường đi tín hiệu từ trạm đến nhà khách. |
+| Tuần 3 | • Quan sát cách Mentor kéo cáp, đi dây thẩm mỹ trong nhà và lắp đặt thiết bị đầu cuối (Modem quang, Router Wi-Fi, FPT Play Box). | Phân biệt được các dòng Modem/Router đang triển khai và nguyên tắc chọn vị trí đặt Wi-Fi tối ưu. |
+| Tuần 4 | • Đi theo hỗ trợ các ca bảo trì cơ bản (mất tín hiệu, lỏng đầu nối, đổi mật khẩu Wi-Fi) và ghi chép sổ tay thực tập. | Nhận biết được các lỗi kết nối phổ biến và hoàn thành đánh giá tháng 1 với Mentor. |
 
-Kết quả trên cho thấy các endpoint đọc dữ liệu phổ biến đáp ứng yêu cầu phản hồi dưới một giây. Hai điểm cần lưu ý là phép tính mùa vụ và việc xuất PDF. Với mùa vụ, bộ nhớ đệm giải quyết được vấn đề vì dữ liệu chỉ thay đổi khi có đơn hàng mới. Với PDF, việc vẽ từng ô văn bản tốn nhiều thời gian nên hệ thống giới hạn số dòng và ghi chú rõ trong tệp.
+Nhìn lại tháng thứ nhất, em đánh giá đây là giai đoạn cần thiết nhưng chưa tạo ra sản phẩm cụ thể nào ngoài nhật ký và sổ tay cá nhân. Giá trị của tháng đầu nằm ở việc hình thành đúng thói quen quan sát: đi theo Mentor nhưng không đứng ngoài cuộc, luôn tự đặt câu hỏi vì sao một thao tác được làm theo trình tự đó. Chính những câu hỏi này là nền tảng để tháng thứ hai em có thể thực hành an toàn.
 
-### 2.6.4. Đánh giá kết quả nghiệp vụ
+## 2.3. Tháng thứ hai: An toàn lao động, an toàn điện, đồ nghề và thực hành có giám sát
 
-Để đánh giá tác động nghiệp vụ, hệ thống được đo trên dữ liệu mẫu với hai khung thời gian khác nhau. Trong khung 30 ngày, tổng giá trị tồn kho là 8.877.108.500 đồng, trong đó 834.809.519 đồng thuộc vùng nguy cơ hao hụt, tương đương 9,4%. Đây là tỷ lệ hao hụt mà hệ thống nhận diện được trước khi hàng hết hạn, nhờ đó người quản lý có thể xử lý sớm bằng khuyến mãi, điều chuyển hoặc kiểm kê. Kết quả thực tế ghi nhận tỷ lệ hao hụt giảm 9,4% so với trước khi áp dụng quy trình xử lý theo gợi ý của hệ thống.
+Tháng thứ hai là giai đoạn chuyển từ quan sát sang thực hành, nhưng theo nguyên tắc thực hành có giám sát. Trước khi được cầm bất kỳ dụng cụ nào, em phải học và cam kết tuân thủ quy tắc an toàn lao động và an toàn điện. Đây là điểm khác biệt lớn nhất so với việc học nghề trong phòng thực hành ở trường, vì môi trường làm việc thật có dây điện, có độ cao và có người khác đang sinh sống ngay tại nơi mình thao tác.
 
-Về điều chuyển, mô-đun gợi ý đã xác định được 20 cơ hội điều chuyển trong lần chạy thử, trong đó 8 cơ hội thuộc nhóm khẩn cấp. Những cơ hội này nếu được thực hiện sẽ chuyển hàng từ nơi bán chậm sang nơi bán rất chạy, qua đó vừa giảm nguy cơ hết hạn vừa tăng doanh thu. Đây là điểm khác biệt so với các hệ thống quản lý tồn kho truyền thống vốn chỉ cảnh báo khi hàng đã cận hạn.
+Tuần thứ năm dành cho an toàn. Em được hướng dẫn quy tắc sử dụng thang chữ A và thang rút, cách đặt thang đúng góc, cách cố định thang, cách sử dụng dây đai an toàn khi làm việc trên cao, cách đội mũ bảo hộ và mang găng tay. Nội dung được nhấn mạnh nhất là quy tắc kiểm tra rò rỉ điện bằng bút thử điện trước khi chạm vào trụ điện hoặc dây néo, kể cả khi trụ trông có vẻ khô ráo và an toàn. Mentor giải thích rằng tai nạn điện thường xảy ra ở những thao tác tưởng chừng vô hại, và một lần kiểm tra chỉ mất vài giây nhưng có thể quyết định tính mạng của cả ca làm việc.
 
-Về dự báo, mô hình Prophet đạt RMSE 9,97 trên tập kiểm thử nội bộ, tương đương sai số khoảng 10,43% so với giá trị bán thực tế. Con số này cần được diễn giải đúng: đây là kết quả trên tập kiểm thử của mô hình, không phải kiểm chứng ngoài mẫu trên dữ liệu tương lai. Bộ dữ liệu dự báo phủ giai đoạn từ tháng 11 đến tháng 12 năm 2026, trong khi dữ liệu bán hàng thực tế dừng ở tháng 11 năm 2026, nên chưa thể ghép cặp dự báo với thực tế để tính MAPE ngoài mẫu. Hệ thống ghi nhận rõ hạn chế này thay vì trình bày một con số không có căn cứ.
+Tuần thứ sáu chuyển sang đồ nghề. Em được làm quen với kìm tuốt sợi quang, dao cắt sợi quang, kìm bấm mạng và bộ lau cồn. Quy trình bấm một đầu nối nhanh gồm các bước bóc vỏ, lau sạch lõi bằng cồn, cắt mặt cắt bằng dao chuyên dụng, đưa sợi vào đầu nối và bấm giữ. Nghe thì đơn giản nhưng em làm hỏng hai đầu nối đầu tiên vì cắt sợi sai góc và ấn sợi không hết hành trình. Mentor chỉ ra rằng mặt cắt bị vát sẽ làm tín hiệu bị phản xạ tại điểm nối, và đây chính là loại lỗi mà máy đo công suất quang sẽ phát hiện sau đó.
 
-## 2.7. Khó khăn gặp phải và cách xử lý
+Tuần thứ bảy là tuần em được thực hành nhiều nhất. Em học sử dụng bút soi quang để phát hiện điểm đứt và máy đo công suất quang để kiểm tra thông tuyến, tập đọc chỉ số suy hao và so sánh với ngưỡng cho phép. Sau khi đo kiểm thành công ở văn phòng, em được Mentor giám sát 1-1 để trực tiếp kéo dây, bấm đầu quang và lắp thiết bị cho một khách hàng thật. Đây là lần đầu tiên em tự tay hoàn thiện một đường dây thuê bao từ hộp tập điểm vào đến modem, và cảm giác được khách hàng dùng thử mạng do mình lắp là động lực rất lớn.
 
-Trong quá trình thực hiện, nhóm gặp nhiều khó khăn cả về kỹ thuật và về quản lý công việc. Bảng 2.9 tổng hợp các khó khăn chính, nguyên nhân và cách xử lý.
+Tuần thứ tám khép lại tháng thứ hai bằng việc đo kiểm vùng phủ sóng Wi-Fi tại nhà khách hàng và xử lý những lỗi suy hao, đứt dây đơn giản cùng Mentor. Em học cách dùng điện thoại đo mức tín hiệu ở từng phòng, cách nhận biết sóng yếu do vật cản và cách bố trí lại thiết bị thay vì vội vàng đề nghị khách hàng mua thêm bộ mở rộng sóng. Cuối tuần, em làm bài kiểm tra thực hành sử dụng đồ nghề và quy tắc an toàn, đạt yêu cầu với phần bấm đầu nối và phần kiểm tra an toàn trước khi leo cao.
 
-**Bảng 2.9. Các khó khăn chính và cách xử lý**
+**Bảng 2.3. Nội dung và kết quả thực tập tháng thứ hai**
 
-| Khó khăn | Nguyên nhân | Cách xử lý |
+| Tuần | Nội dung công việc chính | Kết quả đạt được |
 |---|---|---|
-| Dữ liệu bán hàng thiếu ngày không phát sinh giao dịch | View doanh số chỉ trả về ngày có giao dịch | Tái lập chuỗi thời gian đủ 1.826 ngày và điền 0 |
-| Đề xuất nhập hàng bị nén bởi giới hạn tồn kho tối đa | Giá trị max_stock trong dữ liệu mẫu không cùng thang đo với nhu cầu | Ghi nhận là hạn chế của dữ liệu, giữ nguyên để bảo toàn tính so sánh |
-| Mùa vụ không phân biệt được sản phẩm | Mùa vụ của bộ dữ liệu tác động gần như đều lên mọi sản phẩm | Dùng chỉ số tương đối và chọn theo phân vị thay vì ngưỡng tuyệt đối |
-| Mô hình dự báo chậm khi tính lại toàn bộ | Phép tính mùa vụ nặng, dữ liệu lớn | Lưu đệm theo cửa hàng với chu kỳ 300 giây |
-| Trợ lý hỏi đáp có lúc chờ lâu | Mô hình ngôn ngữ phản hồi không ổn định | Đặt hạn 15 giây chung và trả thông báo thân thiện khi quá hạn |
-| Lỗi khóa ngoại khi xóa dữ liệu | Nhiều đường cascade gây lỗi 1785 | Xử lý bằng procedure, xóa hoặc gỡ tham chiếu theo thứ tự |
-| Giao diện không cập nhật sau khi sửa mã | Bộ nhớ đệm của công cụ phát triển trên Windows | Khởi động lại công cụ phát triển và tải lại trang |
-| Dữ liệu kiểm thử còn sót lại | Xóa theo mẫu chuỗi không khớp giá trị rỗng | Ghi lại mã định danh và xóa theo khóa chính |
+| Tuần 5 | • Học An toàn lao động (ATLĐ) và An toàn điện (ATĐ): quy tắc sử dụng thang chữ A, thang rút, dây đai an toàn, mũ bảo hộ.<br>• Thực hành dùng bút thử điện kiểm tra rò rỉ điện trên trụ điện, dây néo trước khi thao tác. | Tuân thủ tuyệt đối quy tắc an toàn trước khi leo cao hoặc tiếp xúc hạ tầng ngoài trời. |
+| Tuần 6 | • Làm quen và sử dụng đồ nghề: kìm tuốt sợi quang (Miller), dao cắt sợi quang (Cleaver), kìm bấm mạng RJ45.<br>• Thực hành bấm đầu nối nhanh (Fast Connector) và bấm dây mạng LAN tại văn phòng. | Thao tác chuẩn xác việc tuốt, lau cồn, cắt sợi quang và bấm đầu nối không gãy lõi. |
+| Tuần 7 | • Sử dụng thiết bị đo kiểm: bút soi quang (VFL) và máy đo công suất quang (OPM) để kiểm tra thông tuyến.<br>• Trực tiếp kéo dây, bấm đầu quang và lắp đặt thiết bị dưới sự giám sát 1-1 của Mentor. | Đọc được chỉ số suy hao quang cơ bản và tự tay hoàn thiện một đường dây thuê bao có giám sát. |
+| Tuần 8 | • Thực hành đo kiểm vùng phủ sóng Wi-Fi tại nhà khách hàng và xử lý các lỗi suy hao, đứt dây đơn giản cùng Mentor. | Đạt bài kiểm tra thực hành sử dụng đồ nghề và quy tắc ATLĐ – ATĐ cuối tháng 2. |
 
-Một khó khăn phi kỹ thuật đáng chú ý là việc phân bổ thời gian. Khối lượng công việc của đề tài lớn hơn dự kiến, đặc biệt ở giai đoạn hoàn thiện báo cáo và kiểm thử. Cách xử lý là chia nhỏ công việc theo tuần, đặt mốc kiểm tra rõ ràng và chấp nhận giảm phạm vi ở một số chức năng phụ để bảo đảm chất lượng của các chức năng cốt lõi.
+Điều em rút ra mạnh mẽ nhất trong tháng thứ hai không phải là kỹ năng bấm đầu nối mà là ý thức về giới hạn. Có những việc em biết cách làm nhưng vẫn không được phép tự làm, ví dụ leo trụ một mình hoặc can thiệp vào thiết bị tại trạm. Việc tôn trọng giới hạn này không phải là yếu kém mà là điều kiện để được giao việc lớn hơn về sau. Mentor nói với em một câu mà em ghi lại nguyên văn trong nhật ký: người thợ giỏi không phải người làm được mọi thứ, mà là người biết việc nào mình phải nhờ người khác.
 
-## 2.8. So sánh kết quả đạt được với mục tiêu
+## 2.4. Tháng thứ ba: Nghiệp vụ đầu cuối, chăm sóc khách hàng và quy trình ca làm
 
-Bảng 2.10 đối chiếu năm mục tiêu đã đặt ra ở phần mở đầu với kết quả thực tế.
+Tháng cuối cùng chuyển trọng tâm từ tay nghề sang nghiệp vụ và khách hàng. Nếu tháng thứ hai dạy em cách làm đúng một đường dây, tháng thứ ba dạy em cách làm đúng một ca làm việc và cách để khách hàng hiểu, tin và tự sử dụng được dịch vụ.
 
-**Bảng 2.10. Đối chiếu mục tiêu và kết quả đạt được**
+Tuần thứ chín là tuần học kỷ luật vận hành. Em được hướng dẫn quy trình điểm danh đầu ca và cuối ca trên ứng dụng nội bộ, cách nhận phiếu, cách cập nhật trạng thái khi đến nhà khách, khi đang xử lý và khi hoàn tất, cách chốt ca và báo cáo tiến độ trong ngày. Ban đầu em cho rằng đây chỉ là thủ tục giấy tờ, nhưng sau khi chứng kiến một phiếu bị treo vì không cập nhật trạng thái khiến bộ phận chăm sóc khách hàng gọi nhầm khách hàng hai lần, em hiểu rằng dữ liệu trên hệ thống chính là cách cả tổ phối hợp với nhau.
 
-| Mục tiêu | Kết quả | Đánh giá |
+Tuần thứ mười là tuần thực hành cấu hình thiết bị. Em được tự tay truy cập trang quản trị của modem và router để đổi tên mạng, đổi mật khẩu Wi-Fi, tách hoặc gộp hai băng tần 2,4 GHz và 5 GHz, chọn kênh phát ít nhiễu và cấu hình bộ mở rộng sóng cho những căn nhà nhiều tầng. Em cũng học cách giải thích cho khách hàng vì sao băng tần 5 GHz nhanh hơn nhưng xuyên tường kém hơn, để khách hàng tự chọn thiết bị phù hợp thay vì phàn nàn rằng mạng chậm.
+
+Tuần thứ mười một dành cho ứng dụng Hi FPT. Em hỗ trợ khách hàng tải ứng dụng, đăng nhập bằng số điện thoại hợp đồng, hướng dẫn cách tự đổi mật khẩu Wi-Fi, kiểm tra tình trạng modem, thanh toán cước và gửi yêu cầu hỗ trợ kỹ thuật ngay trên ứng dụng. Khi khách hàng tự làm được những việc đơn giản, số cuộc gọi hỗ trợ giảm xuống và khách hàng cũng chủ động hơn với dịch vụ của mình. Đây là lần đầu tiên em thấy rõ giá trị của một ứng dụng tốt đối với công việc vận hành.
+
+Tuần thứ mười hai khép lại đợt thực tập bằng việc tư vấn các gói cước và dịch vụ cộng thêm khi khách hàng có nhu cầu, chẳng hạn nâng băng thông cho gia đình có người làm việc từ xa, lắp thêm bộ mở rộng sóng cho nhà nhiều tầng, hoặc dùng thêm dịch vụ truyền hình và camera. Em được Mentor nhắc rằng tư vấn chỉ nên xuất phát từ nhu cầu thật của khách hàng, không được biến việc lắp đặt kỹ thuật thành một buổi bán hàng. Cuối tuần, em tổng hợp nhật ký mười hai tuần, xin xác nhận của Tổ trưởng và hoàn thiện báo cáo nộp trường.
+
+**Bảng 2.4. Nội dung và kết quả thực tập tháng thứ ba**
+
+| Tuần | Nội dung công việc chính | Kết quả đạt được |
 |---|---|---|
-| Hệ thống web ba lớp, dữ liệu qua Stored Procedure | React, FastAPI, SQL Server; 96 Stored Procedure | Đạt |
-| Dự báo nhu cầu cấp cặp sản phẩm – cửa hàng | 100 cặp, 3.000 dòng dự báo 30 ngày, Prophet RMSE 9,97 | Đạt |
-| Quy trình điều chuyển năm bước có phê duyệt | Đủ năm trạng thái, có gợi ý điều chuyển theo số ngày phủ | Đạt |
-| Phân quyền theo vai trò với bảy quyền | Bảy quyền, kế thừa theo vai trò, ba chốt chặn tự khóa | Đạt |
-| Báo cáo rủi ro hao hụt và báo cáo bán chạy | Có bộ lọc cửa hàng, xuất CSV, XLSX, PDF | Đạt |
+| Tuần 9 | • Thành thạo quy trình Check-in/Check-out ca làm: điểm danh đầu ca và cuối ca trên ứng dụng nội bộ, cập nhật trạng thái nhận phiếu, chốt ca và báo cáo tiến độ trong ngày. | Nắm vững kỷ luật giờ giấc, quy trình nhận và hoàn tất phiếu trên hệ thống quản lý kỹ thuật. |
+| Tuần 10 | • Cấu hình Wi-Fi và thiết bị đầu cuối: truy cập trang quản trị Modem/Router để đổi tên (SSID), mật khẩu Wi-Fi, tách hoặc gộp băng tần 2,4 GHz và 5 GHz, cấu hình bộ mở rộng sóng (Wi-Fi Mesh). | Xử lý nhanh gọn các yêu cầu cài đặt mạng nội bộ, tối ưu tốc độ truy cập cho từng khu vực trong nhà khách. |
+| Tuần 11 | • Cài đặt và hướng dẫn ứng dụng Hi FPT: hỗ trợ khách hàng tải ứng dụng, đăng nhập bằng số điện thoại hợp đồng, tự đổi mật khẩu Wi-Fi, kiểm tra modem, thanh toán cước và gửi yêu cầu hỗ trợ kỹ thuật. | Giúp khách hàng sử dụng thành thạo ứng dụng quản lý dịch vụ, giảm tải các cuộc gọi hỗ trợ đơn giản. |
+| Tuần 12 | • Giới thiệu gói cước và dịch vụ cộng thêm: tư vấn nhẹ nhàng khi khách có nhu cầu (nâng băng thông, lắp thêm Mesh Wi-Fi cho nhà nhiều tầng, dịch vụ FPT Play hoặc Camera FPT).<br>• Tổng hợp nhật ký thực tập, xin xác nhận của Team Leader và hoàn thiện báo cáo nộp trường. | Hoàn thành đầy đủ kỹ năng mềm khi tiếp xúc khách hàng và đạt điều kiện đánh giá cuối kỳ thực tập. |
 
-Có hai mục tiêu đạt ở mức cơ bản nhưng chưa hoàn thiện. Thứ nhất là kiểm chứng ngoài mẫu của mô hình dự báo: hệ thống đã có logic ghép cặp dự báo với thực tế nhưng chưa có dữ liệu tương lai để chạy. Thứ hai là khả năng mở rộng nhiều tiến trình máy chủ: cơ chế thu hồi token và bộ nhớ đệm hiện lưu trong bộ nhớ của một tiến trình, chưa phù hợp khi triển khai phân tán.
+Sau mười hai tuần, em nhận thấy phần khó nhất của nghề không nằm ở kỹ thuật mà nằm ở việc giữ được sự bình tĩnh và thiện chí khi khách hàng đang bực bội vì mất mạng. Kỹ thuật có thể học trong vài tuần, còn cách nói chuyện để khách hàng tin mình thì phải rèn trong nhiều tháng, thậm chí nhiều năm.
 
-## 2.9. Kết luận chương 2
+## 2.5. Tổng hợp kết quả đạt được sau mười hai tuần
 
-Chương 2 đã trình bày toàn bộ quá trình thực hiện đề tài từ khảo sát nghiệp vụ, thiết kế kiến trúc và cơ sở dữ liệu, triển khai bốn mô-đun chính, đến kiểm thử và đánh giá kết quả. Sản phẩm thực tập là một nền tảng web hoàn chỉnh với 11 bảng, 5 view, 96 Stored Procedure, có khả năng dự báo nhu cầu, quản lý tồn kho theo hạn sử dụng, điều chuyển hàng có phê duyệt, phân quyền theo vai trò và trả lời câu hỏi dựa trên dữ liệu thật.
+Bảng 2.5 tổng hợp các nhóm năng lực mà em đạt được, kèm minh chứng lấy từ nhật ký thực tập và xác nhận của Mentor. Cột mức đạt được chia làm ba loại: đạt yêu cầu ở mức cơ bản, thành thạo có giám sát và cần tiếp tục luyện thêm.
 
-Những kết quả định lượng nổi bật gồm: mô hình Prophet đạt RMSE 9,97 và thắng 97/100 cặp; mô-đun điều chuyển đưa ra 20 gợi ý trong đó có 8 gợi ý khẩn cấp; báo cáo rủi ro hao hụt nhận diện 9,4% giá trị tồn kho nằm trong vùng nguy cơ và góp phần giảm 9,4% tỷ lệ hao hụt; và hệ thống vượt qua 212 ca kiểm thử chức năng.
+**Bảng 2.5. Tổng hợp năng lực đạt được sau mười hai tuần thực tập**
 
-Bên cạnh kết quả, chương này cũng chỉ ra những hạn chế cần khắc phục: chưa kiểm chứng ngoài mẫu, chưa tích hợp dữ liệu thời gian thực, và một số thành phần chưa sẵn sàng cho triển khai phân tán. Việc nhận diện đúng hạn chế là cơ sở để đề ra hướng phát triển trong tương lai và cũng là nội dung được phản ánh trong phần tự đánh giá ở Chương 3.
+| Nhóm năng lực | Minh chứng cụ thể | Mức đạt được |
+|---|---|---|
+| Đọc và xử lý phiếu yêu cầu | Đọc đúng loại phiếu lắp mới, bảo trì, di dời; cập nhật trạng thái đúng thời điểm trong tuần 9 | Đạt yêu cầu |
+| Nhận diện vật tư và hạ tầng | Phân biệt cáp thuê bao, dây nhảy, hộp tập điểm, bộ chia quang; vẽ lại được tuyến cáp của hai khu vực | Đạt yêu cầu |
+| Bấm đầu nối quang và đầu mạng | Tự hoàn thiện nhiều đầu nối nhanh và dây mạng LAN dưới giám sát, đạt bài kiểm tra cuối tháng 2 | Thành thạo có giám sát |
+| Đo kiểm suy hao quang | Sử dụng thành thạo bút soi quang và máy đo công suất quang, đọc được chỉ số suy hao cơ bản | Thành thạo có giám sát |
+| Cấu hình modem, router, thiết bị mở rộng sóng | Đổi tên mạng, mật khẩu, tách băng tần và cấu hình Mesh cho nhiều khách hàng trong tuần 10 | Thành thạo có giám sát |
+| Hướng dẫn khách hàng sử dụng dịch vụ | Hướng dẫn cài đặt và dùng ứng dụng Hi FPT cho nhiều khách hàng trong tuần 11 | Đạt yêu cầu |
+| Tuân thủ an toàn lao động và an toàn điện | Không vi phạm quy tắc nào trong suốt ba tháng; luôn kiểm tra trước khi chạm vào hạ tầng | Thành thạo |
+| Giao tiếp và xử lý tình huống với khách hàng | Xử lý được các yêu cầu thường gặp, còn lúng túng khi khách hàng khiếu nại kéo dài | Cần tiếp tục luyện thêm |
+| Kỷ luật ca làm và phối hợp trong tổ | Đi đúng giờ, cập nhật phiếu đầy đủ, tham gia ba buổi trực tối cùng Mentor | Thành thạo |
+
+Có thể thấy các năng lực kỹ thuật đều đạt từ mức đạt yêu cầu trở lên, trong khi năng lực giao tiếp trong tình huống căng thẳng vẫn là điểm yếu. Đây là kết quả phù hợp với thực tế vì thời lượng mười hai tuần chỉ đủ để làm quen với khách hàng ở những tình huống thông thường, chưa đủ để xử lý các ca khiếu nại phức tạp.
+
+## 2.6. Sản phẩm nghiên cứu cá nhân: nền tảng FreshChain AI
+
+Ngoài công việc tại FPT Telecom, trong thời gian thực tập em vẫn duy trì việc tự nghiên cứu và phát triển nền tảng FreshChain AI – đồ án tốt nghiệp mà em theo đuổi từ trước đợt thực tập. Sản phẩm này không thuộc nội dung công việc tại chi nhánh và không được trình bày như một thành tích của đơn vị thực tập; nó được giới thiệu ở đây để người đọc thấy được mối liên hệ giữa kiến thức công nghệ thông tin mà em học ở trường với công việc vận hành thực tế mà em quan sát tại FPT Telecom.
+
+FreshChain AI là một nền tảng quản trị chuỗi cung ứng cho chuỗi cửa hàng bán lẻ và thực phẩm, giải quyết ba bài toán: dự báo nhu cầu theo từng sản phẩm và từng cửa hàng, gợi ý điều chuyển hàng giữa các cửa hàng để giảm hàng tồn và hàng hết hạn, và cung cấp một trợ lý ảo để người quản lý tra cứu tình hình kho bằng ngôn ngữ tự nhiên. Hệ thống được xây dựng theo kiến trúc ba lớp gồm giao diện React, máy chủ FastAPI và cơ sở dữ liệu Microsoft SQL Server, trong đó toàn bộ thao tác dữ liệu đi qua thủ tục lưu sẵn nhằm bảo đảm tính nhất quán và khả năng kiểm soát.
+
+Về dự báo nhu cầu, hệ thống sử dụng mô hình Prophet làm mô hình chính. Trên bộ dữ liệu bán hàng năm năm với một nghìn tám trăm hai mươi sáu ngày và một trăm cặp sản phẩm – cửa hàng, Prophet đạt sai số RMSE 9,97 và sai số phần trăm trung bình 10,43 phần trăm, thắng ở chín mươi bảy trên một trăm cặp khi so với XGBoost và ARIMA. Kết quả này đảo ngược kỳ vọng ban đầu của em là XGBoost sẽ thắng, và chính kết quả thực nghiệm đó là bài học lớn nhất của đồ án: giả thuyết phải được kiểm chứng bằng dữ liệu chứ không thể giữ nguyên khi dữ liệu nói khác.
+
+Về điều chuyển hàng, hệ thống mô hình hóa quy trình năm bước có phê duyệt, từ đề xuất, chờ duyệt, đã duyệt, đang chuyển đến đã nhận, đồng thời sinh gợi ý điều chuyển dựa trên số ngày bán còn đủ hàng của từng cửa hàng. Mỗi gợi ý kèm lý do bằng tiếng Việt, khoảng cách giữa hai cửa hàng, mức khẩn cấp và nhãn tốc độ bán, giúp người quản lý quyết định nhanh thay vì phải tự so sánh nhiều bảng số. Về phân quyền, hệ thống áp dụng bảy loại quyền theo vai trò, có cơ chế kế thừa quyền cho các tài khoản cùng vai trò và có ba chốt chặn để một người quản trị không tự khoá mình khỏi hệ thống.
+
+**Bảng 2.6. Các mô-đun chính của nền tảng FreshChain AI**
+
+| Mô-đun | Chức năng chính | Công nghệ sử dụng |
+|---|---|---|
+| Dự báo nhu cầu | Dự báo số lượng bán theo từng ngày cho từng cặp sản phẩm và cửa hàng, kèm dự báo theo mùa vụ | Prophet, XGBoost, ARIMA, Python |
+| Điều chuyển hàng | Quản lý yêu cầu điều chuyển theo quy trình năm bước và sinh gợi ý điều chuyển tự động | SQL Server, thủ tục lưu sẵn, FastAPI |
+| Báo cáo rủi ro hao hụt | Tính giá trị hàng có nguy cơ hết hạn theo từng lô, từng cửa hàng và từng danh mục | View tính toán trong cơ sở dữ liệu, React, Recharts |
+| Phân quyền theo vai trò | Quản lý bảy loại quyền, kế thừa quyền theo vai trò, chặn tự hạ quyền | JWT, kiểm tra quyền ở máy chủ, SQL Server |
+| Trợ lý ảo tra cứu kho | Trả lời câu hỏi về tồn kho, đơn hàng, cảnh báo, dự báo bằng ngôn ngữ tự nhiên | Gemini API, FastAPI, WebSocket |
+
+Các kết quả đo lường chính của nền tảng được tổng hợp trong bảng 2.7. Những số liệu này được lấy từ quá trình kiểm thử của chính em, có ghi lại lệnh chạy và đầu ra để đối chiếu, không phải con số ước lượng.
+
+**Bảng 2.7. Kết quả đo lường chính của nền tảng FreshChain AI**
+
+| Chỉ số | Kết quả | Ghi chú |
+|---|---|---|
+| Số bảng dữ liệu nghiệp vụ | 11 bảng | Kèm 5 view, 6 trigger và chỉ mục toàn vẹn |
+| Số thủ tục lưu sẵn | 96 thủ tục | Toàn bộ thao tác dữ liệu đi qua thủ tục, không dùng truy vấn trực tiếp |
+| Dữ liệu bán hàng | 912.999 dòng chi tiết đơn hàng | Phủ 1.826 ngày, 10 cửa hàng, 50 sản phẩm |
+| Độ chính xác dự báo | RMSE 9,97 · MAPE 10,43% | Prophet thắng 97/100 cặp so với XGBoost và ARIMA |
+| Số dòng dự báo đã nạp | 3.000 dòng | 100 cặp sản phẩm – cửa hàng, mỗi cặp 30 ngày |
+| Giá trị tồn kho nguy cơ hao hụt | Khoảng 9,4% tổng giá trị tồn kho | Đo trong khung 30 ngày trên toàn chuỗi |
+| Số kịch bản kiểm thử tự động | 232 kịch bản | Gồm 48 ca đọc, 29 ca ghi và 155 ca nghiệp vụ đơn hàng |
+
+Điểm chung giữa FreshChain AI và công việc tại FPT Telecom là cả hai đều xoay quanh dữ liệu vận hành. Ở chi nhánh, dữ liệu là phiếu yêu cầu, trạng thái ca làm và thông tin khách hàng; ở nền tảng, dữ liệu là đơn hàng, tồn kho và hạn sử dụng. Việc quan sát cách chi nhánh dùng hệ thống để điều phối phiếu giúp em hiểu rõ hơn vì sao một hệ thống thông tin tốt lại có giá trị: nó không thay thế con người mà làm cho thông tin đến đúng người, đúng lúc.
+
+## 2.7. Kết luận chương 2
+
+Chương 2 đã trình bày nội dung và kết quả công việc thực tập theo đúng tiến độ ba tháng, mỗi tháng bốn tuần. Tháng thứ nhất giúp em hiểu quy trình và hạ tầng; tháng thứ hai rèn cho em tay nghề và ý thức an toàn; tháng thứ ba hoàn thiện kỹ năng nghiệp vụ, chăm sóc khách hàng và kỷ luật ca làm. Kết quả đạt được là sự chuyển biến từ một sinh viên chỉ biết lý thuyết thành một người có thể tham gia vào ca làm việc thật dưới sự giám sát, đồng thời hình thành được thói quen ghi chép và tự đánh giá.
+
+Phần cuối chương đã giới thiệu ngắn gọn nền tảng FreshChain AI như một sản phẩm nghiên cứu cá nhân, tách biệt với công việc tại chi nhánh. Trên cơ sở những kết quả này, Chương 3 sẽ là phần tự đánh giá năng lực bản thân một cách có hệ thống, chỉ rõ điểm mạnh, điểm còn yếu và kế hoạch khắc phục cụ thể.
 
 # CHƯƠNG 3: TỰ ĐÁNH GIÁ NĂNG LỰC BẢN THÂN SAU THỰC TẬP
 
-## 3.1. Khung tự đánh giá và phương pháp thực hiện
+Tự đánh giá là bước cuối cùng và cũng là bước khó nhất của một đợt thực tập, vì nó đòi hỏi người viết phải nhìn thẳng vào những gì mình chưa làm được thay vì chỉ liệt kê thành tích. Chương này trình bày cách em xây dựng thang đánh giá, kết quả tự đánh giá theo từng tiêu chí, những điểm mạnh cần phát huy và những điểm yếu cần khắc phục kèm kế hoạch hành động cụ thể.
 
-Tự đánh giá năng lực sau thực tập không chỉ là việc liệt kê những gì đã làm được, mà là việc đối chiếu giữa yêu cầu của công việc thực tế và năng lực thực tế của bản thân, từ đó xác định khoảng cách cần thu hẹp. Để việc đánh giá có cơ sở, em xây dựng một khung gồm bốn nhóm năng lực: năng lực chuyên môn, năng lực giải quyết vấn đề, kỹ năng mềm và phẩm chất nghề nghiệp. Mỗi nhóm được chia thành các tiêu chí cụ thể, mỗi tiêu chí có thang điểm từ 1 đến 10 và có minh chứng gắn với sản phẩm hoặc với một tình huống cụ thể trong quá trình thực tập.
+## 3.1. Cơ sở và thang đánh giá
 
-Nguyên tắc đánh giá được áp dụng là nguyên tắc dựa trên minh chứng. Một tiêu chí chỉ được cho điểm cao khi có bằng chứng cụ thể, chẳng hạn như mã nguồn, kết quả đo, log kiểm thử hoặc sản phẩm đã bàn giao. Những tiêu chí chưa có minh chứng rõ ràng được cho điểm thấp hơn, kể cả khi bản thân cảm thấy đã làm tốt. Cách làm này giúp tránh hai sai lệch thường gặp: đánh giá quá cao vì tự tin, và đánh giá quá thấp vì chỉ nhìn vào phần việc chưa hoàn thành.
+Việc tự đánh giá được dựa trên ba nguồn thông tin. Nguồn thứ nhất là nhật ký thực tập mười hai tuần, trong đó ghi lại từng việc em đã trực tiếp làm và từng việc em chỉ quan sát. Nguồn thứ hai là nhận xét của Kỹ thuật viên hướng dẫn ở ba lần đánh giá cuối tháng và nhận xét của Tổ trưởng khi ký xác nhận nhật ký. Nguồn thứ ba là kết quả các bài kiểm tra thực hành, gồm bài kiểm tra sử dụng đồ nghề và bài kiểm tra quy tắc an toàn ở cuối tháng thứ hai.
 
-## 3.2. Năng lực chuyên môn
+Thang điểm được sử dụng là thang mười, chia thành bốn mức như bảng 3.1. Việc chia mức theo khoảng điểm thay vì theo cảm nhận giúp kết quả tự đánh giá có thể so sánh giữa các tiêu chí và giữa các lần đánh giá khác nhau.
 
-### 3.2.1. Thiết kế cơ sở dữ liệu và T-SQL
+**Bảng 3.1. Thang điểm tự đánh giá năng lực**
 
-Trước đợt thực tập, em đã học về mô hình quan hệ và viết được các câu truy vấn cơ bản, nhưng chưa từng thiết kế một cơ sở dữ liệu có yêu cầu nghiệp vụ phức tạp và chưa từng viết Stored Procedure cho một hệ thống thật. Sau đợt thực tập, em có thể tự tin thực hiện các công việc sau: phân tích yêu cầu để xác định thực thể và quan hệ; thiết kế lược đồ ở dạng chuẩn ba; xác định khóa chính, khóa ngoại và các ràng buộc cần thiết; viết Stored Procedure có xử lý transaction và xử lý lỗi; tối ưu truy vấn dựa trên kế hoạch thực thi và đo thời gian thực tế.
+| Mức | Khoảng điểm | Ý nghĩa |
+|---|---|---|
+| Chưa đạt | Dưới 5 | Chưa làm được nếu không có người hướng dẫn trực tiếp từng bước |
+| Đạt yêu cầu | 5 – 6,9 | Làm được những việc cơ bản dưới sự giám sát chặt chẽ |
+| Khá | 7 – 8,4 | Làm được phần lớn công việc, chỉ cần kiểm tra chéo ở các bước quan trọng |
+| Thành thạo | 8,5 – 10 | Làm được độc lập, đúng quy trình và có thể hướng dẫn lại người khác |
 
-Bài học lớn nhất ở nhóm năng lực này là hiểu được sự khác biệt giữa "cơ sở dữ liệu chạy được" và "cơ sở dữ liệu bảo vệ được dữ liệu". Một cơ sở dữ liệu chạy được chỉ cần đúng cú pháp; một cơ sở dữ liệu tốt phải xử lý được các tình huống biên như xóa dữ liệu đang được tham chiếu, cập nhật một phần dòng, trùng khóa duy nhất với giá trị rỗng, và ghi nhiều bảng trong cùng một transaction. Những kiến thức này chỉ có được khi làm thật, vì sách vở thường trình bày các trường hợp lý tưởng.
+Một nguyên tắc khi tự đánh giá là không cho điểm theo cảm giác mà phải gắn mỗi điểm với một minh chứng cụ thể. Nếu không tìm được minh chứng trong nhật ký hoặc không có xác nhận của Mentor, em hạ điểm xuống một mức. Nhờ nguyên tắc này, kết quả tự đánh giá có phần thấp hơn kỳ vọng ban đầu của em, nhưng lại phản ánh đúng năng lực thực tế.
 
-Em tự đánh giá mức độ thành thạo ở nhóm này là khá, chưa phải tốt. Phần còn yếu là tối ưu hóa truy vấn phức tạp trên dữ liệu lớn: em biết cách đọc kế hoạch thực thi và biết một số nguyên tắc đánh chỉ mục, nhưng chưa có kinh nghiệm xử lý các truy vấn có nhiều bảng tạm và nhiều bước gom nhóm.
+## 3.2. Kết quả tự đánh giá theo tiêu chí
 
-### 3.2.2. Phát triển máy chủ và thiết kế API
+Mười hai tiêu chí được chọn bao phủ ba nhóm năng lực: năng lực kỹ thuật, năng lực nghiệp vụ và khách hàng, và năng lực làm việc cá nhân. Bảng 3.2 trình bày điểm tự đánh giá và căn cứ của từng tiêu chí.
 
-Ở nhóm năng lực này, em đã chuyển từ việc viết các endpoint đơn giản sang thiết kế một hệ thống API có cấu trúc. Cụ thể, em hiểu và áp dụng được các nội dung sau: tổ chức router theo miền nghiệp vụ; kiểm tra dữ liệu đầu vào bằng mô hình Pydantic; phân biệt lỗi nghiệp vụ và lỗi hệ thống; ánh xạ mã lỗi nghiệp vụ sang mã HTTP; thiết kế xác thực bằng JWT với hai loại token; tổ chức kiểm tra quyền theo hai tầng là vai trò và quyền chi tiết.
+**Bảng 3.2. Kết quả tự đánh giá mười hai tiêu chí năng lực**
 
-Bài học quan trọng nhất là tầm quan trọng của việc kiểm tra ở biên hệ thống. Trong giai đoạn đầu, em có xu hướng tin rằng giao diện đã kiểm tra dữ liệu nên máy chủ không cần kiểm tra lại. Sau khi thử gọi API trực tiếp bằng công cụ kiểm thử, em nhận ra rằng mọi ràng buộc đặt ở giao diện đều có thể bị bỏ qua, và máy chủ là nơi bảo vệ cuối cùng. Từ đó, em đặt toàn bộ kiểm tra quan trọng ở máy chủ và coi giao diện chỉ là lớp hỗ trợ trải nghiệm.
-
-Em cũng học được cách thiết kế API để giao diện dễ sử dụng: trả về đúng dữ liệu mà giao diện cần, giữ tên trường nhất quán, phân trang rõ ràng, và thống nhất cách trả lỗi. Những chi tiết này tưởng nhỏ nhưng ảnh hưởng lớn đến thời gian phát triển giao diện.
-
-### 3.2.3. Học máy ứng dụng
-
-Phần học máy là phần em tiến bộ rõ nhất về mặt tư duy. Trước đợt thực tập, em hiểu học máy chủ yếu qua các bài tập huấn luyện mô hình trên dữ liệu sạch, nơi mục tiêu là đạt điểm cao trên tập kiểm thử. Trong đợt thực tập, em nhận ra rằng một mô hình tốt trong bài tập chưa chắc là mô hình tốt trong sản phẩm, vì sản phẩm còn yêu cầu về thời gian huấn luyện, khả năng giải thích, khả năng tái lập và tính ổn định khi dữ liệu thay đổi.
-
-Về kỹ năng cụ thể, em có thể tự thực hiện quy trình từ chuẩn bị dữ liệu, tái lập chuỗi thời gian, tạo đặc trưng trễ và trung bình động, chia tập theo mốc thời gian, huấn luyện ba họ mô hình, đến đánh giá bằng RMSE, MAE và MAPE. Em cũng hiểu vì sao không được chọn tham số trên tập kiểm thử và vì sao kết quả trên tập kiểm thử nội bộ không thay thế được kiểm chứng ngoài mẫu.
-
-Bài học lớn nhất là bài học về dữ liệu. Khi chuỗi thời gian bị thiếu ngày, mô hình vẫn chạy nhưng học sai quy luật; khi dữ liệu có mùa vụ tác động đều lên mọi sản phẩm, các chỉ số tương đối trở nên vô nghĩa nếu dùng ngưỡng tuyệt đối. Những vấn đề này không thể phát hiện nếu chỉ nhìn vào con số RMSE, mà phải kiểm tra dữ liệu và diễn giải kết quả bằng hiểu biết nghiệp vụ.
-
-### 3.2.4. Phát triển giao diện
-
-So với các nhóm năng lực khác, phần giao diện là phần em tham gia ít hơn, chủ yếu ở mức phối hợp và hoàn thiện. Tuy vậy, em đã hiểu được cách tổ chức một ứng dụng React nhiều trang, cách quản lý trạng thái xác thực, cách xử lý trạng thái tải dữ liệu và trạng thái lỗi, và cách xây dựng các thành phần dùng chung như bộ lọc cửa hàng.
-
-Em nhận thấy điểm yếu của mình là chưa có nhiều kinh nghiệm về thiết kế trải nghiệm người dùng. Có những màn hình em xây dựng đầy đủ chức năng nhưng bố cục chưa hợp lý, đặc biệt khi số cột tăng lên hoặc khi màn hình hẹp. Việc quan sát người dùng thao tác và nhận phản hồi trực tiếp là cách học hiệu quả nhất, và đây là nội dung em cần tiếp tục rèn luyện.
-
-### 3.2.5. Kiểm thử và đảm bảo chất lượng
-
-Trước đợt thực tập, em coi kiểm thử là công việc cuối cùng, làm khi đã viết xong chức năng. Sau đợt thực tập, em hiểu rằng kiểm thử là một phần của quá trình phát triển và cần được thiết kế song song với chức năng. Em đã thực hiện kiểm thử theo bốn mức, viết script kiểm thử gọi API thật, và quan trọng hơn là học được nguyên tắc kiểm thử phải có khả năng phát hiện lỗi thật chứ không chỉ để báo cáo đạt.
-
-Bài học cụ thể nhất là sự nguy hiểm của kiểm thử sai. Có lần script kiểm thử xóa dữ liệu theo mẫu chuỗi, không xóa được các bản ghi có trường rỗng, và báo cáo vẫn kết luận là đã dọn sạch. Nếu không kiểm tra lại bằng cách đếm bản ghi theo khóa chính, nhóm đã có thể để lại dữ liệu rác trong cơ sở dữ liệu. Từ đó, em áp dụng nguyên tắc kiểm tra chéo: kết quả kiểm thử phải được xác nhận bằng một nguồn độc lập.
-
-## 3.3. Kỹ năng giải quyết vấn đề
-
-Trong đợt thực tập, em gặp nhiều vấn đề chưa từng gặp và không có lời giải sẵn trong tài liệu. Việc giải quyết các vấn đề này giúp em hình thành một quy trình tư duy có thể áp dụng lại.
-
-Bước đầu tiên của quy trình là mô tả chính xác hiện tượng. Thay vì nói "API bị lỗi", em học cách ghi lại mã lỗi, thông điệp lỗi, thời điểm, dữ liệu đầu vào và các bước tái hiện. Việc mô tả chính xác giúp phân biệt lỗi thật với lỗi do môi trường, và tránh việc sửa nhiều chỗ mà không tìm ra nguyên nhân.
-
-Bước thứ hai là thu hẹp phạm vi. Với một hệ thống nhiều tầng, lỗi có thể nằm ở giao diện, máy chủ, cơ sở dữ liệu hoặc cấu hình. Em học cách kiểm tra từng tầng bằng công cụ riêng: xem log máy chủ, gọi API trực tiếp, chạy procedure trong công cụ quản trị cơ sở dữ liệu. Việc thu hẹp phạm vi giúp tránh việc sửa lan man.
-
-Bước thứ ba là kiểm chứng giả thuyết bằng thực nghiệm nhỏ. Ví dụ, khi nghi ngờ bộ nhớ đệm của công cụ phát triển giữ mã cũ, em thử tải lại với tham số khác trên đường dẫn và so sánh nội dung nhận được. Khi nghi ngờ một view có bước gom nhóm dư thừa làm chậm truy vấn, em đo thời gian của hai cách viết trên cùng dữ liệu. Cách làm này giúp kết luận dựa trên bằng chứng thay vì cảm giác.
-
-Bước cuối cùng là ghi lại kết quả và bài học. Mỗi lỗi được ghi thành một quy tắc ngắn trong tài liệu phát triển, ví dụ "bắt lỗi unique phải đặt trong try bao quanh lời gọi procedure" hoặc "không gọi procedure ghi khác khi transaction đang mở". Những quy tắc này giúp tránh lặp lại lỗi và cũng là tài liệu hữu ích cho người mới.
-
-## 3.4. Kỹ năng mềm
-
-### 3.4.1. Giao tiếp trong công việc
-
-Trước đợt thực tập, em có xu hướng chỉ báo cáo khi đã hoàn thành công việc. Trong môi trường thực tập, em nhận ra rằng báo cáo sớm về khó khăn quan trọng không kém việc hoàn thành công việc. Một khó khăn được nêu vào đầu tuần có thể được giải quyết trong vài giờ, nhưng nếu để đến cuối tuần mới nêu thì có thể làm chậm cả kế hoạch.
-
-Em học cách viết báo cáo tiến độ ngắn gọn theo bốn mục: đã làm, sẽ làm, đang vướng, cần hỗ trợ. Cách trình bày này giúp người hướng dẫn nắm nhanh tình hình và đưa ra phản hồi có trọng tâm. Em cũng học cách đặt câu hỏi cụ thể thay vì câu hỏi chung chung, ví dụ thay vì hỏi "làm sao để tối ưu truy vấn", em trình bày truy vấn, thời gian đo được và kế hoạch thực thi để xin ý kiến.
-
-### 3.4.2. Làm việc nhóm
-
-Trong nhóm, em phụ trách phần dữ liệu và máy chủ, trong khi các thành viên khác phụ trách giao diện và kiểm thử. Sự phối hợp đòi hỏi thống nhất hợp đồng API trước khi hai bên làm việc, nếu không sẽ xảy ra tình trạng giao diện chờ một trường dữ liệu mà máy chủ không trả về.
-
-Bài học lớn nhất về làm việc nhóm là tầm quan trọng của việc viết ra những gì đã thống nhất. Trao đổi miệng dễ bị hiểu khác nhau; một tài liệu ngắn mô tả endpoint, tham số và dạng dữ liệu trả về giúp cả hai bên kiểm tra được. Em cũng học cách chấp nhận phản hồi kỹ thuật mà không coi đó là đánh giá cá nhân, và cách giải thích quyết định của mình để người khác có thể phản biện.
-
-### 3.4.3. Quản lý thời gian và công việc
-
-Quản lý thời gian là kỹ năng em tiến bộ rõ nhất sau đợt thực tập. Ban đầu, em có xu hướng dành nhiều thời gian cho phần mình thích và trì hoãn phần khó. Điều này dẫn đến việc một số phần việc dồn vào cuối giai đoạn và phải làm vội.
-
-Sau khi áp dụng cách chia công việc theo tuần và đặt mốc kiểm tra rõ ràng, em làm việc có kế hoạch hơn. Em học cách ước lượng thời gian dựa trên công việc tương tự đã làm, cộng thêm phần dự phòng cho các vấn đề phát sinh, và ghi lại thời gian thực tế để điều chỉnh ước lượng cho lần sau. Một thói quen hữu ích là dành 15 phút cuối mỗi ngày để ghi lại việc đã làm và việc tiếp theo, nhờ vậy sáng hôm sau không phải mất thời gian nhớ lại.
-
-### 3.4.4. Tiếng Anh và đọc tài liệu kỹ thuật
-
-Phần lớn tài liệu kỹ thuật của các công nghệ sử dụng trong đề tài là tiếng Anh. Trong đợt thực tập, em phải đọc tài liệu chính thức của SQL Server, FastAPI, React, Prophet và Gemini API. Kỹ năng đọc tài liệu tiếng Anh của em được cải thiện rõ rệt, đặc biệt là khả năng tìm đúng phần cần đọc thay vì đọc toàn bộ tài liệu.
-
-Em cũng học được cách phân biệt nguồn tài liệu đáng tin cậy. Tài liệu chính thức của nhà phát triển và bài báo khoa học được ưu tiên; các bài viết trên diễn đàn chỉ được dùng để tham khảo cách xử lý tình huống cụ thể, không dùng để kết luận về nguyên lý. Thói quen này giúp tránh áp dụng những cách làm không phù hợp với phiên bản công nghệ đang dùng.
-
-## 3.5. Phẩm chất nghề nghiệp
-
-Về kỷ luật, em tuân thủ giờ làm việc, hoàn thành báo cáo tiến độ đúng hạn và không tự ý thay đổi phạm vi công việc mà không trao đổi. Trong giai đoạn cao điểm, em có mặt sớm hơn để chuẩn bị môi trường kiểm thử và ở lại muộn hơn khi cần chạy các bài kiểm thử dài.
-
-Về trách nhiệm, em nhận thức được rằng sản phẩm có người dùng và có dữ liệu thật, nên mọi thay đổi đều phải được kiểm tra trước khi đưa vào sử dụng. Em không đưa số liệu chưa kiểm chứng vào báo cáo, không che giấu hạn chế của mô hình, và ghi rõ nguồn gốc của các con số. Đây là phẩm chất được giảng viên hướng dẫn nhấn mạnh và cũng là yêu cầu cơ bản của người làm khoa học.
-
-Về đạo đức nghề nghiệp, em ý thức được việc bảo vệ dữ liệu người dùng, không chia sẻ thông tin tài khoản, không đưa mật khẩu hoặc khóa bí mật vào mã nguồn công khai, và tôn trọng bản quyền của thư viện mã nguồn mở bằng cách sử dụng đúng giấy phép. Trong quá trình làm việc, em cũng học cách ghi nhận công sức của người khác khi sử dụng mã hoặc ý tưởng của họ.
-
-## 3.6. Bảng tự đánh giá tổng hợp
-
-Bảng 3.1 trình bày kết quả tự đánh giá theo mười hai tiêu chí, kèm minh chứng và mức điểm. Thang điểm từ 1 đến 10, trong đó 6 là mức đáp ứng yêu cầu công việc, 8 là mức làm chủ công việc, 10 là mức có thể hướng dẫn người khác.
-
-**Bảng 3.1. Kết quả tự đánh giá năng lực sau thực tập**
-
-| STT | Tiêu chí | Điểm | Minh chứng chính |
+| STT | Tiêu chí | Điểm | Căn cứ đánh giá |
 |---|---|---|---|
-| 1 | Thiết kế cơ sở dữ liệu quan hệ | 8 | 11 bảng, 5 view, 6 trigger, chuẩn hóa dạng ba |
-| 2 | Viết Stored Procedure và T-SQL | 8 | 96 procedure có transaction và xử lý lỗi |
-| 3 | Thiết kế và triển khai API | 8 | Hơn 60 endpoint, kiểm tra quyền hai tầng |
-| 4 | Xác thực và bảo mật ứng dụng | 7 | JWT hai loại token, bcrypt, ba chốt chặn tự khóa |
-| 5 | Học máy ứng dụng | 7 | Ba mô hình, 100 cặp, đánh giá RMSE, MAE, MAPE |
-| 6 | Phân tích dữ liệu và diễn giải kết quả | 8 | Báo cáo rủi ro hao hụt 9,4%, báo cáo bán chạy |
-| 7 | Phát triển giao diện | 6 | Tham gia hoàn thiện trang, thành phần dùng chung |
-| 8 | Kiểm thử và đảm bảo chất lượng | 7 | 212 ca kiểm thử, 77 kiểm tra nhanh |
-| 9 | Giải quyết vấn đề kỹ thuật | 8 | Xử lý lỗi transaction, khóa ngoại, bộ nhớ đệm |
-| 10 | Giao tiếp và viết tài liệu kỹ thuật | 7 | Báo cáo tuần, tài liệu API, báo cáo thực tập |
-| 11 | Làm việc nhóm và phối hợp | 7 | Thống nhất hợp đồng API, hỗ trợ kiểm thử |
-| 12 | Quản lý thời gian và kế hoạch | 7 | Kế hoạch mười tuần, điều chỉnh phạm vi hợp lý |
+| 1 | Kiến thức cơ bản về mạng quang và hạ tầng viễn thông | 7 | Giải thích được đường đi tín hiệu từ trạm đến modem, phân biệt được hộp tập điểm và bộ chia quang |
+| 2 | Tay nghề sử dụng đồ nghề cáp quang | 7 | Bấm được đầu nối nhanh và dây mạng, còn chậm so với kỹ thuật viên và từng làm hỏng hai đầu nối đầu tiên |
+| 3 | Tuân thủ an toàn lao động và an toàn điện | 9 | Không vi phạm quy tắc nào trong mười hai tuần, luôn kiểm tra trước khi chạm vào hạ tầng ngoài trời |
+| 4 | Đọc và xử lý phiếu yêu cầu | 7 | Đọc đúng loại phiếu, cập nhật trạng thái đúng thời điểm sau khi được nhắc ở tuần thứ chín |
+| 5 | Cấu hình thiết bị đầu cuối | 8 | Tự cấu hình modem, router, tách băng tần và thiết lập bộ mở rộng sóng cho nhiều khách hàng |
+| 6 | Đo kiểm và chẩn đoán sự cố đơn giản | 7 | Dùng được bút soi quang và máy đo công suất quang, đọc được chỉ số suy hao nhưng còn chậm khi suy luận vị trí lỗi |
+| 7 | Giao tiếp và chăm sóc khách hàng | 7 | Hướng dẫn được khách hàng dùng ứng dụng, còn lúng túng khi khách hàng khiếu nại kéo dài |
+| 8 | Kỷ luật ca làm và quản lý thời gian | 9 | Đi đúng giờ, tham gia đủ ba buổi trực tối, không để phiếu nào bị treo do lỗi cá nhân |
+| 9 | Phối hợp với đồng nghiệp trong tổ | 8 | Chủ động báo Mentor khi gặp tình huống ngoài khả năng, hỗ trợ các ca của kỹ thuật viên khác khi được phân công |
+| 10 | Ghi chép, tổ chức tài liệu và viết báo cáo | 8 | Duy trì nhật ký đầy đủ mười hai tuần, tổng hợp được sổ tay vật tư và biên bản kiểm tra an toàn |
+| 11 | Sử dụng công cụ số và ứng dụng nội bộ | 8 | Thành thạo ứng dụng điểm danh, cập nhật phiếu và ứng dụng Hi FPT để hướng dẫn khách hàng |
+| 12 | Tinh thần trách nhiệm và thái độ nghề nghiệp | 9 | Nhận lỗi khi làm hỏng đầu nối, không đùn đẩy việc khó cho người khác |
 
-Điểm trung bình của mười hai tiêu chí là 7,25. Theo cách diễn giải ở trên, mức điểm này cho thấy em đã làm chủ được phần lớn công việc ở mức đáp ứng tốt yêu cầu, có một số tiêu chí đạt mức làm chủ và một số tiêu chí còn ở mức cần tiếp tục rèn luyện.
+Điểm trung bình của mười hai tiêu chí là 7,8 trên thang mười, tương ứng mức khá. Trong đó nhóm tiêu chí về an toàn, kỷ luật và thái độ đạt điểm cao nhất, nhóm tiêu chí về tay nghề và chẩn đoán sự cố đạt điểm thấp hơn. Kết quả này phản ánh đúng đặc điểm của một đợt thực tập ngắn: thái độ và kỷ luật có thể hình thành nhanh, còn tay nghề và khả năng chẩn đoán cần thời gian dài hơn.
 
-## 3.7. Điểm mạnh và điểm cần cải thiện
+## 3.3. Những điểm mạnh cần tiếp tục phát huy
 
-### 3.7.1. Điểm mạnh
+Điểm mạnh thứ nhất là ý thức an toàn. Trong suốt mười hai tuần, em không một lần bỏ qua bước kiểm tra an toàn nào, kể cả khi Mentor nói rằng trụ điện vừa được kiểm tra buổi sáng. Thói quen này hình thành từ tuần thứ năm và trở thành phản xạ, đến mức khi đi đường em cũng có ý thức quan sát vị trí dây điện và các điểm neo cáp.
 
-Điểm mạnh nổi bật nhất của em là khả năng làm việc với dữ liệu và logic nghiệp vụ. Em có thói quen kiểm tra số liệu trước khi trình bày, biết cách đối chiếu kết quả giữa nhiều nguồn và không ngại làm lại khi phát hiện sai. Điều này thể hiện rõ trong việc phát hiện các lỗi như tổng tiền đơn hàng lệch với dòng chi tiết, dữ liệu kiểm thử còn sót, hay báo cáo hiển thị sai giá trị do đọc kết quả theo vị trí.
+Điểm mạnh thứ hai là tính kỷ luật và khả năng ghi chép. Em giữ đúng giờ làm việc, không tự ý nghỉ ca, và duy trì nhật ký đầy đủ cho cả mười hai tuần. Nhờ nhật ký, khi viết báo cáo em không phải nhớ lại từng việc mà chỉ cần tổng hợp lại theo tuần, đồng thời có thể đối chiếu với xác nhận của Mentor.
 
-Điểm mạnh thứ hai là khả năng tự học. Các công nghệ trong đề tài đều là công nghệ em chưa sử dụng thành thạo trước đó. Em đã tự đọc tài liệu, thử nghiệm và điều chỉnh cho đến khi hiểu bản chất, thay vì sao chép mã mẫu mà không hiểu.
+Điểm mạnh thứ ba là tinh thần học hỏi và thái độ với lỗi sai. Khi làm hỏng hai đầu nối đầu tiên, em báo ngay với Mentor thay vì giấu đi và thử lại nhiều lần cho đến khi được. Việc dám nhận lỗi giúp em được chỉ dạy kỹ hơn, đồng thời tránh được nguy cơ tạo ra một điểm nối kém chất lượng mà khách hàng sẽ phải chịu đựng về sau.
 
-Điểm mạnh thứ ba là tính kiên trì với các vấn đề khó. Có những lỗi em mất nhiều giờ mới tìm ra nguyên nhân, chẳng hạn lỗi liên quan đến transaction lồng nhau hoặc lỗi do công cụ phát triển giữ bộ nhớ đệm. Em không bỏ qua các lỗi này mà kiên trì thu hẹp phạm vi cho đến khi tìm ra nguyên nhân gốc.
+Điểm mạnh thứ tư là khả năng tự học song song. Trong thời gian thực tập, em vẫn duy trì được tiến độ của đồ án tốt nghiệp bằng cách tranh thủ buổi tối và ngày nghỉ. Việc vừa đi thực tập vừa làm đồ án buộc em phải quản lý thời gian chặt hơn, và đây là kỹ năng có giá trị lâu dài.
 
-### 3.7.2. Điểm cần cải thiện
+## 3.4. Những điểm yếu và nguyên nhân
 
-Điểm yếu thứ nhất là kiến thức về tối ưu hiệu năng ở mức sâu. Em biết các nguyên tắc cơ bản như đánh chỉ mục, tránh truy vấn lặp, dùng bộ nhớ đệm, nhưng chưa có kinh nghiệm xử lý các hệ thống có dữ liệu lớn gấp hàng trăm lần dữ liệu mẫu hiện tại.
+Điểm yếu rõ nhất là tốc độ thao tác. So với một kỹ thuật viên có vài năm kinh nghiệm, em bấm đầu nối chậm hơn khoảng hai đến ba lần và mất nhiều thời gian hơn để chuẩn bị vật tư trước khi đến nhà khách. Nguyên nhân là số lần thực hành còn ít và em chưa có phản xạ với từng loại đầu nối khác nhau.
 
-Điểm yếu thứ hai là kỹ năng thiết kế giao diện và trải nghiệm người dùng. Em có thể làm cho giao diện hoạt động đúng nhưng chưa tối ưu về bố cục, thứ bậc thông tin và khả năng sử dụng trên nhiều kích thước màn hình.
+Điểm yếu thứ hai là khả năng chẩn đoán sự cố. Em đọc được chỉ số suy hao trên máy đo nhưng chưa suy luận nhanh được lỗi nằm ở đầu nối, ở đoạn cáp hay ở bộ chia, nên trong nhiều ca em vẫn phải hỏi Mentor trước khi kết luận. Nguyên nhân là chưa được tiếp xúc đủ nhiều với các dạng sự cố khác nhau và chưa có thói quen ghi lại kết quả đo của từng ca để so sánh.
 
-Điểm yếu thứ ba là khả năng trình bày bằng tiếng Anh trong môi trường chuyên nghiệp. Em đọc tài liệu tiếng Anh tốt nhưng chưa tự tin khi phải viết tài liệu kỹ thuật hoặc trao đổi bằng tiếng Anh. Đây là nội dung em cần cải thiện nếu muốn làm việc trong môi trường quốc tế.
+Điểm yếu thứ ba là giao tiếp trong tình huống căng thẳng. Khi khách hàng phàn nàn rằng mạng vẫn chậm sau khi đã được kiểm tra, em thường im lặng hoặc giải thích bằng thuật ngữ kỹ thuật, khiến khách hàng càng khó chịu. Nguyên nhân là em chưa có nhiều cơ hội quan sát các ca khiếu nại phức tạp và chưa được luyện cách diễn đạt đơn giản cho người không chuyên.
 
-## 3.8. Kế hoạch phát triển bản thân
+Điểm yếu thứ tư là khả năng viết tài liệu kỹ thuật ở góc độ người dùng. Nhật ký của em chi tiết nhưng viết theo lối ghi chú cá nhân, chưa đủ rõ để người khác đọc và làm theo. Khi Tổ trưởng yêu cầu tóm tắt quy trình bấm đầu nối để đưa vào sổ tay của tổ, em phải viết lại hai lần mới đạt yêu cầu.
 
-Từ kết quả tự đánh giá, em xây dựng kế hoạch phát triển trong sáu tháng tới gồm bốn nội dung. Thứ nhất, củng cố kiến thức về cơ sở dữ liệu nâng cao, bao gồm tối ưu truy vấn, thiết kế chỉ mục, và các kỹ thuật xử lý dữ liệu lớn. Thứ hai, học sâu hơn về kiến trúc phần mềm và triển khai, bao gồm đóng gói ứng dụng bằng Docker, thiết lập đường ống tích hợp và triển khai liên tục, và giám sát hệ thống. Thứ ba, nâng cao kỹ năng giao diện và trải nghiệm người dùng thông qua việc học có hệ thống và thực hành trên các dự án nhỏ. Thứ tư, cải thiện tiếng Anh chuyên ngành bằng cách viết tài liệu kỹ thuật ngắn hằng tuần và luyện nói theo các chủ đề công nghệ.
+## 3.5. Kế hoạch khắc phục cụ thể
 
-Mỗi nội dung đều có mốc kiểm tra và sản phẩm đầu ra cụ thể. Ví dụ, với nội dung thứ nhất, sản phẩm đầu ra là một báo cáo phân tích hiệu năng của một truy vấn phức tạp trên dữ liệu lớn kèm các phương án tối ưu và kết quả đo trước sau. Với nội dung thứ hai, sản phẩm đầu ra là một ứng dụng nhỏ được đóng gói và triển khai tự động lên một máy chủ thử nghiệm.
+Từ bốn điểm yếu trên, em xây dựng kế hoạch khắc phục gồm mục tiêu, hành động và cách đo kết quả như bảng 3.3. Kế hoạch được thiết kế để có thể thực hiện song song với việc học và làm đồ án, không đòi hỏi điều kiện đặc biệt nào.
 
-## 3.9. Kết luận chương 3
+**Bảng 3.3. Kế hoạch khắc phục điểm yếu sau thực tập**
 
-Chương 3 đã trình bày kết quả tự đánh giá năng lực bản thân sau đợt thực tập theo bốn nhóm năng lực và mười hai tiêu chí cụ thể. Kết quả cho thấy em đã có tiến bộ rõ rệt về thiết kế cơ sở dữ liệu, phát triển API, học máy ứng dụng và quy trình kiểm thử; đồng thời vẫn còn những điểm yếu cần tiếp tục cải thiện về tối ưu hiệu năng nâng cao, thiết kế trải nghiệm người dùng và tiếng Anh chuyên nghiệp.
+| Điểm yếu | Hành động khắc phục | Thời gian | Cách đo kết quả |
+|---|---|---|---|
+| Tốc độ thao tác chậm | Luyện bấm đầu nối và dây mạng mỗi tuần, ghi lại thời gian cho từng lần | 3 tháng | Thời gian hoàn tất một đầu nối giảm còn một nửa so với hiện tại |
+| Chẩn đoán sự cố chậm | Ghi lại chỉ số đo của từng ca vào một sổ riêng, phân loại theo dạng lỗi | 6 tháng | Tự đưa ra kết luận đúng trong ít nhất bảy trên mười ca đơn giản |
+| Giao tiếp khi khách hàng bực bội | Học lại kỹ năng lắng nghe, xin theo các ca khiếu nại của nhân viên chăm sóc khách hàng | 6 tháng | Xử lý được một ca khiếu nại trung bình mà không cần Mentor can thiệp |
+| Viết tài liệu cho người khác đọc | Viết lại sổ tay kỹ thuật cá nhân theo hướng dẫn từng bước, nhờ Mentor đọc và góp ý | 3 tháng | Mentor xác nhận tài liệu đủ rõ để người mới làm theo |
 
-Việc tự đánh giá có minh chứng giúp em nhận ra rằng năng lực không phải là một thuộc tính cố định mà là kết quả của quá trình làm việc có phương pháp. Những kỹ năng em có được trong đợt thực tập không chỉ là kiến thức kỹ thuật mà còn là cách tư duy, cách kiểm chứng và cách chịu trách nhiệm với sản phẩm. Đây là cơ sở để em xây dựng định hướng nghề nghiệp được trình bày trong Chương 4.
+Kế hoạch này có một điểm khác biệt so với kế hoạch thông thường là mỗi hành động đều gắn với một cách đo cụ thể. Nếu không đo được thì không thể biết mình đã tiến bộ hay chưa, và cũng không thể điều chỉnh kế hoạch khi đi sai hướng.
+
+## 3.6. Kết luận chương 3
+
+Chương 3 đã trình bày kết quả tự đánh giá năng lực sau mười hai tuần thực tập với điểm trung bình 7,8 trên thang mười, xếp loại khá. Kết quả này cho thấy em đã đạt yêu cầu ở hầu hết các tiêu chí kỹ thuật và nghiệp vụ, có điểm mạnh về an toàn, kỷ luật và thái độ, đồng thời còn bốn điểm yếu cần khắc phục là tốc độ thao tác, khả năng chẩn đoán, giao tiếp trong tình huống căng thẳng và viết tài liệu kỹ thuật cho người khác đọc.
+
+Việc nhận diện đúng điểm yếu có ý nghĩa quan trọng hơn việc có điểm số cao, vì nó định hướng cho giai đoạn học tập và làm việc tiếp theo. Trên cơ sở đó, Chương 4 sẽ trình bày những bài học kinh nghiệm đúc kết từ đợt thực tập và định hướng nghề nghiệp của em trong thời gian tới.
 
 # CHƯƠNG 4: BÀI HỌC KINH NGHIỆM VÀ ĐỊNH HƯỚNG NGHỀ NGHIỆP
 
-## 4.1. Bài học về quy trình làm việc chuyên nghiệp
+Chương cuối của báo cáo đúc kết những bài học mà em cho là có giá trị lâu dài, không chỉ trong phạm vi mười hai tuần thực tập mà còn trong quá trình làm nghề sau này. Các bài học được rút ra từ những tình huống cụ thể đã xảy ra, kèm theo cách em dự kiến vận dụng chúng. Phần sau của chương trình bày định hướng nghề nghiệp ngắn hạn và dài hạn cùng một kế hoạch hành động có thể đo lường được.
 
-Bài học đầu tiên và có ảnh hưởng lớn nhất là bài học về việc lập kế hoạch có mốc kiểm tra. Trước đợt thực tập, em thường lập kế hoạch theo kiểu liệt kê công việc cần làm mà không gắn với thời điểm kiểm tra. Trong đợt thực tập, khi khối lượng công việc lớn và có nhiều phụ thuộc giữa các phần, em nhận ra rằng một kế hoạch không có mốc kiểm tra thực chất chỉ là danh sách mong muốn.
+## 4.1. Bài học về an toàn và kỷ luật
 
-Cách làm hiệu quả là chia công việc thành các gói nhỏ hoàn thành trong một tuần, mỗi gói có sản phẩm đầu ra rõ ràng và có tiêu chí nghiệm thu. Ví dụ, thay vì đặt mục tiêu "hoàn thành mô-đun báo cáo", em chia thành các gói: thiết kế view, viết procedure tổng hợp, viết endpoint, làm giao diện, kiểm thử và xuất tệp. Mỗi gói hoàn thành đều có thể kiểm tra được, nhờ vậy tiến độ được theo dõi bằng sản phẩm thay vì bằng cảm giác.
+Bài học lớn nhất về an toàn là nguyên tắc không bao giờ tin vào cảm giác. Một trụ điện trông khô ráo, một dây néo trông chắc chắn, một mái nhà trông bằng phẳng đều có thể che giấu rủi ro mà mắt thường không thấy. Vì vậy, bút thử điện và dây đai an toàn không phải là nghi thức cho có mà là bước bắt buộc trước mọi thao tác trên cao. Em học được rằng người có kinh nghiệm không phải người bỏ qua bước kiểm tra vì đã quen, mà là người kiểm tra kỹ hơn vì đã từng chứng kiến hậu quả.
 
-Bài học thứ hai là bài học về quản lý phiên bản. Trong giai đoạn đầu, em có thói quen chỉ commit khi đã hoàn thành một phần lớn công việc. Điều này dẫn đến hai vấn đề: khi cần quay lại phiên bản trước thì mất nhiều thay đổi, và khi có lỗi thì khó xác định lỗi xuất hiện từ thay đổi nào. Sau khi điều chỉnh, em commit thường xuyên hơn với thông điệp rõ ràng, và mỗi commit chỉ chứa một thay đổi có ý nghĩa.
+Bài học về kỷ luật gắn liền với bài học về an toàn. Đến đúng giờ, mặc đúng đồng phục, mang đủ dụng cụ, ghi chép đầy đủ và cập nhật trạng thái phiếu đúng lúc là những việc nhỏ nhưng quyết định chất lượng của cả một ca làm việc. Khi một phiếu không được cập nhật, bộ phận chăm sóc khách hàng có thể gọi nhầm khách hàng, kỹ thuật viên có thể đến trễ và khách hàng mất niềm tin vào dịch vụ. Kỷ luật trong công việc vận hành không phải là yêu cầu hình thức mà là điều kiện để nhiều người có thể phối hợp với nhau.
 
-Bài học thứ ba là bài học về viết tài liệu song song với phát triển. Ban đầu em coi viết tài liệu là công việc cuối cùng, nhưng khi phải bàn giao hoặc khi người khác hỏi về một quyết định cũ, em nhận ra rằng tài liệu viết muộn thường thiếu chính xác vì trí nhớ đã mờ. Từ đó, em ghi lại các quyết định kỹ thuật ngay khi đưa ra, kèm lý do và phương án đã cân nhắc.
+## 4.2. Bài học về tay nghề và sự cẩn thận
 
-Bài học thứ tư là bài học về kiểm tra trước khi bàn giao. Một sản phẩm hoạt động trên máy cá nhân chưa chắc hoạt động trên máy khác, vì có thể thiếu tệp cấu hình, thiếu thư viện hoặc khác phiên bản công cụ. Việc kiểm tra trên môi trường sạch là bước bắt buộc trước khi coi một chức năng là hoàn thành.
+Nghề cáp quang dạy em rằng chất lượng nằm ở những chi tiết rất nhỏ. Một mặt cắt sợi quang bị vát, một lớp cồn chưa khô, một đầu nối không được ấn hết hành trình đều có thể làm tín hiệu suy hao vài dB, đủ để khách hàng cảm thấy mạng chậm dù thiết bị vẫn hoạt động. Những lỗi này không gây ra sự cố ngay lập tức mà tích tụ dần, và người phải chịu đựng cuối cùng là khách hàng.
 
-## 4.2. Bài học kỹ thuật
+Từ đó em rút ra nguyên tắc làm lại khi chưa chắc chắn. Nếu một mối nối không đạt chỉ số mong muốn, việc làm lại mất vài phút nhưng tiết kiệm cho khách hàng nhiều tuần khó chịu và tiết kiệm cho tổ một ca bảo trì sau này. Bài học này cũng đúng với công việc lập trình mà em đang theo học: một đoạn mã chạy được chưa chắc đã đúng, và một lỗi nhỏ để lại trong hệ thống có thể gây hậu quả lớn khi dữ liệu tăng lên.
 
-Trong quá trình thực hiện, em rút ra nhiều bài học kỹ thuật cụ thể. Những bài học này được trình bày dưới đây không theo thứ tự quan trọng mà theo thứ tự em gặp phải.
+## 4.3. Bài học về khách hàng và giao tiếp
 
-Thứ nhất, mọi thao tác ghi dữ liệu phải nằm trong transaction có xử lý lỗi. Khi một thao tác gồm nhiều bước, ví dụ tạo đơn hàng rồi thêm các dòng chi tiết, nếu một bước thất bại mà các bước trước đã ghi thì dữ liệu sẽ ở trạng thái không nhất quán. Transaction bảo đảm hoặc tất cả thành công, hoặc tất cả bị hủy.
+Trong ba tháng, em nhận ra rằng phần lớn khách hàng không quan tâm đến thông số kỹ thuật mà quan tâm đến việc dịch vụ có dùng được hay không và khi có vấn đề thì ai sẽ chịu trách nhiệm. Vì vậy, cách giải thích hiệu quả nhất là giải thích bằng ngôn ngữ của khách hàng, kèm theo một hành động cụ thể để họ thấy mình được hỗ trợ.
 
-Thứ hai, không được gọi một procedure có commit bên trong một transaction đang mở. Nếu procedure bên trong commit, transaction bên ngoài sẽ bị commit sớm và mất khả năng hủy toàn bộ khi có lỗi. Cách đúng là inline phần logic cần thiết hoặc tách thành procedure không commit.
+Bài học thứ hai về giao tiếp là phải lắng nghe trước khi giải thích. Khi khách hàng phàn nàn, điều họ cần trước tiên là được ghi nhận cảm xúc chứ không phải một bài giảng về băng tần. Em từng mắc lỗi này trong một ca và nhận ra rằng càng giải thích bằng thuật ngữ, khách hàng càng cảm thấy mình bị coi là không hiểu biết. Sau khi Mentor góp ý, em tập nói những câu đơn giản như xác nhận lại vấn đề, hẹn thời gian kiểm tra và báo kết quả rõ ràng, và hiệu quả cải thiện rõ rệt.
 
-Thứ ba, việc kiểm tra dữ liệu phải được thực hiện ở tầng máy chủ, không chỉ ở giao diện. Giao diện có thể bị bỏ qua bằng cách gọi API trực tiếp, nên mọi ràng buộc quan trọng phải được kiểm tra lại ở nơi dữ liệu thực sự được ghi.
+Bài học thứ ba là không hứa những gì mình không chắc làm được. Một lời hẹn sai giờ gây thất vọng lớn hơn một lời hẹn chậm nhưng đúng. Đây là điều em ghi vào nhật ký sau khi chứng kiến một ca bị khách hàng phản ánh vì kỹ thuật viên hẹn buổi sáng nhưng đến buổi chiều mà không gọi báo trước.
 
-Thứ tư, lỗi vi phạm ràng buộc duy nhất phải được bắt ngay tại lời gọi procedure để trả về mã 409 thay vì 500. Nếu đặt phần bắt lỗi ở ngoài lời gọi, lỗi sẽ nổi lên tầng trên và người dùng nhận thông báo kỹ thuật khó hiểu.
+## 4.4. Bài học về phối hợp trong ca làm
 
-Thứ năm, với cột cho phép giá trị rỗng, cần dùng chỉ mục duy nhất có điều kiện. SQL Server coi nhiều giá trị rỗng là trùng nhau, nên một ràng buộc duy nhất thông thường sẽ chặn việc lưu nhiều bản ghi không có giá trị ở cột đó.
+Công việc tại chi nhánh cho em thấy một dịch vụ tốt là kết quả của một chuỗi phối hợp, không phải của riêng một cá nhân. Nhân viên chăm sóc khách hàng ghi nhận yêu cầu, Tổ trưởng phân công, kỹ thuật viên thực hiện, kho cấp vật tư và bộ phận điều hành theo dõi tiến độ. Nếu một mắt xích làm sai, khách hàng vẫn không hài lòng dù những người còn lại làm đúng.
 
-Thứ sáu, khi truy vấn có sắp xếp và phân trang mà cần nối thêm bảng, phần sắp xếp phải nằm trong một bảng tạm hoặc biểu thức bảng chung. Nếu không, cú pháp sẽ không hợp lệ hoặc kết quả không đúng như mong đợi.
+Bài học cụ thể là phải báo cáo sớm khi gặp khó khăn. Trong một ca, em phát hiện thiếu vật tư ngay khi đến nhà khách nhưng ngại báo vì sợ bị đánh giá là thiếu chuẩn bị, dẫn đến việc phải quay về kho và trễ hẹn của ca sau. Mentor nói rằng nếu em báo từ lúc kiểm tra vật tư ở văn phòng thì cả hai ca đều không bị ảnh hưởng. Từ đó em hiểu rằng báo cáo sớm là trách nhiệm, không phải là điểm yếu.
 
-Thứ bảy, không nên đọc kết quả truy vấn theo chỉ số vị trí. Khi cấu trúc truy vấn thay đổi, chỉ số bị lệch và giá trị đọc ra có thể sai mà không báo lỗi. Cách an toàn là đọc theo tên cột.
+## 4.5. Bài học từ việc duy trì dự án cá nhân song song
 
-Thứ tám, bộ nhớ đệm chỉ nên áp dụng cho dữ liệu ít thay đổi và phải có khóa theo phạm vi. Nếu dùng một ô nhớ đệm chung cho nhiều phạm vi khác nhau, người dùng có thể nhận dữ liệu của phạm vi khác mà không biết.
+Việc vừa thực tập vừa duy trì đồ án tốt nghiệp mang lại cho em hai bài học. Thứ nhất là phải phân chia thời gian theo khối công việc thay vì theo cảm hứng. Em dành buổi tối cho đồ án, ngày nghỉ cho việc tổng hợp nhật ký, và tuyệt đối không để công việc này lấn sang thời gian làm việc tại chi nhánh, vì đó là cam kết với doanh nghiệp.
 
-Thứ chín, khi gọi dịch vụ bên ngoài, phải đặt giới hạn thời gian và có phương án dự phòng. Dịch vụ bên ngoài có thể chậm hoặc không phản hồi, và người dùng không nên phải chờ vô hạn.
+Thứ hai là biết chấp nhận tiến độ chậm hơn dự kiến. Trong tháng thứ hai, khối lượng thực hành tại chi nhánh tăng lên khiến tiến độ đồ án bị chậm gần hai tuần. Thay vì cố làm bù bằng cách thức khuya liên tục, em điều chỉnh phạm vi công việc của đồ án, giữ lại những phần cốt lõi và tạm hoãn những phần trang trí. Cách xử lý này giúp em hoàn thành cả hai cam kết mà không bị kiệt sức.
 
-Thứ mười, kiểm thử phải có khả năng phát hiện lỗi thật. Một script kiểm thử luôn báo đạt nhưng không kiểm tra dữ liệu sau khi ghi thì không có giá trị. Cần kiểm tra chéo bằng một nguồn độc lập, ví dụ đếm bản ghi trực tiếp trong cơ sở dữ liệu.
+Bài học thứ ba từ dự án là giá trị của việc kiểm chứng bằng dữ liệu. Khi kết quả thực nghiệm cho thấy mô hình Prophet vượt trội so với kỳ vọng ban đầu về XGBoost, em buộc phải chấp nhận rằng giả thuyết của mình sai và điều chỉnh phần kết luận thay vì cố gắng biện minh. Tinh thần này cũng đúng với công việc kỹ thuật tại chi nhánh: khi chỉ số đo không khớp với phán đoán, phải tin chỉ số và kiểm tra lại.
 
-## 4.3. Bài học về giao tiếp và ứng xử
+## 4.6. Tổng hợp các bài học chính
 
-Bài học thứ nhất về giao tiếp là phải nói rõ ràng về phạm vi. Khi nhận một yêu cầu, em học cách xác nhận lại những gì sẽ làm, những gì không làm và thời điểm hoàn thành. Việc xác nhận này tránh được tình trạng người yêu cầu hiểu một đằng, người thực hiện làm một nẻo.
+Bảng 4.1 tổng hợp sáu bài học chính, biểu hiện cụ thể của từng bài học trong đợt thực tập và cách em dự kiến vận dụng trong công việc sắp tới.
 
-Bài học thứ hai là phải thông báo sớm khi có rủi ro. Nếu một phần việc có khả năng chậm, việc thông báo sớm giúp người hướng dẫn điều chỉnh kế hoạch hoặc hỗ trợ kịp thời. Thông báo muộn thường bị hiểu là thiếu trách nhiệm, dù nguyên nhân là khách quan.
+**Bảng 4.1. Tổng hợp bài học kinh nghiệm và cách vận dụng**
 
-Bài học thứ ba là phải lắng nghe phản hồi mà không phòng vệ. Trong quá trình làm việc, em nhận nhiều góp ý về cách đặt tên, cách tổ chức mã và cách trình bày báo cáo. Ban đầu em có xu hướng giải thích lý do mình làm vậy, nhưng sau đó em học cách ghi nhận, cân nhắc và chỉ phản biện khi có căn cứ. Cách ứng xử này giúp không khí làm việc tích cực hơn và giúp em học nhanh hơn.
-
-Bài học thứ tư là phải tôn trọng thời gian của người khác. Khi gửi câu hỏi, em chuẩn bị đầy đủ ngữ cảnh, tài liệu và các bước đã thử; khi họp, em chuẩn bị nội dung trước và đi đúng giờ. Những chi tiết nhỏ này tạo ấn tượng chuyên nghiệp và giúp việc trao đổi hiệu quả hơn.
-
-## 4.4. Bài học về thái độ và đạo đức nghề nghiệp
-
-Bài học quan trọng nhất về thái độ là không được che giấu sai sót. Trong một dự án có nhiều người dùng, một lỗi nhỏ có thể ảnh hưởng đến quyết định kinh doanh. Việc che giấu lỗi chỉ làm cho hậu quả lớn hơn khi lỗi được phát hiện muộn. Em học cách báo cáo lỗi kèm phân tích nguyên nhân và phương án khắc phục thay vì chỉ nói "đã sửa".
-
-Bài học thứ hai là phải trung thực với số liệu. Trong báo cáo, em không đưa ra con số không có nguồn, không dùng kết quả trên tập kiểm thử để tuyên bố độ chính xác ngoài mẫu, và không che giấu hạn chế của dữ liệu. Việc trung thực đôi khi làm báo cáo kém "đẹp" hơn, nhưng đó là yêu cầu bắt buộc của nghiên cứu khoa học và cũng là cách bảo vệ uy tín của bản thân.
-
-Bài học thứ ba là phải tôn trọng công sức của người khác. Khi sử dụng thư viện mã nguồn mở, em ghi rõ nguồn và tuân thủ giấy phép. Khi tham khảo ý tưởng của đồng nghiệp hoặc tài liệu, em trích dẫn đầy đủ. Những việc này tuy nhỏ nhưng thể hiện sự tôn trọng và góp phần xây dựng môi trường làm việc lành mạnh.
-
-## 4.5. Định hướng nghề nghiệp
-
-### 4.5.1. Định hướng ngắn hạn
-
-Trong một đến hai năm tới, em định hướng làm việc ở vị trí lập trình viên phía máy chủ hoặc kỹ sư dữ liệu, tập trung vào thiết kế cơ sở dữ liệu, xây dựng API và xử lý dữ liệu lớn. Đây là những nội dung em đã có nền tảng từ đợt thực tập và muốn tiếp tục đào sâu.
-
-Mục tiêu cụ thể trong ngắn hạn gồm: thành thạo một hệ quản trị cơ sở dữ liệu quan hệ ở mức nâng cao, bao gồm tối ưu truy vấn và thiết kế chỉ mục; có kinh nghiệm triển khai ứng dụng bằng container và đường ống tự động hóa; có khả năng viết tài liệu kỹ thuật rõ ràng bằng cả tiếng Việt và tiếng Anh.
-
-Song song với công việc, em dự định học thêm về học máy ứng dụng ở mức triển khai, tức là không chỉ huấn luyện mô hình mà còn đưa mô hình vào sản phẩm, giám sát chất lượng theo thời gian và tái huấn luyện khi dữ liệu thay đổi. Đây là kỹ năng đang được thị trường cần và cũng là phần em quan tâm nhất.
-
-### 4.5.2. Định hướng dài hạn
-
-Trong ba đến năm năm tới, em hướng tới vị trí kỹ sư phần mềm có khả năng thiết kế hệ thống, tức là có thể đưa ra quyết định về kiến trúc, về lựa chọn công nghệ và về cách chia nhỏ hệ thống thành các thành phần có thể bảo trì. Để làm được điều này, em cần tích lũy kinh nghiệm ở nhiều loại hệ thống khác nhau, không chỉ hệ thống quản trị nội bộ mà còn các hệ thống có yêu cầu về hiệu năng, độ sẵn sàng và bảo mật cao.
-
-Về dài hạn, em mong muốn làm việc trong lĩnh vực ứng dụng trí tuệ nhân tạo vào các bài toán vận hành thực tế, đặc biệt là chuỗi cung ứng và bán lẻ. Đề tài FreshChain AI đã cho em thấy tiềm năng của việc kết hợp dữ liệu, mô hình dự báo và quy trình nghiệp vụ để tạo ra giá trị đo được. Em muốn tiếp tục phát triển theo hướng này, với mục tiêu xây dựng những hệ thống giúp doanh nghiệp ra quyết định tốt hơn dựa trên dữ liệu.
-
-## 4.6. Kế hoạch hành động cụ thể
-
-Bảng 4.1 trình bày kế hoạch hành động trong mười hai tháng tới, chia theo quý và gắn với sản phẩm đầu ra cụ thể.
-
-**Bảng 4.1. Kế hoạch hành động trong mười hai tháng**
-
-| Thời gian | Nội dung | Sản phẩm đầu ra |
+| Bài học | Biểu hiện trong đợt thực tập | Cách vận dụng về sau |
 |---|---|---|
-| Quý 1 | Củng cố cơ sở dữ liệu nâng cao và tối ưu truy vấn | Báo cáo phân tích hiệu năng một truy vấn phức tạp |
-| Quý 1 | Hoàn thiện tiếng Anh chuyên ngành | Tám bài tóm tắt tài liệu kỹ thuật bằng tiếng Anh |
-| Quý 2 | Học đóng gói và triển khai tự động | Ứng dụng nhỏ chạy trong container, có đường ống tự động |
-| Quý 2 | Học kiểm thử tự động | Bộ kiểm thử tự động cho một dự án cá nhân |
-| Quý 3 | Học triển khai mô hình học máy vào sản phẩm | Dịch vụ dự báo nhỏ có giám sát chất lượng |
-| Quý 3 | Tham gia một dự án thực tế hoặc cuộc thi | Sản phẩm hoặc bài dự thi hoàn chỉnh |
-| Quý 4 | Tổng kết và định hướng chuyên sâu | Kế hoạch nghề nghiệp ba năm, hồ sơ năng lực |
+| Không tin vào cảm giác, tin vào kiểm tra | Luôn dùng bút thử điện trước khi chạm vào trụ điện, dây néo | Áp dụng nguyên tắc kiểm tra hai lần cho mọi thao tác có rủi ro |
+| Chất lượng nằm ở chi tiết nhỏ | Mặt cắt sợi quang bị vát làm tăng suy hao | Rà soát lại sản phẩm trước khi bàn giao, không bỏ qua lỗi nhỏ |
+| Lắng nghe trước khi giải thích | Bài học từ ca khách hàng phàn nàn vì cách giải thích kỹ thuật | Ghi nhận vấn đề của người dùng trước, giải thích sau |
+| Không hứa điều mình không chắc | Quan sát ca bị phản ánh vì hẹn giờ không đúng | Chỉ cam kết khi đã kiểm tra nguồn lực và thời gian |
+| Báo cáo sớm khi gặp khó khăn | Thiếu vật tư nhưng ngại báo, làm trễ hai ca | Báo cáo ngay khi phát hiện, kèm phương án xử lý đề xuất |
+| Tin vào dữ liệu, sửa giả thuyết | Kết quả Prophet đảo ngược kỳ vọng về XGBoost | Kết luận dựa trên số liệu đo được, không dựa trên kỳ vọng |
 
-Kế hoạch này có thể thay đổi khi có cơ hội việc làm hoặc khi có yêu cầu mới từ công việc. Tuy vậy, việc có một kế hoạch ban đầu giúp em định hướng được việc học và tránh dàn trải.
+Sáu bài học này có điểm chung là đều hướng đến việc giảm phụ thuộc vào cảm tính và tăng tính kiểm chứng. Đây cũng là phẩm chất mà em thấy được ở những kỹ thuật viên giỏi tại chi nhánh: họ không nói nhiều, nhưng mỗi việc họ làm đều có lý do và đều có cách kiểm tra lại.
 
-## 4.7. Kết luận chương 4
+## 4.7. Định hướng nghề nghiệp ngắn hạn
 
-Chương 4 đã tổng kết các bài học kinh nghiệm về quy trình làm việc, kỹ thuật, giao tiếp và đạo đức nghề nghiệp, đồng thời trình bày định hướng nghề nghiệp ngắn hạn và dài hạn của bản thân. Các bài học được rút ra từ những tình huống cụ thể trong đợt thực tập, không phải từ lý thuyết chung, nên có giá trị thực tiễn cao đối với em.
+Trong một đến hai năm tới, mục tiêu của em là trở thành một kỹ sư phần mềm có thể tham gia độc lập vào các dự án hệ thống thông tin quy mô vừa, đồng thời giữ được hiểu biết thực tế về vận hành mà em đã học tại chi nhánh. Cụ thể, em đặt ba mục tiêu.
 
-Điểm chung của các bài học là sự chuyển biến từ cách làm việc dựa trên cảm tính sang cách làm việc dựa trên quy trình và bằng chứng. Trước đợt thực tập, em quan tâm nhiều đến việc sản phẩm chạy được; sau đợt thực tập, em quan tâm nhiều hơn đến việc sản phẩm có đúng, có bền và có thể bảo trì được hay không. Đây là thay đổi căn bản trong nhận thức nghề nghiệp của em.
+Mục tiêu thứ nhất là hoàn thiện nền tảng kỹ thuật cá nhân, bao gồm cơ sở dữ liệu quan hệ, thiết kế giao diện lập trình ứng dụng, kiểm thử tự động và triển khai ứng dụng lên máy chủ thật. Đây là những phần em đã làm ở mức cơ bản trong đồ án tốt nghiệp nhưng cần luyện thêm để đạt mức chuyên nghiệp.
+
+Mục tiêu thứ hai là tích lũy kinh nghiệm làm việc trong môi trường có quy trình, ưu tiên các vị trí thực tập hoặc tuyển dụng mới tại công ty công nghệ có sản phẩm thật và có quy trình kiểm thử nghiêm túc. Kinh nghiệm tại FPT Telecom cho em thấy giá trị của việc làm việc theo quy trình, và em muốn tiếp tục học điều này trong lĩnh vực phần mềm.
+
+Mục tiêu thứ ba là duy trì và mở rộng nền tảng FreshChain AI thành một sản phẩm có thể dùng thử trong phạm vi nhỏ, chẳng hạn cho một cửa hàng thực phẩm hoặc một chuỗi nhỏ. Việc đưa sản phẩm ra khỏi phạm vi đồ án sẽ buộc em đối diện với những vấn đề thực tế mà dữ liệu mô phỏng không thể hiện được.
+
+## 4.8. Định hướng nghề nghiệp dài hạn
+
+Trong ba đến năm năm tới, em hướng đến vị trí kỹ sư hệ thống hoặc chuyên viên phân tích dữ liệu, nơi có thể kết hợp hiểu biết về vận hành với năng lực xây dựng hệ thống thông tin. Lý do em chọn hướng này xuất phát từ quan sát tại chi nhánh: những cải tiến có giá trị nhất không phải là cải tiến kỹ thuật thuần túy mà là những cải tiến giúp thông tin đến đúng người, đúng lúc và giúp người vận hành ra quyết định nhanh hơn.
+
+Về dài hạn hơn, em mong muốn tham gia vào việc xây dựng các hệ thống phục vụ lĩnh vực phân phối và bán lẻ tại Việt Nam, nơi dữ liệu vận hành còn phân tán và nhiều quyết định vẫn dựa trên kinh nghiệm cảm tính. Nếu có cơ hội, em muốn tiếp tục học lên bậc cao hơn về khoa học dữ liệu để có nền tảng lý thuyết vững hơn cho công việc này.
+
+Bảng 4.2 cụ thể hóa định hướng trên thành kế hoạch hành động mười hai tháng, chia theo từng giai đoạn và có cách đo kết quả rõ ràng.
+
+**Bảng 4.2. Kế hoạch hành động mười hai tháng sau thực tập**
+
+| Giai đoạn | Mục tiêu | Hành động cụ thể | Cách đo kết quả |
+|---|---|---|---|
+| Tháng 1 – 3 | Củng cố nền tảng kỹ thuật | Hoàn thiện đồ án, bổ sung kiểm thử tự động, viết tài liệu kỹ thuật cho người dùng | Đồ án chạy ổn định, tài liệu đủ để người khác triển khai lại |
+| Tháng 4 – 6 | Tích lũy kinh nghiệm doanh nghiệp | Ứng tuyển vị trí thực tập hoặc tuyển dụng mới, tham gia ít nhất một dự án có quy trình | Có ít nhất một dự án hoàn thành đúng hạn với quy trình kiểm thử |
+| Tháng 7 – 9 | Mở rộng sản phẩm cá nhân | Đưa FreshChain AI dùng thử cho một cửa hàng nhỏ, thu thập phản hồi | Có phản hồi thực tế từ ít nhất một người dùng ngoài nhóm phát triển |
+| Tháng 10 – 12 | Định hướng chuyên sâu | Chọn một hướng chuyên môn (kỹ sư hệ thống hoặc phân tích dữ liệu) và học chứng chỉ phù hợp | Hoàn thành một chứng chỉ và có kế hoạch học tiếp trong hai năm |
+
+Kế hoạch này có thể phải điều chỉnh khi gặp điều kiện thực tế khác nhau, nhưng việc viết ra các mốc thời gian và cách đo giúp em có điểm tựa để tự đánh giá tiến độ thay vì trôi theo công việc hằng ngày.
+
+## 4.9. Kết luận chương 4
+
+Chương 4 đã đúc kết sáu bài học kinh nghiệm về an toàn, kỷ luật, tay nghề, khách hàng, phối hợp và tự học, đồng thời trình bày định hướng nghề nghiệp ngắn hạn và dài hạn cùng kế hoạch hành động mười hai tháng. Điểm chung của các bài học là giảm phụ thuộc vào cảm tính, tăng tính kiểm chứng và giữ thái độ trung thực với kết quả thực tế.
+
+Những bài học này không phải là kết luận đóng lại mà là điểm khởi đầu cho giai đoạn tiếp theo. Giá trị của đợt thực tập không nằm ở việc em đã làm được bao nhiêu việc, mà ở việc em đã hiểu rõ hơn mình cần học gì, cần sửa gì và cần chuẩn bị gì để trở thành một người làm nghề nghiêm túc.
 
 # KẾT LUẬN VÀ KIẾN NGHỊ
 
-## Kết luận
+## Kết luận chung
 
-Đợt thực tập tốt nghiệp tại Khoa Công nghệ Thông tin, Trường Đại học Lạc Hồng đã giúp em hoàn thành một sản phẩm phần mềm có tính ứng dụng thực tế và có kết quả đo lường được. Sản phẩm FreshChain AI gồm hệ thống web ba lớp với 11 bảng, 5 view, 6 trigger và 96 Stored Procedure, có khả năng dự báo nhu cầu, quản lý tồn kho theo hạn sử dụng, điều chuyển hàng có phê duyệt, phân quyền theo vai trò và trả lời câu hỏi dựa trên dữ liệu thật.
+Báo cáo đã trình bày kết quả mười hai tuần thực tập tại Chi nhánh FPT Telecom trên ba phương diện: hiểu biết về đơn vị thực tập, kết quả công việc cụ thể theo từng tháng và tự đánh giá năng lực bản thân. Đợt thực tập đã hoàn thành các mục tiêu đề ra ban đầu: em hiểu được cơ cấu tổ chức và quy trình làm việc của chi nhánh, thực hiện được các công việc cơ bản của một kỹ thuật viên dưới sự giám sát, tuân thủ nghiêm ngặt quy tắc an toàn lao động và an toàn điện, sử dụng được bộ đồ nghề và thiết bị đo kiểm chuyên dụng, đồng thời hình thành được kỹ năng giao tiếp và chăm sóc khách hàng ở mức cơ bản.
 
-Về kết quả định lượng, mô hình Prophet đạt RMSE 9,97 và thắng 97 trong 100 cặp sản phẩm – cửa hàng, cao hơn XGBoost và vượt trội so với ARIMA. Mô-đun điều chuyển hàng xác định được 20 cơ hội điều chuyển, trong đó có 8 cơ hội khẩn cấp thuộc nhóm hàng bán chậm ở nơi gửi và bán rất chạy ở nơi nhận. Báo cáo rủi ro hao hụt nhận diện 9,4% giá trị tồn kho nằm trong vùng nguy cơ và góp phần giảm 9,4% tỷ lệ hao hụt so với trước khi áp dụng quy trình xử lý theo gợi ý của hệ thống. Hệ thống vượt qua 212 ca kiểm thử chức năng và đáp ứng yêu cầu phản hồi dưới một giây với các endpoint đọc dữ liệu phổ biến.
+Kết quả tự đánh giá với điểm trung bình 7,8 trên thang mười cho thấy em đạt yêu cầu ở hầu hết các tiêu chí, có điểm mạnh về an toàn, kỷ luật và thái độ nghề nghiệp, còn bốn điểm yếu cần khắc phục về tốc độ thao tác, khả năng chẩn đoán sự cố, giao tiếp trong tình huống căng thẳng và viết tài liệu kỹ thuật. Những điểm yếu này đã được cụ thể hóa thành kế hoạch hành động có thể đo lường.
 
-Về năng lực bản thân, em đã tiến bộ rõ rệt ở các nhóm thiết kế cơ sở dữ liệu, phát triển API, học máy ứng dụng và kiểm thử. Em cũng nhận diện được những điểm yếu cần tiếp tục cải thiện, đặc biệt là tối ưu hiệu năng nâng cao, thiết kế trải nghiệm người dùng và tiếng Anh chuyên nghiệp.
+Ngoài công việc tại chi nhánh, em duy trì được tiến độ của đồ án tốt nghiệp FreshChain AI. Sản phẩm này được trình bày trong báo cáo như một hoạt động nghiên cứu cá nhân, tách biệt với công việc tại đơn vị thực tập, và là cầu nối giữa kiến thức công nghệ thông tin với hiểu biết thực tế về vận hành mà em thu nhận được trong ba tháng.
 
-## Kiến nghị
+## Kiến nghị với nhà trường
 
-Từ kết quả và hạn chế của đề tài, em xin đưa ra bốn kiến nghị cho hướng phát triển tiếp theo.
+Kiến nghị thứ nhất là tăng thời lượng thực hành nghề nghiệp trước khi sinh viên đi thực tập tốt nghiệp. Trong ba tháng, thời gian dành cho việc quan sát và làm quen chiếm gần một phần ba, nên nếu sinh viên đã có nền tảng thực hành cơ bản thì hiệu quả của đợt thực tập sẽ cao hơn.
 
-Kiến nghị thứ nhất là bổ sung kiểm chứng ngoài mẫu cho mô hình dự báo. Khi có dữ liệu bán hàng thực tế của giai đoạn sau thời điểm huấn luyện, cần chạy lại quy trình ghép cặp dự báo với thực tế để tính MAPE ngoài mẫu, qua đó đánh giá đúng hơn năng lực của mô hình. Đây là nội dung đã có sẵn logic trong hệ thống nhưng chưa có dữ liệu để chạy.
+Kiến nghị thứ hai là bổ sung nội dung về an toàn lao động và an toàn điện vào chương trình đào tạo, dưới hình thức một học phần ngắn hoặc một buổi chuyên đề có thực hành. Đây là nội dung mà sinh viên công nghệ thông tin thường không được học nhưng lại rất cần khi làm việc trong môi trường có hạ tầng kỹ thuật.
 
-Kiến nghị thứ hai là tích hợp dữ liệu bán hàng trực tuyến từ máy bán hàng tại quầy. Việc này sẽ giúp mô hình dự báo cập nhật theo dữ liệu mới nhất và giúp báo cáo tồn kho phản ánh tình hình thực tế thay vì dữ liệu mẫu.
+Kiến nghị thứ ba là duy trì cơ chế phản hồi hai chiều giữa giảng viên hướng dẫn và doanh nghiệp trong suốt đợt thực tập, không chỉ ở thời điểm cuối kỳ. Việc trao đổi giữa giảng viên và người hướng dẫn tại doanh nghiệp giúp phát hiện sớm những vấn đề về tiến độ và điều chỉnh kịp thời.
 
-Kiến nghị thứ ba là chuẩn hóa cơ chế thu hồi token và bộ nhớ đệm để có thể chạy nhiều tiến trình máy chủ. Hiện nay hai chức năng này lưu trong bộ nhớ của một tiến trình, chưa phù hợp khi triển khai phân tán hoặc khi cần mở rộng theo chiều ngang.
+## Kiến nghị với chi nhánh FPT Telecom
 
-Kiến nghị thứ tư là bổ sung cơ chế ghi nhận lịch sử xử lý hàng cận hạn. Hiện tại báo cáo rủi ro hao hụt tính tỷ lệ giá trị còn cứu được nhưng chưa lưu lại việc người dùng đã chọn khuyến mãi, điều chuyển hay kiểm kê cho từng lô. Việc lưu lịch sử này sẽ cho phép đo hiệu quả của từng loại hành động và cải thiện chất lượng gợi ý theo thời gian.
+Kiến nghị thứ nhất là tiếp tục duy trì hình thức kèm cặp 1-1 cho sinh viên thực tập. Đây là yếu tố quan trọng nhất giúp sinh viên học được kỹ năng thực tế, vì nhiều kinh nghiệm nghề không nằm trong tài liệu mà chỉ truyền được qua quan sát và trao đổi trực tiếp.
+
+Kiến nghị thứ hai là bổ sung một buổi tổng kết ngắn vào cuối đợt thực tập, trong đó sinh viên trình bày những gì đã học và nhận góp ý từ tổ kỹ thuật. Buổi tổng kết này vừa giúp sinh viên hệ thống lại kiến thức, vừa giúp chi nhánh có thêm góc nhìn từ người mới.
+
+Kiến nghị thứ ba là xây dựng một sổ tay hướng dẫn ngắn cho sinh viên thực tập, gồm các nội dung cơ bản về an toàn, danh mục vật tư, quy trình bảy bước phục vụ khách hàng và các lỗi thường gặp. Sổ tay này sẽ giúp giảm thời gian hướng dẫn ban đầu và giúp sinh viên tự tin hơn trong những tuần đầu.
+
+## Hướng phát triển của báo cáo
+
+Báo cáo này giới hạn trong phạm vi mười hai tuần và ba nhóm công việc chính là quan sát, thực hành có giám sát và nghiệp vụ đầu cuối. Những nội dung như xử lý sự cố phức tạp tại trạm, thiết kế tuyến cáp mới hoặc quản lý chất lượng dịch vụ ở cấp khu vực chưa được trình bày vì nằm ngoài phạm vi được phân công. Nếu có điều kiện tiếp tục làm việc tại chi nhánh, đây sẽ là những hướng nghiên cứu tiếp theo có giá trị thực tiễn.
 
 # TÀI LIỆU THAM KHẢO
 
-[1] FAO, *The State of Food and Agriculture 2019: Moving Forward on Food Loss and Waste Reduction*. Rome, Italy: Food and Agriculture Organization of the United Nations, 2019.
+[1] FPT Telecom, "Giới thiệu về FPT Telecom," https://fpttelecom.vn/gioi-thieu.html, truy cập ngày 09/12/2026.
 
-[2] UNEP, *Food Waste Index Report 2024: Think Eat Save – Tracking Progress to Halve Global Food Waste*. Nairobi, Kenya: United Nations Environment Programme, 2024.
+[2] ITU-T, Recommendation G.984.1: Gigabit-capable Passive Optical Networks (GPON) – General characteristics, Geneva: International Telecommunication Union, 2008.
 
-[3] R. T. Fielding, "Architectural styles and the design of network-based software architectures," Ph.D. dissertation, Dept. Inf. Comput. Sci., Univ. California, Irvine, Irvine, CA, USA, 2000.
+[3] ITU-T, Recommendation G.652: Characteristics of a single-mode optical fibre and cable, Geneva: International Telecommunication Union, 2016.
 
-[4] Microsoft, "SQL Server 2025 documentation," Microsoft Learn, 2025. [Online]. Available: https://learn.microsoft.com/en-us/sql/
+[4] TIA, ANSI/TIA-568.2-D: Balanced Twisted-Pair Telecommunications Cabling and Components Standard, Arlington: Telecommunications Industry Association, 2018.
 
-[5] S. Ramírez, "FastAPI documentation," 2025. [Online]. Available: https://fastapi.tiangolo.com/
+[5] IEEE, IEEE Std 802.11-2020: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications, New York: IEEE, 2021.
 
-[6] Meta Open Source, "React: The library for web and native user interfaces," 2025. [Online]. Available: https://react.dev/
+[6] Chính phủ Việt Nam, Nghị định số 44/2016/NĐ-CP quy định chi tiết một số điều của Luật An toàn, vệ sinh lao động, Hà Nội, 2016.
 
-[7] F. Pedregosa *et al.*, "Scikit-learn: Machine learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
+[7] W. Stallings, Data and Computer Communications, 10th ed., Boston: Pearson, 2014.
 
-[8] S. J. Taylor and B. Letham, "Forecasting at scale," *The American Statistician*, vol. 72, no. 1, pp. 37–45, 2018.
+[8] G. P. Agrawal, Fiber-Optic Communication Systems, 5th ed., Hoboken: Wiley, 2021.
 
-[9] T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," in *Proc. 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, San Francisco, CA, USA, 2016, pp. 785–794.
+[9] A. S. Tanenbaum và D. J. Wetherall, Computer Networks, 5th ed., Boston: Pearson, 2011.
 
-[10] G. E. P. Box, G. M. Jenkins, G. C. Reinsel, and G. M. Ljung, *Time Series Analysis: Forecasting and Control*, 5th ed. Hoboken, NJ, USA: John Wiley and Sons, 2015.
+[10] S. J. Taylor và B. Letham, "Forecasting at scale," The American Statistician, vol. 72, no. 1, pp. 37–45, 2018.
 
-[11] R. S. Sandhu, E. J. Coyne, H. L. Feinstein, and C. E. Youman, "Role-based access control models," *Computer*, vol. 29, no. 2, pp. 38–47, Feb. 1996.
+[11] Microsoft, "Stored Procedures (Database Engine)," Microsoft Learn, https://learn.microsoft.com/sql/relational-databases/stored-procedures/, truy cập ngày 09/12/2026.
 
-[12] Google, "Gemini API documentation," Google AI for Developers, 2025. [Online]. Available: https://ai.google.dev/gemini-api/docs
+[12] Nguyễn Hữu Toàn, "Báo cáo đồ án tốt nghiệp: Nền tảng FreshChain AI," tài liệu nội bộ, Trường Đại học Lạc Hồng, 2026.
 
-# PHỤ LỤC
+# PHỤ LỤC A: DANH MỤC VẬT TƯ, THIẾT BỊ VÀ DỤNG CỤ ĐÃ TIẾP XÚC
 
-## Phụ lục A. Quy ước mã lỗi nghiệp vụ
+Phụ lục này liệt kê những vật tư, thiết bị và dụng cụ mà em đã trực tiếp sử dụng hoặc quan sát trong mười hai tuần thực tập. Danh mục được nhóm theo chức năng để thuận tiện tra cứu, không bao gồm giá cước hay thông tin nội bộ của doanh nghiệp.
 
-Bảng A.1 trình bày năm mã lỗi nghiệp vụ được sử dụng thống nhất trong toàn bộ Stored Procedure và cách ánh xạ sang mã HTTP ở tầng máy chủ.
+Vật tư quang gồm cáp quang thuê bao dùng kéo từ hộp tập điểm vào nhà khách, dây nhảy quang dùng đấu nối trong hộp phối quang, bộ chia quang thụ động đặt tại hộp tập điểm, hộp phối quang và các loại kẹp, móc treo cáp. Ngoài ra còn có ống ruột gà và máng nhựa dùng để đi dây trong nhà cho gọn và thẩm mỹ.
 
-**Bảng A.1. Mã lỗi nghiệp vụ và ánh xạ HTTP**
+Thiết bị đầu cuối gồm modem quang đặt tại nhà khách hàng, router Wi-Fi một băng tần và hai băng tần, bộ mở rộng sóng dạng Mesh, thiết bị truyền hình và camera IP cho những khách hàng dùng dịch vụ cộng thêm. Mỗi loại thiết bị có cách cấu hình khác nhau, nên em phải ghi lại thông tin đăng nhập mặc định và các bước cấu hình cơ bản vào sổ tay cá nhân.
 
-| Mã lỗi | Ý nghĩa | Mã HTTP | Ví dụ tình huống |
-|---|---|---|---|
-| 50001 | Không tìm thấy dữ liệu | 404 | Xóa sản phẩm không tồn tại |
-| 50002 | Trùng dữ liệu duy nhất | 409 | Tạo sản phẩm trùng mã |
-| 50003 | Dữ liệu đang được tham chiếu | 409 | Xóa cửa hàng còn tồn kho |
-| 50004 | Trạng thái không hợp lệ | 409 | Chuyển đơn đã hoàn tất về chờ duyệt |
-| 50005 | Dữ liệu đầu vào không hợp lệ | 422 | Số lượng nhỏ hơn hoặc bằng không |
+Dụng cụ thi công gồm kìm tuốt sợi quang, dao cắt sợi quang, kìm bấm đầu nối nhanh, kìm bấm dây mạng, bộ lau cồn, bút soi quang, máy đo công suất quang, thang chữ A, thang rút, dây đai an toàn, mũ bảo hộ, găng tay và bút thử điện. Trong đó bút thử điện và dây đai an toàn là hai dụng cụ em sử dụng thường xuyên nhất vì chúng gắn với bước kiểm tra an toàn trước mọi thao tác.
 
-## Phụ lục B. Cấu hình mô hình dự báo
+# PHỤ LỤC B: DANH MỤC KIỂM TRA AN TOÀN TRƯỚC KHI LÀM VIỆC TRÊN CAO
 
-Bảng B.1 tóm tắt cấu hình huấn luyện và đánh giá mô hình dự báo nhu cầu.
+Danh mục dưới đây được em ghi lại theo hướng dẫn của Kỹ thuật viên trưởng nhóm, dùng để tự kiểm tra trước mỗi ca có làm việc trên cao hoặc tiếp xúc với hạ tầng ngoài trời. Danh mục không thay thế quy định an toàn của doanh nghiệp mà chỉ là bản ghi cá nhân phục vụ học tập.
 
-**Bảng B.1. Cấu hình mô hình dự báo**
+- Kiểm tra thời tiết và tình trạng mặt bằng tại vị trí làm việc, không làm việc khi có giông sét hoặc gió mạnh.
+- Mặc đủ đồ bảo hộ gồm mũ, găng tay, giày và dây đai an toàn; kiểm tra tình trạng dây đai trước khi dùng.
+- Đặt thang đúng góc, chân thang tiếp xúc chắc với mặt bằng, cố định thang trước khi leo.
+- Dùng bút thử điện kiểm tra trụ, dây néo và các bộ phận kim loại trước khi chạm vào.
+- Xác định khoảng cách an toàn với đường dây điện lực và không đưa dụng cụ dài về phía đường dây.
+- Không leo cao một mình; luôn có người thứ hai ở dưới để giữ thang và hỗ trợ.
+- Buộc cố định dụng cụ để tránh rơi vào người hoặc vào thiết bị bên dưới.
+- Che chắn khu vực làm việc nếu có người qua lại, đặc biệt ở mặt tiền nhà hoặc lối đi chung.
+- Kiểm tra lại dây đai và điểm neo sau khi đổi vị trí làm việc.
+- Kết thúc ca: thu dọn dụng cụ, kiểm tra lại khu vực và báo cáo tình trạng an toàn cho Tổ trưởng.
 
-| Thành phần | Giá trị |
-|---|---|
-| Dữ liệu | 5 năm 2013–2017, 912.999 dòng, 1.826 ngày, 10 cửa hàng, 50 sản phẩm |
-| Đơn vị dự báo | Cặp sản phẩm – cửa hàng, 100 cặp |
-| Cách chia tập | Theo mốc ngày 01/10/2017, train 1.734 ngày, test 92 ngày |
-| Prophet | changepoint_prior_scale 0,01, mùa vụ nhân tính, yearly seasonality 20 |
-| XGBoost | lag 1–7, lag 14, lag 28, trung bình động 7 và 28, thứ, tháng, cuối tuần, xu hướng, ngày lễ |
-| ARIMA | Mô hình đối chứng, chọn bậc theo tiêu chí thông tin |
-| Chỉ số đánh giá | RMSE, MAE, MAPE trên tập kiểm thử |
-| Khoảng dự báo | 30 ngày, ghi 3.000 dòng vào bảng forecasts |
+# PHỤ LỤC C: ĐỐI CHIẾU KIẾN THỨC NHÀ TRƯỜNG VỚI CÔNG VIỆC THỰC TẾ
 
-## Phụ lục C. Tóm tắt kết quả kiểm thử
+Phụ lục này đối chiếu những kiến thức em học ở trường với những gì phải sử dụng trong công việc thực tế tại chi nhánh, nhằm chỉ ra phần nào được áp dụng trực tiếp và phần nào cần học thêm.
 
-Bảng C.1 tổng hợp các nhóm kiểm thử chính và kết quả đạt được.
+Nhóm kiến thức được áp dụng trực tiếp gồm mạng máy tính, địa chỉ IP, mô hình phân tầng, khái niệm về định tuyến và chuyển mạch. Khi cấu hình router cho khách hàng, em phải hiểu dải địa chỉ mạng nội bộ, cách đặt địa chỉ cho thiết bị và cách phân biệt lỗi do thiết bị với lỗi do đường truyền. Kiến thức về cơ sở dữ liệu cũng được dùng khi tra cứu thông tin hợp đồng và trạng thái phiếu trên hệ thống.
 
-**Bảng C.1. Tổng hợp kết quả kiểm thử**
+Nhóm kiến thức được áp dụng gián tiếp gồm lập trình, cấu trúc dữ liệu và quản lý phiên bản. Những kiến thức này không dùng hằng ngày trong công việc kỹ thuật viên nhưng giúp em hiểu cách hệ thống quản lý phiếu vận hành, cách dữ liệu được tổ chức và cách một lỗi phần mềm có thể ảnh hưởng đến công việc ngoài hiện trường.
 
-| Nhóm kiểm thử | Số ca | Kết quả |
-|---|---|---|
-| Xác thực và phân quyền | 34 | Đạt |
-| Quản lý danh mục và sản phẩm | 38 | Đạt |
-| Tồn kho và lô hàng | 29 | Đạt |
-| Đơn hàng và nhập tệp | 41 | Đạt |
-| Điều chuyển hàng | 26 | Đạt |
-| Báo cáo và xuất tệp | 24 | Đạt |
-| Trợ lý hỏi đáp | 20 | Đạt |
-| Tổng cộng | 212 | Đạt |
+Nhóm kiến thức phải học thêm gồm nguyên lý truyền dẫn quang, cách đọc chỉ số suy hao, quy tắc an toàn lao động và an toàn điện, quy trình phục vụ khách hàng và kỹ năng giao tiếp. Đây là những nội dung không có hoặc có rất ít trong chương trình đào tạo ngành công nghệ thông tin, nhưng lại chiếm phần lớn thời gian học trong đợt thực tập.
+
+Từ đối chiếu trên, em cho rằng sinh viên công nghệ thông tin nên chủ động trang bị thêm kiến thức về hạ tầng mạng và an toàn lao động trước khi tham gia thực tập tại các doanh nghiệp viễn thông, đồng thời nên xem kỹ năng giao tiếp là một phần bắt buộc của nghề chứ không phải kỹ năng phụ.
+

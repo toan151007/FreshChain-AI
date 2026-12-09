@@ -2,8 +2,7 @@
 """Generate the internship report DOCX from the Markdown source.
 
 Formatting follows the school guide (Unicode, Times New Roman 13, 1.5 line
-spacing, A4) with the margin set requested for this report: top 3 cm,
-bottom 2 cm, left 2 cm, right 2 cm.
+spacing, A4, margins top 2 cm, bottom 2 cm, left 3 cm, right 2 cm).
 
 Run from the repository root:
     python scripts/generate_internship_report.py
@@ -276,6 +275,11 @@ def parse_blocks(body):
             blocks.append(("h", len(m.group(1)), m.group(2).strip()))
             i += 1
             continue
+        m = re.match(r"^!\[(.*?)\]\((.+?)\)(?:\{w=([\d.]+)\})?$", line)
+        if m:
+            blocks.append(("figure", m.group(1).strip(), m.group(2).strip(), float(m.group(3) or 15)))
+            i += 1
+            continue
         if line.strip().startswith("|"):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
@@ -320,6 +324,30 @@ def parse_table(rows):
 # Rendering
 # --------------------------------------------------------------------------
 
+def column_widths(data, total_cm=17.0):
+    cols = max(len(r) for r in data)
+    weights = []
+    for c in range(cols):
+        longest = max((len(r[c]) if c < len(r) else 0) for r in data)
+        weights.append(max(longest, 9) ** 0.8)
+    total = sum(weights)
+    widths = [max(2.0, total_cm * w / total) for w in weights]
+    factor = total_cm / sum(widths)
+    return [w * factor for w in widths]
+
+
+def add_cell_text(paragraph, text, size=TABLE_PT, bold=False):
+    """Add cell text, turning <br> into a real line break inside the cell."""
+    parts = re.split(r"<br\s*/?>", text)
+    for i, part in enumerate(parts):
+        if i:
+            br_run = paragraph.add_run()
+            set_run_font(br_run, size, bold=bold)
+            br_run.add_break()
+        if part:
+            add_inline(paragraph, part, size=size, base_bold=bold)
+
+
 def render_table(doc, rows, font_size=TABLE_PT):
     data = parse_table(rows)
     if not data:
@@ -328,12 +356,24 @@ def render_table(doc, rows, font_size=TABLE_PT):
     table = doc.add_table(rows=0, cols=cols)
     table.style = "Table Grid"
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.autofit = True
+    table.autofit = False
+
+    widths = column_widths(data)
+    tbl_pr = table._tbl.tblPr
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "fixed")
+    tbl_pr.append(layout)
+    tbl_w = OxmlElement("w:tblW")
+    tbl_w.set(qn("w:type"), "dxa")
+    tbl_w.set(qn("w:w"), str(int(sum(widths) * 567)))
+    tbl_pr.append(tbl_w)
+
     for idx, row_values in enumerate(data):
         row = table.add_row()
         row_flags(row, header=(idx == 0))
         for c in range(cols):
             cell = row.cells[c]
+            cell.width = Cm(widths[c])
             text = row_values[c] if c < len(row_values) else ""
             para = cell.paragraphs[0]
             para.paragraph_format.first_line_indent = Cm(0)
@@ -341,7 +381,7 @@ def render_table(doc, rows, font_size=TABLE_PT):
             para.paragraph_format.space_before = Pt(2)
             para.paragraph_format.line_spacing = 1.15
             para.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            add_inline(para, text, size=font_size, base_bold=(idx == 0))
+            add_cell_text(para, text, size=font_size, bold=(idx == 0))
             if idx == 0:
                 shade(cell, "DCE6F1")
     # a little breathing room after the table
@@ -366,7 +406,7 @@ def build_document(meta, body):
     pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
     h1 = doc.styles["Heading 1"]
-    style_font(h1, 14, bold=True)
+    style_font(h1, 15, bold=True)
     h1.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     h1.paragraph_format.space_before = Pt(12)
     h1.paragraph_format.space_after = Pt(12)
@@ -396,9 +436,9 @@ def build_document(meta, body):
     section = doc.sections[0]
     section.page_width = Cm(21)
     section.page_height = Cm(29.7)
-    section.top_margin = Cm(3)
+    section.top_margin = Cm(2)
     section.bottom_margin = Cm(2)
-    section.left_margin = Cm(2)
+    section.left_margin = Cm(3)
     section.right_margin = Cm(2)
     section.header_distance = Cm(1.2)
     section.footer_distance = Cm(1.0)
@@ -424,7 +464,7 @@ def build_document(meta, body):
     header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     header.paragraph_format.first_line_indent = Cm(0)
     header.paragraph_format.space_after = Pt(0)
-    run = header.add_run("Báo cáo thực tập tốt nghiệp – Nền tảng FreshChain AI")
+    run = header.add_run("Báo cáo thực tập tốt nghiệp – Chi nhánh FPT Telecom")
     set_run_font(run, 10, italic=True)
 
     footer = body_section.footer.paragraphs[0]
@@ -446,7 +486,7 @@ def build_document(meta, body):
                     heading.paragraph_format.page_break_before = True
                 first_heading = False
                 run = heading.add_run(text)
-                set_run_font(run, 14, bold=True)
+                set_run_font(run, 15, bold=True)
             elif level == 2:
                 run = heading.add_run(text)
                 set_run_font(run, 13, bold=True)
@@ -465,6 +505,25 @@ def build_document(meta, body):
                 add_toc(doc.add_paragraph())
         elif kind == "table":
             render_table(doc, block[1])
+        elif kind == "figure":
+            caption, rel_path, width_cm = block[1], block[2], block[3]
+            image_path = (ROOT / rel_path).resolve()
+            pic_para = doc.add_paragraph()
+            pic_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            pic_para.paragraph_format.first_line_indent = Cm(0)
+            pic_para.paragraph_format.space_before = Pt(6)
+            pic_para.paragraph_format.space_after = Pt(4)
+            pic_para.paragraph_format.keep_with_next = True
+            pic_para.add_run().add_picture(str(image_path), width=Cm(width_cm))
+            cap = doc.add_paragraph()
+            cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            cap.paragraph_format.first_line_indent = Cm(0)
+            cap.paragraph_format.space_after = Pt(10)
+            cap.paragraph_format.line_spacing = 1.15
+            add_inline(cap, caption)
+            for r in cap.runs:
+                r.font.italic = True
+                r.font.size = Pt(12)
         elif kind == "bullets":
             for item in block[1]:
                 p = doc.add_paragraph(style="List Bullet")
@@ -517,14 +576,17 @@ def main():
     text = SOURCE.read_text(encoding="utf-8")
     meta, body = split_front_matter(text)
 
-    # Build the list of tables to insert a table index before the opening section.
-    captions = re.findall(r"^\*\*(Bảng [^*]+)\*\*$", body, flags=re.M)
-    index_lines = ["# DANH MỤC BẢNG", ""]
-    for cap in captions:
+    # Build the list of tables and figures, inserted before the abbreviation list.
+    table_caps = re.findall(r"^\*\*(Bảng [^*]+)\*\*$", body, flags=re.M)
+    figure_caps = re.findall(r"^!\[(Hình [^\]]+)\]", body, flags=re.M)
+    index_lines = ["# DANH MỤC BẢNG VÀ HÌNH", ""]
+    for cap in table_caps:
+        index_lines.append("- " + cap)
+    for cap in figure_caps:
         index_lines.append("- " + cap)
     index_lines.append("")
     body = body.replace(
-        "# PHẦN MỞ ĐẦU", "\n".join(index_lines) + "\n# PHẦN MỞ ĐẦU", 1
+        "# DANH MỤC TỪ VIẾT TẮT", "\n".join(index_lines) + "\n# DANH MỤC TỪ VIẾT TẮT", 1
     )
 
     doc = build_document(meta, body)
