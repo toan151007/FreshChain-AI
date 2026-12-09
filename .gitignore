@@ -43,3 +43,9 @@ Thumbs.db
 
 # Bao cao mau cua truong (chi de tham khao bo cuc, ~14 MB, khong commit)
 docs/BaoCao_GymMaster_v2.docx
+
+# Bao cao tot nghiep - file rat lon, KHONG BAO GIO commit (tranh phinh repo)
+docs/02-bao-cao/BaoCaoTotNghiep_FreshChainAI_NguyenHuuToan*.docx
+docs/02-bao-cao/BaoCaoTotNghiep_FreshChainAI_NguyenHuuToan*.pdf
+# Ten cu cua bao cao (da doi ten) - giu lai de khong bi them nham lan nua
+docs/02-bao-cao/Bao_Cao_Hoan_Chinh.docx
