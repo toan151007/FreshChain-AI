@@ -102,11 +102,23 @@ function StatusBadge({ status }) {
   )
 }
 
-/** Nhung thao tac duoc phep o tung trang thai (backend van la noi quyet dinh). */
-function availableActions(transfer, canApprove) {
+/** Nhung thao tac duoc phep o tung trang thai (backend van la noi quyet dinh).
+ *
+ * Quy tac hien thi:
+ * - Staff: chi thao tac van hanh (gui duyet / huy / giao / nhan) va phai co
+ *   co `can_manage_transfer`; thieu co thi chi xem chi tiet.
+ * - Manager: giu nguyen logic duyet - tu choi cua quan ly.
+ * - Owner: o trang thai "De xuat" chi hien Duyet / Tu choi, khong hien
+ *   Gui duyet / Huy vi admin duyet duoc ngay.
+ */
+function availableActions(transfer, { role, canApprove, canManage }) {
+  if (role === 'staff' && !canManage) return []
+
   switch (transfer.status) {
     case 'proposed':
-      return canApprove ? ['approve', 'reject', 'submit', 'cancel'] : ['submit', 'cancel']
+      if (role === 'owner') return ['approve', 'reject']
+      if (canApprove) return ['approve', 'reject', 'submit', 'cancel']
+      return ['submit', 'cancel']
     case 'pending':
       return canApprove ? ['approve', 'reject', 'cancel'] : ['cancel']
     case 'approved':
@@ -116,6 +128,26 @@ function availableActions(transfer, canApprove) {
     default:
       return []
   }
+}
+
+/** Nut thao tac trong bang, dung chung cho moi trang thai. */
+function ActionButton({ action, transfer, onAsk }) {
+  const tone =
+    action === 'approve' || action === 'complete'
+      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+      : action === 'reject' || action === 'cancel'
+        ? 'bg-red-600 text-white hover:bg-red-700'
+        : 'bg-slate-600 text-white hover:bg-slate-700'
+
+  return (
+    <button
+      type="button"
+      onClick={() => onAsk(transfer, action)}
+      className={`btn px-2.5 py-1.5 text-xs ${tone}`}
+    >
+      {ACTION_LABELS[action]}
+    </button>
+  )
 }
 
 function TableSkeleton() {
@@ -136,7 +168,7 @@ function TableSkeleton() {
 
 export default function TransfersPage() {
   const navigate = useNavigate()
-  const { isAdmin, hasPermission } = useAuth()
+  const { isAdmin, hasPermission, role } = useAuth()
   /* Approve/reject stay manager-only; ordinary actions need the transfer flag. */
   const canManage = hasPermission('can_manage_transfer')
   const canApprove = isAdmin && canManage
@@ -564,7 +596,7 @@ export default function TransfersPage() {
                   ) : (
                     data.items.map((item) => {
                       const priority = PRIORITY_META[item.priority] ?? PRIORITY_META.normal
-                      const actions = availableActions(item, canApprove)
+                      const actions = availableActions(item, { role, canApprove, canManage })
                       return (
                         <tr
                           key={item.transfer_id}
@@ -617,7 +649,25 @@ export default function TransfersPage() {
                           </td>
                           <td className="px-4 py-3.5">
                             <div className="flex flex-wrap items-center justify-end gap-1.5">
-                              {actions.length === 0 ? (
+                              {actions.includes('approve') && (
+                                <ActionButton action="approve" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.includes('reject') && (
+                                <ActionButton action="reject" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.includes('submit') && (
+                                <ActionButton action="submit" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.includes('cancel') && (
+                                <ActionButton action="cancel" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.includes('ship') && (
+                                <ActionButton action="ship" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.includes('complete') && (
+                                <ActionButton action="complete" transfer={item} onAsk={askAction} />
+                              )}
+                              {actions.length === 0 && (
                                 <button
                                   type="button"
                                   onClick={() => setDetail(item)}
@@ -625,24 +675,6 @@ export default function TransfersPage() {
                                 >
                                   Chi tiết
                                 </button>
-                              ) : (
-                                actions.map((action) => (
-                                  <button
-                                    key={action}
-                                    type="button"
-                                    onClick={() => askAction(item, action)}
-                                    className={[
-                                      'btn px-2.5 py-1.5 text-xs',
-                                      action === 'approve' || action === 'complete'
-                                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                        : action === 'reject' || action === 'cancel'
-                                          ? 'bg-red-600 text-white hover:bg-red-700'
-                                          : 'bg-slate-600 text-white hover:bg-slate-700',
-                                    ].join(' ')}
-                                  >
-                                    {ACTION_LABELS[action]}
-                                  </button>
-                                ))
                               )}
                             </div>
                           </td>
