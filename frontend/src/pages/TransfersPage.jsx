@@ -105,22 +105,28 @@ function StatusBadge({ status }) {
 /** Nhung thao tac duoc phep o tung trang thai (backend van la noi quyet dinh).
  *
  * Quy tac hien thi:
- * - Staff: chi thao tac van hanh (gui duyet / huy / giao / nhan) va phai co
- *   co `can_manage_transfer`; thieu co thi chi xem chi tiet.
- * - Manager: giu nguyen logic duyet - tu choi cua quan ly.
- * - Owner: o trang thai "De xuat" chi hien Duyet / Tu choi, khong hien
- *   Gui duyet / Huy vi admin duyet duoc ngay.
+ * - Khong co co `can_manage_transfer` thi chi xem chi tiet, khong co nut nao.
+ * - Owner / Manager (nguoi co quyen duyet): o "De xuat" va "Cho duyet" chi
+ *   hien Duyet / Tu choi. Khong hien Gui duyet / Huy vi ho duyet duoc ngay,
+ *   nut Huy o "Cho duyet" la thua.
+ * - Staff (nguoi tao): "De xuat" co Gui duyet + Huy, "Cho duyet" chi con Huy;
+ *   khong bao gio thay Duyet / Tu choi.
+ * - Cac trang thai sau giu nguyen: Da duyet -> Xac nhan giao, Dang chuyen ->
+ *   Xac nhan nhan.
  */
-function availableActions(transfer, { role, canApprove, canManage }) {
-  if (role === 'staff' && !canManage) return []
+function availableActions(transfer, { isAdmin, isStaff, canManage }) {
+  if (!canManage) return []
+
+  // Chi owner/manager co co dieu chuyen moi duoc duyet.
+  const canDecide = isAdmin && canManage
 
   switch (transfer.status) {
     case 'proposed':
-      if (role === 'owner') return ['approve', 'reject']
-      if (canApprove) return ['approve', 'reject', 'submit', 'cancel']
-      return ['submit', 'cancel']
+      if (canDecide) return ['approve', 'reject']
+      return isStaff ? ['submit', 'cancel'] : []
     case 'pending':
-      return canApprove ? ['approve', 'reject', 'cancel'] : ['cancel']
+      // Nguoi duyet chi Duyet / Tu choi; nguoi tao (staff) chi con Huy.
+      return canDecide ? ['approve', 'reject'] : ['cancel']
     case 'approved':
       return ['ship']
     case 'in_transit':
@@ -168,10 +174,9 @@ function TableSkeleton() {
 
 export default function TransfersPage() {
   const navigate = useNavigate()
-  const { isAdmin, hasPermission, role } = useAuth()
+  const { isAdmin, isStaff, hasPermission } = useAuth()
   /* Approve/reject stay manager-only; ordinary actions need the transfer flag. */
   const canManage = hasPermission('can_manage_transfer')
-  const canApprove = isAdmin && canManage
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -596,7 +601,7 @@ export default function TransfersPage() {
                   ) : (
                     data.items.map((item) => {
                       const priority = PRIORITY_META[item.priority] ?? PRIORITY_META.normal
-                      const actions = availableActions(item, { role, canApprove, canManage })
+                      const actions = availableActions(item, { isAdmin, isStaff, canManage })
                       return (
                         <tr
                           key={item.transfer_id}
