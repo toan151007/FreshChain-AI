@@ -115,13 +115,17 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       nội dung → không tràn ở breakpoint 4 cột (1280 px).
     - **Hệ quả toàn cục:** mọi bảng dùng `formatCurrency` (Đơn hàng…) cũng đổi từ `₫`
       sang `đ` — cố ý, để cả hệ thống cùng một kiểu.
-13. **Tên tài khoản dùng thử ở trang Đăng nhập (19/11/2026):**
-    - `LoginPage.jsx` giữ mảng `DEMO_ACCOUNTS` với 3 trường: `label` (chữ hiển thị),
-      `note` (mô tả quyền) và `username`/`password` (giá trị điền vào form).
-    - Hiển thị: **Toàn (Admin)** · **Quản lý** · **Nhân viên** — không còn lộ chuỗi
-      thô `owner` / `manager` / `staff` trên giao diện.
-    - Bấm nút vẫn điền đúng `owner` / `manager` / `staff` + mật khẩu, nên logic đăng
-      nhập không đổi; `title` + `aria-label` giữ tên tài khoản thật để dễ kiểm tra.
+13. **Tinh gọn trang Đăng nhập + Ghi nhớ đăng nhập (12/12/2026, thay mục 19/11/2026):**
+    - **Đã xoá toàn bộ khối "Tài khoản dùng thử"** (`DEMO_ACCOUNTS` + 3 nút điền sẵn
+      `owner` / `manager` / `staff` + mật khẩu). Trang chỉ còn logo LHU, tiêu đề, 2 ô
+      nhập, checkbox ghi nhớ, nút Đăng nhập và dòng "Chưa có tài khoản? Liên hệ quản
+      trị viên để được cấp." + chân trang "FreshChain AI · Nền tảng quản trị chuỗi
+      cung ứng" để thẻ không bị trống.
+    - Thêm checkbox **"Ghi nhớ đăng nhập"**: chỉ lưu **username** vào
+      `localStorage['scsp_remember_username']`, **không lưu mật khẩu**. Lần mở sau
+      tự điền sẵn tên đăng nhập và tick sẵn checkbox; bỏ tick xoá ngay giá trị đã lưu.
+    - Token vẫn nằm trong `localStorage` (`scsp_access_token` / `scsp_refresh_token` /
+      `scsp_user`) như cũ — checkbox không thay đổi cách `tokenStore` hoạt động.
     - `users.full_name` của `owner` là **"Toàn"** (migration 013), nên Header sau khi
       đăng nhập hiện đúng "Toàn" + "Chủ sở hữu" + ảnh đại diện.
 14. **Khoá tự sửa quyền của chính mình (19/11/2026):** trong modal Sửa tài khoản,

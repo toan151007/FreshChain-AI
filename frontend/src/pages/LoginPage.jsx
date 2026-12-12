@@ -7,30 +7,26 @@ import { useTheme } from '../contexts/ThemeContext.jsx'
 import { getErrorMessage } from '../utils/format.js'
 import lhuLogo from '../assets/lhu-logo.png'
 
-/* Demo shortcuts shown under the login form.
-   `username`/`password` are what the button fills in, so they must stay in
-   sync with scripts/reset_user_passwords.py. `label` is what a human reads -
-   the raw account name ("owner") stays out of the UI on purpose. */
-const DEMO_ACCOUNTS = [
-  {
-    label: 'Toàn (Admin)',
-    note: 'Toàn quyền hệ thống',
-    username: 'owner',
-    password: 'Owner@2026',
-  },
-  {
-    label: 'Quản lý',
-    note: 'Quản trị dữ liệu vận hành',
-    username: 'manager',
-    password: 'Manager@2026',
-  },
-  {
-    label: 'Nhân viên',
-    note: 'Tồn kho · đơn hàng',
-    username: 'staff',
-    password: 'Staff@2026',
-  },
-]
+/* "Remember me" only stores the username, never the password. The token store
+   keeps the session in localStorage separately (`services/api.js`). */
+const REMEMBER_KEY = 'scsp_remember_username'
+
+function readRememberedUsername() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function saveRememberedUsername(username) {
+  try {
+    if (username) localStorage.setItem(REMEMBER_KEY, username)
+    else localStorage.removeItem(REMEMBER_KEY)
+  } catch {
+    /* Private mode / storage disabled - the login itself still works. */
+  }
+}
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth()
@@ -38,7 +34,11 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [form, setForm] = useState({ username: '', password: '' })
+  const [form, setForm] = useState(() => ({
+    username: readRememberedUsername(),
+    password: '',
+  }))
+  const [remember, setRemember] = useState(() => Boolean(readRememberedUsername()))
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -53,18 +53,16 @@ export default function LoginPage() {
     setForm((current) => ({ ...current, [field]: event.target.value }))
   }
 
-  const fillDemo = (account) => {
-    setForm({ username: account.username, password: account.password })
-    setError('')
-  }
-
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
     setSubmitting(true)
 
+    const username = form.username.trim()
+
     try {
-      await login(form.username.trim(), form.password)
+      await login(username, form.password)
+      saveRememberedUsername(remember ? username : '')
       navigate(redirectTo, { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError, 'Đăng nhập thất bại. Kiểm tra lại tên đăng nhập và mật khẩu.'))
@@ -127,7 +125,7 @@ export default function LoginPage() {
                 required
                 value={form.username}
                 onChange={updateField('username')}
-                placeholder="owner"
+                placeholder="Nhập tên đăng nhập"
                 className="input pl-10 focus:border-[#2a5aaa] focus:ring-2 focus:ring-[#2a5aaa]/30"
               />
             </div>
@@ -164,6 +162,22 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <input
+              type="checkbox"
+              name="remember"
+              checked={remember}
+              onChange={(event) => {
+                const next = event.target.checked
+                setRemember(next)
+                /* Untick removes the saved name right away. */
+                if (!next) saveRememberedUsername('')
+              }}
+              className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2a5aaa] focus:ring-2 focus:ring-[#2a5aaa]/30 dark:border-slate-600 dark:bg-slate-800"
+            />
+            Ghi nhớ đăng nhập
+          </label>
+
           <button
             type="submit"
             disabled={submitting}
@@ -183,33 +197,14 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Tài khoản dùng thử
-          </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.username}
-                type="button"
-                onClick={() => fillDemo(account)}
-                aria-label={`Điền tài khoản ${account.label}`}
-                title={`Đăng nhập bằng tài khoản ${account.username}`}
-                className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left transition-colors hover:border-[#2a5aaa] hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
-              >
-                <span className="block truncate text-xs font-bold text-slate-800 dark:text-slate-100">
-                  {account.label}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-slate-400">
-                  {account.note}
-                </span>
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
-            Chỉ dùng trong môi trường phát triển. Mật khẩu được điền tự động.
-          </p>
+        <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-3 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400">
+          <Icon name="shield" className="h-4 w-4 shrink-0 text-[#2a5aaa]" />
+          Chưa có tài khoản? Liên hệ quản trị viên để được cấp.
         </div>
+
+        <p className="mt-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
+          FreshChain AI · Nền tảng quản trị chuỗi cung ứng
+        </p>
       </div>
     </div>
   )
