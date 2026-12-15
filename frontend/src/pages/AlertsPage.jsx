@@ -13,7 +13,6 @@ const QUICK_FILTERS = [
   { value: '', label: 'Tất cả' },
   { value: 'expired', label: 'Đã hết hạn' },
   { value: 'expiring_soon', label: 'Sắp hết hạn' },
-  { value: 'low_stock', label: 'Tồn kho thấp' },
 ]
 
 /* Severity is rendered as a small dot plus a label instead of a filled badge,
@@ -32,25 +31,6 @@ const TITLE_MAP = {
   over_stock: 'Tồn kho dư',
   forecast_anomaly: 'Bất thường dự báo',
 }
-
-/* Two mutually exclusive expiry filter groups. The API accepts
-   `expiry_status=expiring|expired` plus `days=N` and sorts the result by
-   days left / overdue ascending. */
-const EXPIRING_OPTIONS = [
-  { value: '3', label: '≤ 3 ngày' },
-  { value: '5', label: '≤ 5 ngày' },
-  { value: '7', label: '≤ 7 ngày' },
-  { value: '14', label: '≤ 14 ngày' },
-  { value: '30', label: '≤ 30 ngày' },
-]
-
-const EXPIRED_OPTIONS = [
-  { value: '3', label: '> 3 ngày' },
-  { value: '5', label: '> 5 ngày' },
-  { value: '7', label: '> 7 ngày' },
-  { value: '14', label: '> 14 ngày' },
-  { value: '30', label: '> 30 ngày' },
-]
 
 /* Days left / overdue shown on every expiry row. The API returns
    `days_left` (negative = already expired); fall back to the expiry date so
@@ -113,11 +93,7 @@ export default function AlertsPage() {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const [alertType, setAlertType] = useState('')
-  const [severity, setSeverity] = useState('')
-  const [unreadOnly, setUnreadOnly] = useState(false)
   const [storeId, setStoreId] = useState('')
-  const [expiryStatus, setExpiryStatus] = useState('')
-  const [expiryDays, setExpiryDays] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [stores, setStores] = useState([])
@@ -154,22 +130,19 @@ export default function AlertsPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [alertType, severity, unreadOnly, storeId, expiryStatus, expiryDays, search])
+  }, [alertType, storeId, search])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
     api
-      .get(unreadOnly ? '/alerts/unread' : '/alerts', {
+      .get('/alerts', {
         params: {
           page,
           page_size: 20,
-          severity: severity || undefined,
           alert_type: alertType || undefined,
           store_id: storeId || undefined,
-          expiry_status: expiryStatus || undefined,
-          days: expiryStatus && expiryDays ? Number(expiryDays) : undefined,
           search: search || undefined,
         },
       })
@@ -185,7 +158,7 @@ export default function AlertsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, alertType, severity, unreadOnly, storeId, expiryStatus, expiryDays, search, reloadKey])
+  }, [page, alertType, storeId, search, reloadKey])
 
   const markRead = async (alertId) => {
     setActioning(alertId)
@@ -204,39 +177,12 @@ export default function AlertsPage() {
     setPage(next)
   }
 
-  const clearFilters = () => {
-    setAlertType('')
-    setSeverity('')
-    setUnreadOnly(false)
-    setStoreId('')
-    setExpiryStatus('')
-    setExpiryDays('')
-    setSearchInput('')
-    setSearch('')
-  }
-
-  const changeExpiryFilter = (status, value) => {
-    /* The two expiry dropdowns are mutually exclusive. Choosing one also
-       clears the overlapping "Đã hết hạn / Sắp hết hạn" type pill. */
-    setAlertType('')
-    if (!value) {
-      setExpiryStatus('')
-      setExpiryDays('')
-      return
-    }
-    setExpiryStatus(status)
-    setExpiryDays(value)
-  }
-
   const activeFilter = QUICK_FILTERS.find((item) => item.value === alertType)
   const storeNameById = useMemo(() => {
     const map = new Map()
     stores.forEach((store) => map.set(store.store_id, store.store_name))
     return map
   }, [stores])
-  const hasFilters = Boolean(
-    alertType || severity || unreadOnly || storeId || expiryStatus || search,
-  )
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -261,9 +207,9 @@ export default function AlertsPage() {
         </button>
       </div>
 
-      {/* Toolbar: free-text search + store dropdown on top, quick pills below.
-          Every control writes to its own state and the fetch effect reacts, so
-          the pills and the two new filters always stay in sync. */}
+      {/* Toolbar: free-text search + store dropdown on top, three quick pills
+          below. Every control writes to its own state and the fetch effect
+          reacts, so the pills always stay in sync with the API call. */}
       <div className="card space-y-3 p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
@@ -296,13 +242,7 @@ export default function AlertsPage() {
               <button
                 key={filter.value || 'all'}
                 type="button"
-                onClick={() => {
-                  setAlertType(filter.value)
-                  if (filter.value) {
-                    setExpiryStatus('')
-                    setExpiryDays('')
-                  }
-                }}
+                onClick={() => setAlertType(filter.value)}
                 aria-pressed={active}
                 className={[
                   'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
@@ -315,65 +255,6 @@ export default function AlertsPage() {
               </button>
             )
           })}
-
-          <span className="mx-1 hidden h-5 w-px bg-slate-200 dark:bg-slate-700 sm:block" aria-hidden="true" />
-
-          <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="input w-auto min-w-[140px]">
-            <option value="">Tất cả mức độ</option>
-            <option value="critical">Nghiêm trọng</option>
-            <option value="high">Cao</option>
-            <option value="medium">Trung bình</option>
-            <option value="low">Thấp</option>
-          </select>
-          <button
-            type="button"
-            onClick={() => setUnreadOnly((v) => !v)}
-            className={['btn-secondary px-3', unreadOnly ? 'border-brand-500 text-brand-700 dark:text-brand-300' : ''].join(' ')}
-          >
-            <Icon name="alerts" className="h-4 w-4" />
-            {unreadOnly ? 'Hiện tất cả' : 'Chỉ hiện chưa đọc'}
-          </button>
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="btn-secondary px-3 text-slate-500 dark:text-slate-400">
-              <Icon name="close" className="h-4 w-4" />
-              Xoá lọc
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <label htmlFor="expiring-filter" className="whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">
-              Sắp hết hạn trong
-            </label>
-            <select
-              id="expiring-filter"
-              value={expiryStatus === 'expiring' ? expiryDays : ''}
-              onChange={(e) => changeExpiryFilter('expiring', e.target.value)}
-              className="input w-auto min-w-[130px]"
-            >
-              <option value="">Tất cả</option>
-              {EXPIRING_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="expired-filter" className="whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">
-              Đã hết hạn quá
-            </label>
-            <select
-              id="expired-filter"
-              value={expiryStatus === 'expired' ? expiryDays : ''}
-              onChange={(e) => changeExpiryFilter('expired', e.target.value)}
-              className="input w-auto min-w-[130px]"
-            >
-              <option value="">Tất cả</option>
-              {EXPIRED_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </div>
         </div>
       </div>
 
@@ -414,21 +295,14 @@ export default function AlertsPage() {
                         <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
                           {search
                             ? `Không tìm thấy cảnh báo nào khớp "${search}"`
-                            : expiryStatus
-                              ? 'Không có lô hàng phù hợp bộ lọc hạn sử dụng'
-                              : alertType
-                                ? `Không có cảnh báo "${activeFilter?.label}"`
-                                : 'Không có cảnh báo'}
+                            : alertType
+                              ? `Không có cảnh báo "${activeFilter?.label}"`
+                              : 'Không có cảnh báo'}
                         </p>
                         {storeId && (
                           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Đang lọc theo cửa hàng {storeNameById.get(Number(storeId)) || `#${storeId}`}
                           </p>
-                        )}
-                        {hasFilters && (
-                          <button type="button" onClick={clearFilters} className="btn-secondary mt-4">
-                            Xoá bộ lọc
-                          </button>
                         )}
                       </td>
                     </tr>

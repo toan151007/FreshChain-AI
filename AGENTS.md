@@ -412,12 +412,14 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       `expiry_date ASC` (gần hạn lên trước, NULL cuối). Bỏ hẳn 7 lựa chọn lọc cũ; dropdown
       `<select id="expiry-filter">` giờ **chỉ để hiển thị** một dòng
       "Tất cả lô còn hạn > 30 ngày". Hàng ≤ 30 ngày và đã hết hạn chuyển sang trang Cảnh báo.
-    - **`AlertsPage` hiển thị toàn bộ lô ≤ 30 ngày + đã hết hạn**, thêm 2 nhóm lọc loại trừ
-      nhau: **"Sắp hết hạn trong"** (≤ 3 · 5 · 7 · 14 · 30 ngày → `expiry_status=expiring&days=N`)
-      và **"Đã hết hạn quá"** (> 3 · 5 · 7 · 14 · 30 ngày → `expiry_status=expired&days=N`,
-      tức quá hạn **lớn hơn** N ngày). Bảng thêm cột **Hạn sử dụng** kèm chữ "Còn N ngày" /
-      "Hết hạn hôm nay" / "Đã hết hạn N ngày" theo `days_left`. Chọn nhóm này tự bỏ nhóm kia
-      và bỏ pill loại cảnh báo; xoá lọc trả về tất cả.
+    - **`AlertsPage` hiển thị toàn bộ lô ≤ 30 ngày + đã hết hạn**, thanh lọc tinh gọn chỉ còn
+      **3 pill chính cùng hàng**: **Tất cả · Đã hết hạn · Sắp hết hạn** (gọi `GET /alerts` với
+      `alert_type=expired|expiring_soon`, bỏ trống = tất cả), giữ ô tìm kiếm + dropdown cửa hàng.
+      Đã bỏ khỏi giao diện nhóm lọc "Sắp hết hạn trong" / "Đã hết hạn quá", pill "Tồn kho thấp",
+      dropdown "Tất cả mức độ", nút "Chỉ hiện chưa đọc" và nút "Xoá lọc"/"Xoá bộ lọc"; backend và
+      `sp_Alerts_List` **vẫn hỗ trợ** `expiry_status=expiring|expired&days=N` nếu cần gọi lại.
+      Bảng vẫn có cột **Hạn sử dụng** kèm chữ "Còn N ngày" / "Hết hạn hôm nay" /
+      "Đã hết hạn N ngày" theo `days_left` trả từ procedure.
     - **CSDL — migration `024-inventory-alerts-expiry-split.sql`** (không đổi bảng/view/index):
       - `sp_Inventory_List` thêm `@FreshOnly BIT = 0` (cuối danh sách), áp cho cả COUNT và
         SELECT, `ORDER BY expiry_date ASC` NULL cuối.
