@@ -365,6 +365,15 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       thấp** (`quantity <= products.min_stock`) được làm nổi bật khi hover và hiện chip
       **"Điều chuyển hàng"** ngay dưới tình trạng hạn dùng; bấm vào dòng hoặc chip đều đi
       tới `/transfers?product_id=<product_id>`.
+    - **Lô đã hết hạn (`days_left < 0`) bị ẩn hoàn toàn lối tắt**: không hiện chip, dòng
+      cũng không còn bấm được (tooltip "Lô đã hết hạn, không thể điều chuyển"), vì hàng quá
+      hạn không thể điều chuyển — kể cả khi lô đó đồng thời tồn kho thấp. Lô hết hạn **hôm
+      nay** (`days_left = 0`) vẫn giữ nút vì còn bán được trong ngày.
+    - Số ngày còn lại đọc qua `lotDaysLeft(item)`: ưu tiên `days_to_expiry`/`days_left` của
+      API, thiếu thì tự tính từ `expiry_date` (`daysUntilDate`, so mốc nửa đêm giờ địa
+      phương) nên quy tắc hết hạn không phụ thuộc việc server có trả trường đó hay không.
+      Đo thật 1.339 lô: **562 lô đã hết hạn (ẩn nút)**, 10 lô hết hạn hôm nay + 74 lô ≤ 7
+      ngày + 26 lô tồn kho thấp giữ nút → **96 dòng hiện nút**.
     - Nút Sửa / Xoá trong dòng gọi `event.stopPropagation()` để không kích hoạt điều hướng.
     - Danh sách `products` được tải cho **mọi tài khoản** (không chỉ `can_manage_inventory`)
       vì cần `min_stock`; danh sách `stores` vẫn chỉ tải khi có quyền sửa kho.

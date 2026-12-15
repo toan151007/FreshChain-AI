@@ -36,6 +36,34 @@ function daysBadge(daysLeft) {
   return { text: `Còn ${daysLeft} ngày`, tone: 'normal' }
 }
 
+/* The API already sends `days_to_expiry` (or `days_left`), but compare the
+   date itself as a fallback so the expired-lot rule never depends on that
+   field being present. Both sides use local midnight, so "today" is 0. */
+function daysUntilDate(dateText) {
+  const text = String(dateText ?? '').trim().slice(0, 10)
+  if (text === '') return null
+  const [year, month, day] = text.split('-').map(Number)
+  if (!year || !month || !day) return null
+  const expiry = new Date(year, month - 1, day)
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((expiry.getTime() - today.getTime()) / 86400000)
+}
+
+/** Days left for a lot: server field first, then the expiry date. */
+function lotDaysLeft(item) {
+  const value = item?.days_to_expiry ?? item?.days_left
+  if (value != null && value !== '') return Number(value)
+  return daysUntilDate(item?.expiry_date)
+}
+
+/* A lot that expired before today cannot be transferred any more. A lot
+   expiring today still can, so the cut-off is `< 0`, not `<= 0`. */
+function isLotExpired(item) {
+  const daysLeft = lotDaysLeft(item)
+  return daysLeft != null && daysLeft < 0
+}
+
 const DAYS_TONE = {
   danger: { text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500' },
   warning: { text: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
@@ -186,7 +214,10 @@ export default function InventoryPage() {
   }
 
   const shouldSuggestTransfer = (item) => {
-    const daysLeft = item.days_to_expiry ?? item.days_left
+    /* Expired lots are excluded outright, even when they are also low on
+       stock: stock that is already past its date cannot be shipped. */
+    if (isLotExpired(item)) return false
+    const daysLeft = lotDaysLeft(item)
     return (daysLeft != null && daysLeft <= TRANSFER_EXPIRY_DAYS) || isLowStock(item)
   }
 
@@ -423,7 +454,8 @@ export default function InventoryPage() {
                     </tr>
                   ) : (
                     items.map((item, idx) => {
-                      const daysLeft = item.days_to_expiry ?? item.days_left
+                      const daysLeft = lotDaysLeft(item)
+                      const expired = isLotExpired(item)
                       const badge = daysBadge(daysLeft)
                       const prod = item.product || {}
                       const store = item.store || {}
@@ -441,7 +473,9 @@ export default function InventoryPage() {
                           title={
                             canTransfer
                               ? 'Bấm để xem gợi ý điều chuyển cho lô hàng này'
-                              : undefined
+                              : expired
+                                ? 'Lô đã hết hạn, không thể điều chuyển'
+                                : undefined
                           }
                         >
                           <td className="px-4 py-3.5">
