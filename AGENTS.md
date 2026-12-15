@@ -374,14 +374,22 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       Màu theo mức: **đỏ** hết hạn / ≤ 3 ngày, **hổ phách** 4–7 ngày, **vàng** 8–30 ngày.
       Đo thật 1.339 lô: **562 lô đã hết hạn (ẩn nút)**, 42 lô đỏ + 32 lô hổ phách + 234 lô
       vàng, 16 lô còn xa hạn nhưng tồn kho thấp → **324 dòng hiện nút**.
-    - **Bộ lọc hạn dùng dạng pill (15/12/2026)**: thay 2 tab cũ bằng 8 lựa chọn — Tất cả ·
-      Đã hết hạn · ≤ 3 · ≤ 5 · ≤ 7 · ≤ 14 · ≤ 30 ngày · Còn hạn > 30 ngày. Mỗi pill gọi
-      `GET /inventory` với `expiry_status=expired|expiring|fresh` (+ `days=N`), backend tự
-      quy ra `@ExpiryAfter` / `@ExpiryBefore`; phân trang và cột Cửa hàng dùng chung một
-      nguồn dữ liệu nên không còn cảnh tab "sắp hết hạn" hiện `CH #id`.
+    - **Bộ lọc hạn dùng dạng dropdown (15/12/2026)**: thay 2 tab cũ bằng **một** ô
+      `<select id="expiry-filter">` kiểu dropdown trạng thái của trang Đơn hàng
+      (`className="input w-auto min-w-[220px]"`, có `sr-only` label "Hạn sử dụng") với
+      **7 lựa chọn** — Tất cả (mặc định) · Đã hết hạn · Sắp hết hạn ≤ 3 ngày · ≤ 5 · ≤ 7 ·
+      ≤ 14 · ≤ 30 ngày. **Không còn mục "Còn hạn > 30 ngày"** (đã bỏ khỏi giao diện, backend
+      vẫn nhận `expiry_status=fresh`). Mỗi lựa chọn gọi `GET /inventory` với
+      `expiry_status=expired|expiring` (+ `days=N`), backend tự quy ra `@ExpiryAfter` /
+      `@ExpiryBefore`; phân trang và cột Cửa hàng dùng chung một nguồn dữ liệu nên không còn
+      cảnh tab "sắp hết hạn" hiện `CH #id`. Đổi lựa chọn thì `setPage(1)` (effect phụ thuộc
+      `[expiryFilter]`) nên không rơi vào trang rỗng.
     - Đo thật qua API (1.339 lô): expired **562** · ≤ 3 ngày **42** · ≤ 5 **64** · ≤ 7 **74** ·
       ≤ 14 **152** · ≤ 30 **308** · > 30 ngày **463** (6 lô không có `expiry_date` chỉ nằm
-      trong "Tất cả"), `expiry_status=bogus` trả **422**.
+      trong "Tất cả"), `expiry_status=bogus` trả **422**. Kiểm trên trình duyệt: 7 option
+      đúng thứ tự, chọn Đã hết hạn → 562 · ≤ 5 → 64 · ≤ 7 → 74 · ≤ 30 → 308 · Tất cả →
+      1.339 lô; mỗi lần đổi chỉ bắn **một** request `/inventory`, không còn nút pill nào;
+      Dark Mode giữ nguyên màu `input` (nền `slate-800`, chữ `slate-100`).
     - Nút Sửa / Xoá trong dòng gọi `event.stopPropagation()` để không kích hoạt điều hướng.
     - Danh sách `products` được tải cho **mọi tài khoản** (không chỉ `can_manage_inventory`)
       vì cần `min_stock`; danh sách `stores` vẫn chỉ tải khi có quyền sửa kho.

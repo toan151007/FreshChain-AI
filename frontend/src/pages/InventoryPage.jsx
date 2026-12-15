@@ -18,27 +18,25 @@ const PAGE_SIZE = 20
    shipped. */
 const TRANSFER_MAX_DAYS = 30
 
-/* Pills above the table. `value` maps straight onto the API:
-   ''            -> no filter
+/* Options of the "Han su dung" dropdown above the table. `value` maps straight
+   onto the API:
+   ''            -> no filter (every batch)
    'expired'     -> expiry_date < today
-   '3'..'30'     -> today <= expiry_date <= today + N
-   'fresh'       -> expiry_date > today + 30 */
+   '3'..'30'     -> today <= expiry_date <= today + N */
 const EXPIRY_FILTERS = [
-  { value: '', label: 'Tất cả', dot: 'bg-slate-400' },
-  { value: 'expired', label: 'Đã hết hạn', dot: 'bg-red-500' },
-  { value: '3', label: 'Sắp hết hạn ≤ 3 ngày', dot: 'bg-red-500' },
-  { value: '5', label: '≤ 5 ngày', dot: 'bg-amber-500' },
-  { value: '7', label: '≤ 7 ngày', dot: 'bg-amber-500' },
-  { value: '14', label: '≤ 14 ngày', dot: 'bg-yellow-500' },
-  { value: '30', label: '≤ 30 ngày', dot: 'bg-yellow-500' },
-  { value: 'fresh', label: 'Còn hạn > 30 ngày', dot: 'bg-emerald-500' },
+  { value: '', label: 'Tất cả' },
+  { value: 'expired', label: 'Đã hết hạn' },
+  { value: '3', label: 'Sắp hết hạn ≤ 3 ngày' },
+  { value: '5', label: '≤ 5 ngày' },
+  { value: '7', label: '≤ 7 ngày' },
+  { value: '14', label: '≤ 14 ngày' },
+  { value: '30', label: '≤ 30 ngày' },
 ]
 
-/** Query params for one pill; keeps the date maths on the server. */
+/** Query params for one option; keeps the date maths on the server. */
 function expiryParams(filter) {
   if (!filter) return {}
   if (filter === 'expired') return { expiry_status: 'expired' }
-  if (filter === 'fresh') return { expiry_status: 'fresh', days: 30 }
   return { expiry_status: 'expiring', days: Number(filter) }
 }
 
@@ -394,26 +392,21 @@ export default function InventoryPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {EXPIRY_FILTERS.map((filter) => {
-          const active = expiryFilter === filter.value
-          return (
-            <button
-              key={filter.value || 'all'}
-              type="button"
-              onClick={() => setExpiryFilter(filter.value)}
-              aria-pressed={active}
-              className={[
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
-                active
-                  ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-500 dark:bg-brand-950/40 dark:text-brand-300'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-300',
-              ].join(' ')}
-            >
-              {filter.dot && <span className={['h-1.5 w-1.5 rounded-full', filter.dot].join(' ')} />}
+        <label htmlFor="expiry-filter" className="sr-only">
+          Hạn sử dụng
+        </label>
+        <select
+          id="expiry-filter"
+          value={expiryFilter}
+          onChange={(e) => setExpiryFilter(e.target.value)}
+          className="input w-auto min-w-[220px]"
+        >
+          {EXPIRY_FILTERS.map((filter) => (
+            <option key={filter.value || 'all'} value={filter.value}>
               {filter.label}
-            </button>
-          )
-        })}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="card overflow-hidden">
