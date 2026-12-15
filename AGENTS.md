@@ -360,6 +360,21 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - `npm run lint` exit 0 (chỉ còn warning `set-state-in-effect` có sẵn), `npm run build`
       PASS (986,91 kB).
 
+25. **Lối tắt Điều chuyển từ Kho hàng (15/12/2026):**
+    - `InventoryPage`: lô còn **≤ 7 ngày** (`days_to_expiry` / `days_left`) hoặc **tồn kho
+      thấp** (`quantity <= products.min_stock`) được làm nổi bật khi hover và hiện chip
+      **"Điều chuyển hàng"** ngay dưới tình trạng hạn dùng; bấm vào dòng hoặc chip đều đi
+      tới `/transfers?product_id=<product_id>`.
+    - Nút Sửa / Xoá trong dòng gọi `event.stopPropagation()` để không kích hoạt điều hướng.
+    - Danh sách `products` được tải cho **mọi tài khoản** (không chỉ `can_manage_inventory`)
+      vì cần `min_stock`; danh sách `stores` vẫn chỉ tải khi có quyền sửa kho.
+    - `TransfersPage` đọc `product_id` bằng `useSearchParams`, khởi tạo `tab='ai'` ngay từ
+      đầu (reload vẫn giữ) và nhận cả **id số** lẫn **mã sản phẩm** (`SP0008`).
+    - `AISuggestionsPanel` không có bộ lọc phía API nên khi lọc theo sản phẩm sẽ gọi
+      `/transfers/suggestions?limit=200` rồi tự lọc `product_id` ở client; banner
+      "Đang lọc gợi ý cho sản phẩm: …" + nút **Xóa bộ lọc** (`setSearchParams` bỏ query).
+    - Nút "Tạo yêu cầu" ở header cũng điền sẵn sản phẩm đang lọc vào form.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.

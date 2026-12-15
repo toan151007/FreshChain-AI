@@ -12,6 +12,10 @@ import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
 
 const PAGE_SIZE = 20
 
+/* A lot within a week of expiry (or below the product's minimum stock) is a
+   good candidate to move to another store instead of letting it spoil. */
+const TRANSFER_EXPIRY_DAYS = 7
+
 const EMPTY_FORM = {
   store_id: '',
   product_id: '',
@@ -134,19 +138,19 @@ export default function InventoryPage() {
     }
   }, [tab, page, expDays, reloadKey])
 
-  /* Only accounts with the inventory permission need the dropdown data. */
+  /* The create form needs both lists; the product list is also used to know
+     `min_stock` so a low-stock lot can offer the transfer shortcut to every
+     account, not just those allowed to edit inventory. */
   useEffect(() => {
-    if (!canManage) return undefined
     let cancelled = false
+    const requests = [api.get('/products', { params: { page_size: 100 } })]
+    if (canManage) requests.push(api.get('/stores', { params: { page_size: 100 } }))
 
-    Promise.all([
-      api.get('/stores', { params: { page_size: 100 } }),
-      api.get('/products', { params: { page_size: 100 } }),
-    ])
-      .then(([storesRes, productsRes]) => {
+    Promise.all(requests)
+      .then(([productsRes, storesRes]) => {
         if (cancelled) return
-        setStores(storesRes.data.items || [])
         setProducts(productsRes.data.items || [])
+        if (storesRes) setStores(storesRes.data.items || [])
       })
       .catch(() => {
         /* The form still opens; the selects just have no options. */
@@ -172,6 +176,23 @@ export default function InventoryPage() {
     products.forEach((product) => map.set(product.product_id, product.product_name))
     return map
   }, [products])
+
+  /* Both conditions are per lot: expiry comes from the row itself, low stock
+     compares this lot's quantity with the product's `min_stock`. */
+  const isLowStock = (item) => {
+    const product = products.find((entry) => entry.product_id === item.product_id)
+    const minStock = Number(product?.min_stock ?? 0)
+    return minStock > 0 && Number(item.quantity) <= minStock
+  }
+
+  const shouldSuggestTransfer = (item) => {
+    const daysLeft = item.days_to_expiry ?? item.days_left
+    return (daysLeft != null && daysLeft <= TRANSFER_EXPIRY_DAYS) || isLowStock(item)
+  }
+
+  const openTransfer = (item) => {
+    navigate(`/transfers?product_id=${item.product_id}`)
+  }
 
   const goToPage = (next) => {
     if (next < 1 || next > data.pages || next === page) return
@@ -406,8 +427,23 @@ export default function InventoryPage() {
                       const badge = daysBadge(daysLeft)
                       const prod = item.product || {}
                       const store = item.store || {}
+                      const canTransfer = shouldSuggestTransfer(item)
                       return (
-                        <tr key={item.inventory_id || idx} className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                        <tr
+                          key={item.inventory_id || idx}
+                          onClick={canTransfer ? () => openTransfer(item) : undefined}
+                          className={[
+                            'transition-colors',
+                            canTransfer
+                              ? 'cursor-pointer hover:bg-brand-50/60 dark:hover:bg-brand-950/20'
+                              : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40',
+                          ].join(' ')}
+                          title={
+                            canTransfer
+                              ? 'Bấm để xem gợi ý điều chuyển cho lô hàng này'
+                              : undefined
+                          }
+                        >
                           <td className="px-4 py-3.5">
                             <p className="font-medium text-slate-900 dark:text-white">{prod.product_name || `SP #${item.product_id}`}</p>
                             <p className="mt-0.5 font-mono text-xs text-slate-400 dark:text-slate-500">{prod.product_code || ''}</p>
@@ -424,13 +460,30 @@ export default function InventoryPage() {
                               )}
                               {badge.text}
                             </span>
+                            {canTransfer && (
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  openTransfer(item)
+                                }}
+                                className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition-colors hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:ring-brand-900 dark:hover:bg-brand-900/50"
+                                aria-label={`Điều chuyển hàng cho ${prod.product_name || `sản phẩm #${item.product_id}`}`}
+                              >
+                                <Icon name="transfer" className="h-3 w-3" />
+                                Điều chuyển hàng
+                              </button>
+                            )}
                           </td>
                           {canManage && (
                             <td className="px-4 py-3.5">
                               <div className="flex items-center justify-end gap-1">
                                 <button
                                   type="button"
-                                  onClick={() => openEdit(item)}
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    openEdit(item)
+                                  }}
                                   className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-sky-50 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-sky-950/50 dark:hover:text-sky-400"
                                   aria-label={`Sửa lô hàng ${item.batch_code || item.inventory_id}`}
                                 >
@@ -438,7 +491,10 @@ export default function InventoryPage() {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => setDeleteTarget(item)}
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    setDeleteTarget(item)
+                                  }}
                                   className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                                   aria-label={`Xoá lô hàng ${item.batch_code || item.inventory_id}`}
                                 >

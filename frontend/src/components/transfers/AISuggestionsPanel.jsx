@@ -137,12 +137,27 @@ function SuggestionTags({ tags, reason }) {
  * `sp_Transfer_SuggestAI` tính; component chỉ hiển thị và chuyển yêu cầu
  * sang form tạo yêu cầu có sẵn.
  */
-export default function AISuggestionsPanel({ canManage, onCreate }) {
+export default function AISuggestionsPanel({
+  canManage,
+  onCreate,
+  productFilter = null,
+  productsReady = true,
+  onClearProductFilter,
+}) {
   const [targetDays, setTargetDays] = useState(14)
   const [suggestions, setSuggestions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+
+  const filterId = productFilter?.id ?? null
+  const hasFilter = Boolean(productFilter)
+  const filterUnresolved = hasFilter && filterId == null && productsReady
+  const filterLabel = productFilter?.label ?? ''
+
+  /* A product filter widens the request: the endpoint has no product
+     parameter, so fetch a large page and narrow it down here. */
+  const limit = filterId != null ? 200 : 20
 
   useEffect(() => {
     let cancelled = false
@@ -151,7 +166,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
 
     api
       .get('/transfers/suggestions', {
-        params: { target_days: targetDays, limit: 20, model_name: 'prophet' },
+        params: { target_days: targetDays, limit, model_name: 'prophet' },
       })
       .then((response) => {
         if (!cancelled) setSuggestions(response.data || [])
@@ -168,7 +183,14 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
     return () => {
       cancelled = true
     }
-  }, [targetDays, reloadKey])
+  }, [targetDays, reloadKey, limit])
+
+  const visible =
+    filterId != null
+      ? suggestions.filter((item) => Number(item.product_id) === Number(filterId))
+      : filterUnresolved
+        ? []
+        : suggestions
 
   return (
     <div className="space-y-4">
@@ -219,6 +241,29 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
         </div>
       </div>
 
+      {hasFilter && (
+        <div className="flex flex-col gap-2 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-2.5 text-sm dark:border-brand-900/60 dark:bg-brand-950/30 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex flex-wrap items-center gap-1.5 text-brand-800 dark:text-brand-200">
+            <Icon name="filter" className="h-4 w-4 shrink-0" />
+            <span>Đang lọc gợi ý cho sản phẩm:</span>
+            <strong className="font-semibold">{filterLabel}</strong>
+            {productFilter.code && productFilter.code !== filterLabel && (
+              <span className="font-mono text-xs text-brand-600/80 dark:text-brand-300/80">
+                ({productFilter.code})
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={onClearProductFilter}
+            className="btn-secondary inline-flex w-fit items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            <Icon name="close" className="h-3.5 w-3.5" />
+            Xóa bộ lọc
+          </button>
+        </div>
+      )}
+
       {error ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
@@ -239,18 +284,37 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
             <CardSkeleton key={index} />
           ))}
         </div>
-      ) : suggestions.length === 0 ? (
+      ) : visible.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-            <Icon name="transfer" className="h-6 w-6" />
+            <Icon name={filterUnresolved ? 'warning' : 'transfer'} className="h-6 w-6" />
           </span>
           <div>
-            <p className="font-semibold text-slate-700 dark:text-slate-200">Chưa có cặp nào cần điều chuyển</p>
+            <p className="font-semibold text-slate-700 dark:text-slate-200">
+              {filterUnresolved
+                ? 'Không tìm thấy sản phẩm cần lọc'
+                : hasFilter
+                  ? 'Chưa có gợi ý cho sản phẩm này'
+                  : 'Chưa có cặp nào cần điều chuyển'}
+            </p>
             <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
-              Với mức phục vụ {targetDays} ngày, không có cửa hàng nào vừa dư vừa thiếu cùng một sản phẩm.
-              Thử tăng mức phục vụ mục tiêu để thấy thêm gợi ý.
+              {filterUnresolved
+                ? `Không có sản phẩm nào khớp với "${filterLabel}". Kiểm tra lại mã sản phẩm hoặc xóa bộ lọc.`
+                : hasFilter
+                  ? `Với mức phục vụ ${targetDays} ngày, sản phẩm ${filterLabel} chưa có cửa hàng nào vừa dư vừa thiếu. Xóa bộ lọc để xem gợi ý của các sản phẩm khác.`
+                  : `Với mức phục vụ ${targetDays} ngày, không có cửa hàng nào vừa dư vừa thiếu cùng một sản phẩm. Thử tăng mức phục vụ mục tiêu để thấy thêm gợi ý.`}
             </p>
           </div>
+          {hasFilter && (
+            <button
+              type="button"
+              onClick={onClearProductFilter}
+              className="btn-secondary mt-1 inline-flex items-center gap-1.5"
+            >
+              <Icon name="close" className="h-4 w-4" />
+              Xóa bộ lọc
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -258,12 +322,12 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
             <div className="flex flex-wrap items-center gap-2">
               <span>
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
-                  {suggestions.length}
+                  {visible.length}
                 </span>{' '}
                 gợi ý
               </span>
               {['CRITICAL', 'WARNING', 'NORMAL'].map((code) => {
-                const count = suggestions.filter(
+                const count = visible.filter(
                   (item) => (item.transfer_urgency || 'NORMAL') === code,
                 ).length
                 if (!count) return null
@@ -285,7 +349,7 @@ export default function AISuggestionsPanel({ canManage, onCreate }) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            {suggestions.map((item) => {
+            {visible.map((item) => {
               const unit = item.unit || FALLBACK_UNIT
               const tags = suggestionTags(item)
               const key = `${item.product_id}-${item.from_store_id}-${item.to_store_id}`

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import Field from '../components/common/Field.jsx'
 import Icon from '../components/common/Icon.jsx'
@@ -174,15 +174,20 @@ function TableSkeleton() {
 
 export default function TransfersPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { isAdmin, isStaff, hasPermission } = useAuth()
   /* Approve/reject stay manager-only; ordinary actions need the transfer flag. */
   const canManage = hasPermission('can_manage_transfer')
+
+  /* `?product_id=...` comes from the inventory page: open the AI tab right
+     away and filter its suggestions to that one product. */
+  const productParam = searchParams.get('product_id') ?? ''
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
-  const [tab, setTab] = useState('list')
+  const [tab, setTab] = useState(() => (productParam ? 'ai' : 'list'))
 
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
   const [summary, setSummary] = useState({ counts: {}, total: 0 })
@@ -262,6 +267,11 @@ export default function TransfersPage() {
       .catch(() => setProducts([]))
   }, [])
 
+  /* A filter arriving after mount (same page, new query string) also opens AI. */
+  useEffect(() => {
+    if (productParam) setTab('ai')
+  }, [productParam])
+
   const counts = summary.counts || {}
   const openCount = (counts.pending || 0) + (counts.approved || 0) + (counts.in_transit || 0)
 
@@ -271,10 +281,43 @@ export default function TransfersPage() {
     return map
   }, [products])
 
+  /* The inventory page sends the numeric id, but a hand-written URL may use
+     the product code (`?product_id=SP0008`) - support both. */
+  const productFilter = useMemo(() => {
+    if (!productParam) return null
+    const text = productParam.trim()
+
+    if (/^\d+$/.test(text)) {
+      const id = Number(text)
+      const found = productById.get(id)
+      return {
+        id,
+        label: found?.product_name ?? `sản phẩm #${id}`,
+        code: found?.product_code ?? text,
+      }
+    }
+
+    const wanted = text.toUpperCase()
+    const found = products.find(
+      (item) => String(item.product_code ?? '').toUpperCase() === wanted,
+    )
+    return found
+      ? { id: found.product_id, label: found.product_name, code: found.product_code }
+      : { id: null, label: text, code: text }
+  }, [productParam, products, productById])
+
+  const clearProductFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('product_id')
+    setSearchParams(next, { replace: true })
+  }
+
   const selectedProduct = form.product_id ? productById.get(Number(form.product_id)) : null
 
   const openCreate = () => {
-    setForm(EMPTY_FORM)
+    /* Coming from a filtered product: keep it in the form so the user only
+       has to choose the two stores. */
+    setForm({ ...EMPTY_FORM, product_id: productFilter?.id ? String(productFilter.id) : '' })
     setFormError('')
     setFormOpen(true)
   }
@@ -443,7 +486,13 @@ export default function TransfersPage() {
       </div>
 
       {tab === 'ai' ? (
-        <AISuggestionsPanel canManage={canManage} onCreate={openCreateFromSuggestion} />
+        <AISuggestionsPanel
+          canManage={canManage}
+          onCreate={openCreateFromSuggestion}
+          productFilter={productFilter}
+          productsReady={products.length > 0}
+          onClearProductFilter={clearProductFilter}
+        />
       ) : (
         <>
       {/* Thanh quy trinh: bam vao mot buoc de loc */}
