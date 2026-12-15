@@ -361,10 +361,9 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       PASS (986,91 kB).
 
 25. **Lối tắt Điều chuyển từ Kho hàng (15/12/2026):**
-    - `InventoryPage`: lô còn **≤ 7 ngày** (`days_to_expiry` / `days_left`) hoặc **tồn kho
-      thấp** (`quantity <= products.min_stock`) được làm nổi bật khi hover và hiện chip
-      **"Điều chuyển hàng"** ngay dưới tình trạng hạn dùng; bấm vào dòng hoặc chip đều đi
-      tới `/transfers?product_id=<product_id>`.
+    - `InventoryPage`: chip **"Điều chuyển hàng"** hiện cho lô còn **≤ 30 ngày**
+      (`days_to_expiry` / `days_left`) hoặc **tồn kho thấp** (`quantity <= products.min_stock`);
+      bấm vào dòng hoặc chip đều đi tới `/transfers?product_id=<product_id>`.
     - **Lô đã hết hạn (`days_left < 0`) bị ẩn hoàn toàn lối tắt**: không hiện chip, dòng
       cũng không còn bấm được (tooltip "Lô đã hết hạn, không thể điều chuyển"), vì hàng quá
       hạn không thể điều chuyển — kể cả khi lô đó đồng thời tồn kho thấp. Lô hết hạn **hôm
@@ -372,8 +371,17 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - Số ngày còn lại đọc qua `lotDaysLeft(item)`: ưu tiên `days_to_expiry`/`days_left` của
       API, thiếu thì tự tính từ `expiry_date` (`daysUntilDate`, so mốc nửa đêm giờ địa
       phương) nên quy tắc hết hạn không phụ thuộc việc server có trả trường đó hay không.
-      Đo thật 1.339 lô: **562 lô đã hết hạn (ẩn nút)**, 10 lô hết hạn hôm nay + 74 lô ≤ 7
-      ngày + 26 lô tồn kho thấp giữ nút → **96 dòng hiện nút**.
+      Màu theo mức: **đỏ** hết hạn / ≤ 3 ngày, **hổ phách** 4–7 ngày, **vàng** 8–30 ngày.
+      Đo thật 1.339 lô: **562 lô đã hết hạn (ẩn nút)**, 42 lô đỏ + 32 lô hổ phách + 234 lô
+      vàng, 16 lô còn xa hạn nhưng tồn kho thấp → **324 dòng hiện nút**.
+    - **Bộ lọc hạn dùng dạng pill (15/12/2026)**: thay 2 tab cũ bằng 8 lựa chọn — Tất cả ·
+      Đã hết hạn · ≤ 3 · ≤ 5 · ≤ 7 · ≤ 14 · ≤ 30 ngày · Còn hạn > 30 ngày. Mỗi pill gọi
+      `GET /inventory` với `expiry_status=expired|expiring|fresh` (+ `days=N`), backend tự
+      quy ra `@ExpiryAfter` / `@ExpiryBefore`; phân trang và cột Cửa hàng dùng chung một
+      nguồn dữ liệu nên không còn cảnh tab "sắp hết hạn" hiện `CH #id`.
+    - Đo thật qua API (1.339 lô): expired **562** · ≤ 3 ngày **42** · ≤ 5 **64** · ≤ 7 **74** ·
+      ≤ 14 **152** · ≤ 30 **308** · > 30 ngày **463** (6 lô không có `expiry_date` chỉ nằm
+      trong "Tất cả"), `expiry_status=bogus` trả **422**.
     - Nút Sửa / Xoá trong dòng gọi `event.stopPropagation()` để không kích hoạt điều hướng.
     - Danh sách `products` được tải cho **mọi tài khoản** (không chỉ `can_manage_inventory`)
       vì cần `min_stock`; danh sách `stores` vẫn chỉ tải khi có quyền sửa kho.
@@ -382,6 +390,12 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - `AISuggestionsPanel` không có bộ lọc phía API nên khi lọc theo sản phẩm sẽ gọi
       `/transfers/suggestions?limit=200` rồi tự lọc `product_id` ở client; banner
       "Đang lọc gợi ý cho sản phẩm: …" + nút **Xóa bộ lọc** (`setSearchParams` bỏ query).
+    - **Không có gợi ý thì mở đường thủ công**: thay vì "Chưa có gợi ý", panel hiện
+      *"Sản phẩm này chưa có gợi ý tự động từ AI. Bạn có thể tạo yêu cầu điều chuyển thủ
+      công."* + nút **Tạo yêu cầu điều chuyển** gọi `openCreate` của trang cha (form điền
+      sẵn `product_id`). Đo thật: `?product_id=8` → 1 gợi ý AI; `?product_id=24` (Sirap
+      dau, không có dự báo Prophet) → đúng câu trên, bấm nút mở form với ô Sản phẩm =
+      "Sirap dau (SP0024)", reload vẫn giữ tab AI + banner.
     - Nút "Tạo yêu cầu" ở header cũng điền sẵn sản phẩm đang lọc vào form.
 
 ## Rules (BẮT BUỘC TUÂN THỦ)
@@ -465,7 +479,7 @@ Kiểm tra lại môi trường ML: `python scripts/check_ml_env.py`
 - **KHÔNG dùng LSTM** trong hệ thống (chỉ trình bày lý thuyết — dữ liệu quá nhỏ)
 - **`expiry_date`** đặt ở `inventory` + `inventory_transactions`, không đặt ở `products`
 - **CHECK constraint** thay vì ENUM (dễ migrate, tương thích cả SQL Server)
-- **Chuyển sang SQL Server (24/10/2026):** toàn bộ schema + Stored Procedure nằm trong `database/HUONG-DAN-CHAY-SSMS.md` và các migration `010` → `022`. Đây là **nguồn sự thật duy nhất**; không còn file `.sql` của hệ quản trị cũ trong repo.
+- **Chuyển sang SQL Server (24/10/2026):** toàn bộ schema + Stored Procedure nằm trong `database/HUONG-DAN-CHAY-SSMS.md` và các migration `010` → `023`. Đây là **nguồn sự thật duy nhất**; không còn file `.sql` của hệ quản trị cũ trong repo.
 - **100% thao tác dữ liệu qua Stored Procedure** — không ORM, không raw SQL trong router.
 
 ## Cấu hình mô hình dự báo (đã chốt 03/10/2026)
@@ -561,7 +575,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 sau file hướng dẫn.
+- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure) + **thêm `@ExpiryAfter` cho `sp_Inventory_List`** (`023-inventory-expiry-filter.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/load_sqlserver_data.py` đọc `database/02-seed/seed-sqlserver.sql` + `datasets/raw/train.csv` và ghi qua Stored Procedure. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (thay cho cơ chế xoá dây chuyền tự động của khoá ngoại). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.

@@ -7,7 +7,7 @@ procedure raises 50002 when that triple already exists and the router maps it
 to 409.
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pyodbc import Error as PyodbcError
@@ -94,8 +94,40 @@ def list_inventory(
     product_id: int | None = Query(None, gt=0),
     expiry_date: date | None = Query(None, description="Exact expiry date"),
     expiry_before: date | None = Query(None, description="Expiry date on or before"),
+    expiry_after: date | None = Query(None, description="Expiry date on or after"),
+    expiry_status: str | None = Query(
+        None,
+        pattern="^(expired|expiring|fresh)$",
+        description=(
+            "expired: before today; expiring: today..today+days; "
+            "fresh: after today+days. Overrides the raw date bounds."
+        ),
+    ),
+    days: int | None = Query(
+        None, ge=0, le=3650, description="Window used by `expiry_status`"
+    ),
     in_stock_only: bool = Query(False, description="Only batches with quantity > 0"),
 ) -> Page[InventoryRead]:
+    # The Kho hang screen sends one pill value, so the date arithmetic lives
+    # here instead of being duplicated in the browser: the same three bounds
+    # (before / between / after) are all the stored procedure understands.
+    today = date.today()
+    lower = expiry_after
+    upper = expiry_before
+
+    if expiry_status == "expired":
+        lower = None
+        upper = today - timedelta(days=1)
+    elif expiry_status == "expiring":
+        window = 7 if days is None else days
+        lower = today
+        upper = today + timedelta(days=window)
+    elif expiry_status == "fresh":
+        window = 30 if days is None else days
+        # `@ExpiryAfter` is inclusive, so +1 turns it into "more than N days".
+        lower = today + timedelta(days=window + 1)
+        upper = None
+
     try:
         sets = db.call(
             "sp_Inventory_List",
@@ -103,7 +135,8 @@ def list_inventory(
                 "StoreId": store_id,
                 "ProductId": product_id,
                 "ExpiryDate": expiry_date,
-                "ExpiryBefore": expiry_before,
+                "ExpiryBefore": upper,
+                "ExpiryAfter": lower,
                 "InStockOnly": 1 if in_stock_only else 0,
                 "Page": page,
                 "PageSize": page_size,

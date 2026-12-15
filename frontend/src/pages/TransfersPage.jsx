@@ -489,6 +489,7 @@ export default function TransfersPage() {
         <AISuggestionsPanel
           canManage={canManage}
           onCreate={openCreateFromSuggestion}
+          onCreateManual={openCreate}
           productFilter={productFilter}
           productsReady={products.length > 0}
           onClearProductFilter={clearProductFilter}

@@ -12,9 +12,35 @@ import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
 
 const PAGE_SIZE = 20
 
-/* A lot within a week of expiry (or below the product's minimum stock) is a
-   good candidate to move to another store instead of letting it spoil. */
-const TRANSFER_EXPIRY_DAYS = 7
+/* A lot within a month of expiry (or below the product's minimum stock) is a
+   good candidate to move to another store instead of letting it spoil. Lots
+   that already expired are never offered, because expired stock cannot be
+   shipped. */
+const TRANSFER_MAX_DAYS = 30
+
+/* Pills above the table. `value` maps straight onto the API:
+   ''            -> no filter
+   'expired'     -> expiry_date < today
+   '3'..'30'     -> today <= expiry_date <= today + N
+   'fresh'       -> expiry_date > today + 30 */
+const EXPIRY_FILTERS = [
+  { value: '', label: 'Tất cả', dot: 'bg-slate-400' },
+  { value: 'expired', label: 'Đã hết hạn', dot: 'bg-red-500' },
+  { value: '3', label: 'Sắp hết hạn ≤ 3 ngày', dot: 'bg-red-500' },
+  { value: '5', label: '≤ 5 ngày', dot: 'bg-amber-500' },
+  { value: '7', label: '≤ 7 ngày', dot: 'bg-amber-500' },
+  { value: '14', label: '≤ 14 ngày', dot: 'bg-yellow-500' },
+  { value: '30', label: '≤ 30 ngày', dot: 'bg-yellow-500' },
+  { value: 'fresh', label: 'Còn hạn > 30 ngày', dot: 'bg-emerald-500' },
+]
+
+/** Query params for one pill; keeps the date maths on the server. */
+function expiryParams(filter) {
+  if (!filter) return {}
+  if (filter === 'expired') return { expiry_status: 'expired' }
+  if (filter === 'fresh') return { expiry_status: 'fresh', days: 30 }
+  return { expiry_status: 'expiring', days: Number(filter) }
+}
 
 const EMPTY_FORM = {
   store_id: '',
@@ -26,13 +52,15 @@ const EMPTY_FORM = {
 }
 
 /* Fresh batches are plain text; only expired / near-expiry rows get a colour
-   and a dot. This keeps the inventory table calm instead of a wall of chips. */
+   and a dot. Red = expired or <= 3 days, amber = <= 7, yellow = <= 30. This
+   keeps the inventory table calm instead of a wall of chips. */
 function daysBadge(daysLeft) {
   if (daysLeft == null) return { text: 'Không rõ', tone: 'normal' }
   if (daysLeft === 0) return { text: 'Hết hạn hôm nay', tone: 'danger' }
   if (daysLeft < 0) return { text: `Đã hết hạn ${Math.abs(daysLeft)} ngày`, tone: 'danger' }
   if (daysLeft <= 3) return { text: `Còn ${daysLeft} ngày`, tone: 'danger' }
   if (daysLeft <= 7) return { text: `Còn ${daysLeft} ngày`, tone: 'warning' }
+  if (daysLeft <= 30) return { text: `Còn ${daysLeft} ngày`, tone: 'caution' }
   return { text: `Còn ${daysLeft} ngày`, tone: 'normal' }
 }
 
@@ -67,6 +95,7 @@ function isLotExpired(item) {
 const DAYS_TONE = {
   danger: { text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500' },
   warning: { text: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+  caution: { text: 'text-yellow-600 dark:text-yellow-400', dot: 'bg-yellow-400' },
   normal: { text: 'text-slate-500 dark:text-slate-400', dot: null },
 }
 
@@ -98,14 +127,14 @@ export default function InventoryPage() {
   /* Inventory is the one module staff may write to, so the gate is the
      permission flag rather than the role. */
   const canManage = hasPermission('can_manage_inventory')
-  const [tab, setTab] = useState('all')
+  /* One pill replaces the old "Tất cả / Sắp hết hạn" tabs; every value is
+     turned into API params by `expiryParams`. */
+  const [expiryFilter, setExpiryFilter] = useState('')
   const [page, setPage] = useState(1)
-  const [expDays, setExpDays] = useState(7)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
-  const [expiring, setExpiring] = useState({ items: [], total: 0 })
 
   /* Reference lists for the create form. */
   const [stores, setStores] = useState([])
@@ -124,47 +153,31 @@ export default function InventoryPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [tab, expDays])
+  }, [expiryFilter])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
 
-    if (tab === 'expiring') {
-      api
-        .get('/inventory/expiring', { params: { days: expDays, include_expired: true } })
-        .then((res) => {
-          if (cancelled) return
-          setExpiring({ items: res.data.items || [], total: res.data.total || 0 })
-          setData({ items: [], total: 0, pages: 0 })
-        })
-        .catch((err) => {
-          if (!cancelled) setError(getErrorMessage(err, 'Không tải được danh sách hàng sắp hết hạn.'))
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false)
-        })
-    } else {
-      api
-        .get('/inventory', { params: { page, page_size: PAGE_SIZE } })
-        .then((res) => {
-          if (cancelled) return
-          setData(res.data)
-          setExpiring({ items: [], total: 0 })
-        })
-        .catch((err) => {
-          if (!cancelled) setError(getErrorMessage(err, 'Không tải được danh sách tồn kho.'))
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false)
-        })
-    }
+    api
+      .get('/inventory', {
+        params: { page, page_size: PAGE_SIZE, ...expiryParams(expiryFilter) },
+      })
+      .then((res) => {
+        if (!cancelled) setData(res.data)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getErrorMessage(err, 'Không tải được danh sách tồn kho.'))
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
 
     return () => {
       cancelled = true
     }
-  }, [tab, page, expDays, reloadKey])
+  }, [page, expiryFilter, reloadKey])
 
   /* The create form needs both lists; the product list is also used to know
      `min_stock` so a low-stock lot can offer the transfer shortcut to every
@@ -189,8 +202,8 @@ export default function InventoryPage() {
     }
   }, [canManage])
 
-  const items = tab === 'expiring' ? expiring.items : data.items
-  const totalCount = tab === 'expiring' ? expiring.total : data.total
+  const items = data.items
+  const totalCount = data.total
   const columns = canManage ? 8 : 7
 
   const storeNameById = useMemo(() => {
@@ -218,7 +231,7 @@ export default function InventoryPage() {
        stock: stock that is already past its date cannot be shipped. */
     if (isLotExpired(item)) return false
     const daysLeft = lotDaysLeft(item)
-    return (daysLeft != null && daysLeft <= TRANSFER_EXPIRY_DAYS) || isLowStock(item)
+    return (daysLeft != null && daysLeft <= TRANSFER_MAX_DAYS) || isLowStock(item)
   }
 
   const openTransfer = (item) => {
@@ -319,7 +332,7 @@ export default function InventoryPage() {
       setToast({ type: 'success', message: 'Đã xoá lô hàng.' })
       setDeleteTarget(null)
 
-      if (tab === 'all' && data.items.length === 1 && page > 1) {
+      if (data.items.length === 1 && page > 1) {
         setPage((current) => current - 1)
       } else {
         setReloadKey((key) => key + 1)
@@ -381,30 +394,26 @@ export default function InventoryPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('all')}
-          className={['btn-secondary px-3', tab === 'all' ? 'border-brand-500 text-brand-700 dark:text-brand-300' : ''].join(' ')}
-        >
-          <Icon name="inventory" className="h-4 w-4" />
-          Tất cả lô hàng
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('expiring')}
-          className={['btn-secondary px-3', tab === 'expiring' ? 'border-brand-500 text-brand-700 dark:text-brand-300' : ''].join(' ')}
-        >
-          <Icon name="clock" className="h-4 w-4" />
-          Hàng sắp hết hạn
-        </button>
-        {tab === 'expiring' && (
-          <select value={expDays} onChange={(e) => setExpDays(Number(e.target.value))} className="input w-auto min-w-[140px]">
-            <option value={3}>Trong 3 ngày</option>
-            <option value={7}>Trong 7 ngày</option>
-            <option value={14}>Trong 14 ngày</option>
-            <option value={30}>Trong 30 ngày</option>
-          </select>
-        )}
+        {EXPIRY_FILTERS.map((filter) => {
+          const active = expiryFilter === filter.value
+          return (
+            <button
+              key={filter.value || 'all'}
+              type="button"
+              onClick={() => setExpiryFilter(filter.value)}
+              aria-pressed={active}
+              className={[
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
+                active
+                  ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-brand-500 dark:bg-brand-950/40 dark:text-brand-300'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-300',
+              ].join(' ')}
+            >
+              {filter.dot && <span className={['h-1.5 w-1.5 rounded-full', filter.dot].join(' ')} />}
+              {filter.label}
+            </button>
+          )
+        })}
       </div>
 
       <div className="card overflow-hidden">
@@ -448,7 +457,7 @@ export default function InventoryPage() {
                           <Icon name="inventory" className="h-6 w-6" />
                         </span>
                         <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
-                          {tab === 'expiring' ? 'Không có lô hàng sắp hết hạn' : 'Không có dữ liệu tồn kho'}
+                          {expiryFilter ? 'Không có lô hàng nào ở mốc hạn này' : 'Không có dữ liệu tồn kho'}
                         </p>
                       </td>
                     </tr>
@@ -544,21 +553,16 @@ export default function InventoryPage() {
                 </tbody>
               </table>
             </div>
-            {tab === 'all' && data.pages > 0 && (
+            {data.pages > 0 && (
               <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800 sm:flex-row">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Hiển thị {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.total)} của {formatNumber(data.total)} lô hàng
+                  Hiển thị {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.total)} của {formatNumber(totalCount)} lô hàng
                 </p>
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={() => goToPage(page - 1)} disabled={loading || page <= 1} className="btn-secondary px-3 py-2"><Icon name="chevronLeft" className="h-4 w-4" /></button>
                   <span className="min-w-[72px] text-center text-sm font-medium text-slate-600 dark:text-slate-300">{page} / {data.pages}</span>
                   <button type="button" onClick={() => goToPage(page + 1)} disabled={loading || page >= data.pages} className="btn-secondary px-3 py-2"><Icon name="chevronRight" className="h-4 w-4" /></button>
                 </div>
-              </div>
-            )}
-            {tab === 'expiring' && (
-              <div className="border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                Tổng: {formatNumber(totalCount)} lô hàng
               </div>
             )}
           </>

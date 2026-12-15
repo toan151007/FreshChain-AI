@@ -140,6 +140,7 @@ function SuggestionTags({ tags, reason }) {
 export default function AISuggestionsPanel({
   canManage,
   onCreate,
+  onCreateManual,
   productFilter = null,
   productsReady = true,
   onClearProductFilter,
@@ -294,26 +295,38 @@ export default function AISuggestionsPanel({
               {filterUnresolved
                 ? 'Không tìm thấy sản phẩm cần lọc'
                 : hasFilter
-                  ? 'Chưa có gợi ý cho sản phẩm này'
+                  ? 'Chưa có gợi ý tự động cho sản phẩm này'
                   : 'Chưa có cặp nào cần điều chuyển'}
             </p>
             <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
               {filterUnresolved
                 ? `Không có sản phẩm nào khớp với "${filterLabel}". Kiểm tra lại mã sản phẩm hoặc xóa bộ lọc.`
                 : hasFilter
-                  ? `Với mức phục vụ ${targetDays} ngày, sản phẩm ${filterLabel} chưa có cửa hàng nào vừa dư vừa thiếu. Xóa bộ lọc để xem gợi ý của các sản phẩm khác.`
+                  ? 'Sản phẩm này chưa có gợi ý tự động từ AI. Bạn có thể tạo yêu cầu điều chuyển thủ công.'
                   : `Với mức phục vụ ${targetDays} ngày, không có cửa hàng nào vừa dư vừa thiếu cùng một sản phẩm. Thử tăng mức phục vụ mục tiêu để thấy thêm gợi ý.`}
             </p>
           </div>
           {hasFilter && (
-            <button
-              type="button"
-              onClick={onClearProductFilter}
-              className="btn-secondary mt-1 inline-flex items-center gap-1.5"
-            >
-              <Icon name="close" className="h-4 w-4" />
-              Xóa bộ lọc
-            </button>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              {!filterUnresolved && onCreateManual && (
+                <button
+                  type="button"
+                  onClick={onCreateManual}
+                  className="btn-primary inline-flex items-center gap-1.5"
+                >
+                  <Icon name="plus" className="h-4 w-4" />
+                  Tạo yêu cầu điều chuyển
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClearProductFilter}
+                className="btn-secondary inline-flex items-center gap-1.5"
+              >
+                <Icon name="close" className="h-4 w-4" />
+                Xóa bộ lọc
+              </button>
+            </div>
           )}
         </div>
       ) : (
