@@ -20,7 +20,7 @@ Prices are MOCK values: the Kaggle dataset has no price column.
 import io
 import json
 import secrets
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 from fastapi import (
@@ -146,7 +146,11 @@ def _next_order_code() -> str:
 # from `products`, exactly like the create-order dialog fills them in. That
 # keeps a spreadsheet from inventing prices the catalogue does not use.
 ORDER_IMPORT_EXTENSIONS = {".csv", ".xlsx", ".xls"}
-ORDER_IMPORT_COLUMNS = ["product_code", "quantity", "discount_percent"]
+ORDER_IMPORT_COLUMNS = ["product_code", "quantity", "discount_percent", "expiry_date"]
+# Imported purchase orders add stock straight into `inventory`. When the file
+# has no expiry_date the lot expires 30 days from today (so it lands in the
+# Alerts near-expiry window instead of healthy inventory).
+DEFAULT_EXPIRY_DAYS = 30
 MAX_ORDER_IMPORT_BYTES = 5 * 1024 * 1024
 MAX_ORDER_IMPORT_ROWS = 500
 MAX_ORDER_IMPORT_ERRORS = 10
@@ -175,6 +179,46 @@ def _as_number(value):
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _parse_expiry_date(value) -> date | None:
+    """
+    Parse an optional expiry_date cell.
+
+    Accepts ISO (yyyy-mm-dd), Vietnamese (dd/mm/yyyy), Excel datetime text
+    such as '2027-03-15 00:00:00' and Excel serial day numbers (e.g. 46400).
+    Returns None when the cell is blank so the caller can apply the 30-day
+    default. Raises ValueError on malformed text.
+    """
+    if _blank(value):
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+
+    text = str(value).strip()
+    head = text.split("T")[0].split(" ")[0]
+    for fmt in (
+        "%Y-%m-%d",
+        "%d/%m/%Y",
+        "%d-%m-%Y",
+        "%Y/%m/%d",
+        "%d.%m.%Y",
+    ):
+        try:
+            return datetime.strptime(head, fmt).date()
+        except ValueError:
+            continue
+
+    try:
+        serial = float(text)
+    except (TypeError, ValueError):
+        serial = None
+    if serial is not None and 1 <= serial <= 100000:
+        # Excel's 1900 date system (with the well-known 1900 leap bug).
+        return (datetime(1899, 12, 30) + timedelta(days=serial)).date()
+    raise ValueError(f"invalid expiry date: {value!r}")
 
 
 def _read_order_file(upload: UploadFile) -> pd.DataFrame:
@@ -307,8 +351,8 @@ def _check_order_columns(frame: pd.DataFrame) -> None:
             detail=(
                 "File thiếu cột bắt buộc: "
                 + ", ".join(missing)
-                + ". Cột 'discount_percent' là tuỳ chọn "
-                "(mặc định 0%)."
+                + ". Các cột 'discount_percent' (mặc định 0%) và "
+                "'expiry_date' (mặc định 30 ngày) là tuỳ chọn."
             ),
         )
 
@@ -350,6 +394,7 @@ def _items_from_frame(frame: pd.DataFrame, products: dict[str, dict]) -> list[di
     errors: list[str] = []
     seen: dict[int, int] = {}
     by_id = {int(row["product_id"]): row for row in products.values()}
+    default_expiry = date.today() + timedelta(days=DEFAULT_EXPIRY_DAYS)
 
     for offset, (_, row) in enumerate(frame.iterrows()):
         # Excel row 1 is the header, so the first data row is row 2 - the
@@ -413,6 +458,16 @@ def _items_from_frame(frame: pd.DataFrame, products: dict[str, dict]) -> list[di
             )
             continue
 
+        try:
+            expiry = _parse_expiry_date(row.get("expiry_date"))
+        except ValueError:
+            errors.append(
+                f"Dòng {row_number}: hạn sử dụng '{row.get('expiry_date')}' "
+                "không hợp lệ (dùng yyyy-mm-dd hoặc dd/mm/yyyy)."
+            )
+            continue
+        expiry = expiry or default_expiry
+
         if product_id in seen:
             errors.append(
                 f"Dòng {row_number}: sản phẩm '{label}' bị lặp lại "
@@ -433,6 +488,8 @@ def _items_from_frame(frame: pd.DataFrame, products: dict[str, dict]) -> list[di
                     else float(product["unit_cost"])
                 ),
                 "discount_percent": discount,
+                # Also forwarded to the inventory-receive procedure below.
+                "expiry_date": expiry.isoformat(),
             }
         )
 
@@ -472,16 +529,25 @@ def download_order_import_template(db: DbSession = Depends(get_db)) -> Streaming
         raise map_sqlserver_error(exc) from exc
 
     rows = sets[1] if len(sets) > 1 else []
+    sample_expiry = (date.today() + timedelta(days=90)).isoformat()
     sample = [
         {
             "product_code": row["product_code"],
             "quantity": 10,
             "discount_percent": 0,
+            "expiry_date": sample_expiry,
         }
         for row in rows[:2]
     ]
     if not sample:
-        sample = [{"product_code": "SP0001", "quantity": 10, "discount_percent": 0}]
+        sample = [
+            {
+                "product_code": "SP0001",
+                "quantity": 10,
+                "discount_percent": 0,
+                "expiry_date": sample_expiry,
+            }
+        ]
 
     payload = pd.DataFrame(
         sample, columns=ORDER_IMPORT_COLUMNS
@@ -513,13 +579,14 @@ def import_order_from_file(
     current: dict = Depends(get_current_user),
 ) -> dict:
     """
-    Create one order from a spreadsheet.
+    Create one purchase order from a spreadsheet and add its stock to inventory.
 
-    The file lists products and quantities only. Prices and costs are read
-    from `products`, the rows are validated in memory, and only then does
-    `sp_Orders_Create` write the header and its lines in one transaction -
-    the same procedure the create-order dialog calls, so an imported order
-    and a hand-typed one cannot diverge.
+    The file lists products, quantities and an optional expiry_date. Prices
+    and costs are read from `products`, the rows are validated in memory, then
+    `sp_Orders_Create` writes the purchase order and its lines. Finally
+    `sp_Inventory_ReceiveFromOrder` merges each line into `inventory` (same
+    store/product/expiry lot is summed, otherwise a new lot is created) and
+    writes an `import` transaction row.
     """
     try:
         try:
@@ -540,13 +607,14 @@ def import_order_from_file(
         products = _products_by_code(db)
         items = _items_from_frame(frame, products)
 
+        order_code = _next_order_code()
         note = f"Nhập từ file {file.filename}" if file.filename else None
         row = db.one(
             "sp_Orders_Create",
             {
-                "OrderCode": _next_order_code(),
+                "OrderCode": order_code,
                 "StoreId": store_id,
-                "OrderType": "sale",
+                "OrderType": "purchase",
                 "OrderDate": None,
                 "Status": "pending",
                 "PaymentMethod": None,
@@ -561,6 +629,45 @@ def import_order_from_file(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Đã tạo đơn hàng nhưng không đọc lại được dữ liệu.",
             )
+
+        order_id = int(row["order_id"])
+        stock_items = [
+            {
+                "product_id": item["product_id"],
+                "quantity": item["quantity"],
+                "expiry_date": item["expiry_date"],
+                "unit_cost": item["unit_cost"],
+                "batch_code": order_code[:50],
+            }
+            for item in items
+        ]
+        try:
+            db.call(
+                "sp_Inventory_ReceiveFromOrder",
+                {
+                    "OrderId": order_id,
+                    "StoreId": store_id,
+                    "UserId": current["user_id"],
+                    "ReferenceType": "import_excel",
+                    "ItemsJson": json.dumps(stock_items),
+                },
+            )
+        except PyodbcError:
+            # Do not leave a purchase order without its stock: remove the
+            # pending order and let the mapped error reach the client.
+            try:
+                db.call("sp_Orders_Delete", {"OrderId": order_id})
+            except PyodbcError:
+                pass
+            raise
+
+        # Newly imported lots may expire within 30 days; keep the Alerts page
+        # complete without failing the import if this best-effort step fails.
+        try:
+            db.call("sp_Alerts_SyncExpiry", {"WarningDays": 30})
+        except PyodbcError:
+            pass
+
         return _to_detail(db, row)
     except HTTPException:
         raise

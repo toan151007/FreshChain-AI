@@ -14,6 +14,7 @@ const TEMPLATE_COLUMNS = [
   { name: 'product_code', note: 'Mã sản phẩm (ví dụ SP0001)' },
   { name: 'quantity', note: 'Số lượng, lớn hơn 0' },
   { name: 'discount_percent', note: 'Giảm giá 0–100, có thể bỏ trống' },
+  { name: 'expiry_date', note: 'Hạn sử dụng (yyyy-mm-dd hoặc dd/mm/yyyy), bỏ trống = 30 ngày' },
 ]
 
 function fileExtension(name) {
@@ -195,7 +196,7 @@ export default function OrderImportModal({ open, onClose, onImported, defaultSto
       onClose={onClose}
       size="lg"
       title="Tạo đơn hàng từ Excel/CSV"
-      description="Tải lên bảng tính gồm mã sản phẩm và số lượng. Đơn được lưu ở trạng thái Chờ xử lý."
+      description="Tải lên bảng tính gồm mã sản phẩm, số lượng và hạn sử dụng. Đơn nhập hàng được lưu ở trạng thái Chờ xử lý và tự cộng vào kho (bỏ trống hạn sử dụng = 30 ngày)."
       footer={
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <button
@@ -330,6 +331,7 @@ export default function OrderImportModal({ open, onClose, onImported, defaultSto
           </ul>
           <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
             Dòng tiêu đề phải nằm ở dòng đầu tiên. Đơn giá và giá vốn lấy tự động từ danh mục sản phẩm.
+            Sản phẩm được cộng/ghép vào lô tồn kho theo cửa hàng và hạn sử dụng; lô còn hơn 30 ngày hiện ở Kho hàng, lô ≤ 30 ngày hiện ở Cảnh báo.
           </p>
         </div>
 

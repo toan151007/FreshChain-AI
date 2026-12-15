@@ -106,6 +106,9 @@ def list_inventory(
     days: int | None = Query(
         None, ge=0, le=3650, description="Window used by `expiry_status`"
     ),
+    fresh: bool = Query(
+        False, description="Only healthy lots: expiry_date > today + 30 days"
+    ),
     in_stock_only: bool = Query(False, description="Only batches with quantity > 0"),
 ) -> Page[InventoryRead]:
     # The Kho hang screen sends one pill value, so the date arithmetic lives
@@ -128,6 +131,10 @@ def list_inventory(
         lower = today + timedelta(days=window + 1)
         upper = None
 
+    # `fresh=true` is the Kho hang default: healthy lots only (> 30 days).
+    # The stored procedure applies the threshold itself and sorts by expiry.
+    fresh_only = 1 if (fresh or expiry_status == "fresh") else 0
+
     try:
         sets = db.call(
             "sp_Inventory_List",
@@ -140,6 +147,7 @@ def list_inventory(
                 "InStockOnly": 1 if in_stock_only else 0,
                 "Page": page,
                 "PageSize": page_size,
+                "FreshOnly": fresh_only,
             },
         )
     except PyodbcError as exc:

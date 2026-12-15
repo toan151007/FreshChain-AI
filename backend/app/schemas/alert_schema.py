@@ -40,6 +40,9 @@ class AlertRead(BaseModel):
     title: str = Field(description="i18n key, not display text")
     message: str | None = None
     expiry_date: date | None = None
+    # Signed days from today to expiry_date: negative = expired, 0 = today,
+    # positive = days remaining. Computed by sp_Alerts_List.
+    days_left: int | None = None
     current_stock: float | None = None
     threshold_value: float | None = None
     is_read: bool

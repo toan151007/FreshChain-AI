@@ -18,27 +18,11 @@ const PAGE_SIZE = 20
    shipped. */
 const TRANSFER_MAX_DAYS = 30
 
-/* Options of the "Han su dung" dropdown above the table. `value` maps straight
-   onto the API:
-   ''            -> no filter (every batch)
-   'expired'     -> expiry_date < today
-   '3'..'30'     -> today <= expiry_date <= today + N */
-const EXPIRY_FILTERS = [
-  { value: '', label: 'Tất cả' },
-  { value: 'expired', label: 'Đã hết hạn' },
-  { value: '3', label: 'Sắp hết hạn ≤ 3 ngày' },
-  { value: '5', label: '≤ 5 ngày' },
-  { value: '7', label: '≤ 7 ngày' },
-  { value: '14', label: '≤ 14 ngày' },
-  { value: '30', label: '≤ 30 ngày' },
-]
-
-/** Query params for one option; keeps the date maths on the server. */
-function expiryParams(filter) {
-  if (!filter) return {}
-  if (filter === 'expired') return { expiry_status: 'expired' }
-  return { expiry_status: 'expiring', days: Number(filter) }
-}
+/* The Kho hang screen is the healthy-stock view: it only shows lots whose
+   expiry date is more than 30 days away, sorted by nearest expiry first.
+   Near-expiry and expired lots are handled on the Canh bao screen instead.
+   The dropdown is intentionally display-only. */
+const FRESH_FILTER_LABEL = 'Tất cả lô còn hạn > 30 ngày'
 
 const EMPTY_FORM = {
   store_id: '',
@@ -125,9 +109,6 @@ export default function InventoryPage() {
   /* Inventory is the one module staff may write to, so the gate is the
      permission flag rather than the role. */
   const canManage = hasPermission('can_manage_inventory')
-  /* One pill replaces the old "Tất cả / Sắp hết hạn" tabs; every value is
-     turned into API params by `expiryParams`. */
-  const [expiryFilter, setExpiryFilter] = useState('')
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -150,17 +131,13 @@ export default function InventoryPage() {
   const [toast, setToast] = useState(null)
 
   useEffect(() => {
-    setPage(1)
-  }, [expiryFilter])
-
-  useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
 
     api
       .get('/inventory', {
-        params: { page, page_size: PAGE_SIZE, ...expiryParams(expiryFilter) },
+        params: { page, page_size: PAGE_SIZE, fresh: true },
       })
       .then((res) => {
         if (!cancelled) setData(res.data)
@@ -175,7 +152,7 @@ export default function InventoryPage() {
     return () => {
       cancelled = true
     }
-  }, [page, expiryFilter, reloadKey])
+  }, [page, reloadKey])
 
   /* The create form needs both lists; the product list is also used to know
      `min_stock` so a low-stock lot can offer the transfer shortcut to every
@@ -375,7 +352,7 @@ export default function InventoryPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Kho hàng</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Quản lý lô hàng tồn kho theo cửa hàng và hạn sử dụng.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Lô hàng còn hạn trên 30 ngày, sắp xếp theo hạn sử dụng gần nhất.</p>
         </div>
         <div className="flex items-center gap-2">
           {canManage && (
@@ -397,16 +374,16 @@ export default function InventoryPage() {
         </label>
         <select
           id="expiry-filter"
-          value={expiryFilter}
-          onChange={(e) => setExpiryFilter(e.target.value)}
-          className="input w-auto min-w-[220px]"
+          value="fresh"
+          onChange={() => {}}
+          className="input w-auto min-w-[240px]"
+          aria-label="Bộ lọc hạn sử dụng"
         >
-          {EXPIRY_FILTERS.map((filter) => (
-            <option key={filter.value || 'all'} value={filter.value}>
-              {filter.label}
-            </option>
-          ))}
+          <option value="fresh">{FRESH_FILTER_LABEL}</option>
         </select>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Hàng sắp hết hạn (≤ 30 ngày) và đã hết hạn được theo dõi tại trang Cảnh báo.
+        </p>
       </div>
 
       <div className="card overflow-hidden">
@@ -450,7 +427,7 @@ export default function InventoryPage() {
                           <Icon name="inventory" className="h-6 w-6" />
                         </span>
                         <p className="mt-3 font-semibold text-slate-700 dark:text-slate-200">
-                          {expiryFilter ? 'Không có lô hàng nào ở mốc hạn này' : 'Không có dữ liệu tồn kho'}
+                          Không có lô hàng nào còn hạn trên 30 ngày
                         </p>
                       </td>
                     </tr>

@@ -16,8 +16,9 @@ The script only calls stored procedures (no raw DML, per AGENTS.md):
     1. EXEC dbo.sp_Maintenance_RefreshInventoryDates
            rewrite inventory expiry dates relative to today, push a few
            (store, product) pairs below min_stock, wipe the alerts table
-    2. EXEC dbo.sp_Alerts_Generate @WarningDays = 7
-           rebuild expired / expiring_soon / low_stock alerts
+    2. EXEC dbo.sp_Alerts_Generate @WarningDays = 30
+           rebuild expired / expiring_soon / low_stock alerts so every lot
+           within the 30-day near-expiry window has an alert
     3. EXEC dbo.sp_Maintenance_FinalizeAlerts
            drop the meaningless over_stock alerts and spread created_at
            over the last three days
@@ -40,7 +41,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.config import settings  # noqa: E402
 
-WARNING_DAYS = 7
+WARNING_DAYS = 30
 LOW_STOCK_PAIRS = 8
 
 

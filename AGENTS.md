@@ -374,8 +374,8 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       Màu theo mức: **đỏ** hết hạn / ≤ 3 ngày, **hổ phách** 4–7 ngày, **vàng** 8–30 ngày.
       Đo thật 1.339 lô: **562 lô đã hết hạn (ẩn nút)**, 42 lô đỏ + 32 lô hổ phách + 234 lô
       vàng, 16 lô còn xa hạn nhưng tồn kho thấp → **324 dòng hiện nút**.
-    - **Bộ lọc hạn dùng dạng dropdown (15/12/2026)**: thay 2 tab cũ bằng **một** ô
-      `<select id="expiry-filter">` kiểu dropdown trạng thái của trang Đơn hàng
+    - **Bộ lọc hạn dùng dạng dropdown (15/12/2026 — đã được thay bằng mục 26 cùng ngày)**:
+      thay 2 tab cũ bằng **một** ô `<select id="expiry-filter">` kiểu dropdown trạng thái của trang Đơn hàng
       (`className="input w-auto min-w-[220px]"`, có `sr-only` label "Hạn sử dụng") với
       **7 lựa chọn** — Tất cả (mặc định) · Đã hết hạn · Sắp hết hạn ≤ 3 ngày · ≤ 5 · ≤ 7 ·
       ≤ 14 · ≤ 30 ngày. **Không còn mục "Còn hạn > 30 ngày"** (đã bỏ khỏi giao diện, backend
@@ -405,6 +405,54 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       dau, không có dự báo Prophet) → đúng câu trên, bấm nút mở form với ô Sản phẩm =
       "Sirap dau (SP0024)", reload vẫn giữ tab AI + banner.
     - Nút "Tạo yêu cầu" ở header cũng điền sẵn sản phẩm đang lọc vào form.
+
+26. **Tách hạn sử dụng giữa Kho hàng và Cảnh báo + nhập kho từ Excel (15/12/2026):**
+    - **`InventoryPage` chỉ còn lô lành > 30 ngày**: luôn gọi `GET /inventory?fresh=true`
+      (backend map sang `@FreshOnly = 1`, lọc `expiry_date > today + 30`), sắp theo
+      `expiry_date ASC` (gần hạn lên trước, NULL cuối). Bỏ hẳn 7 lựa chọn lọc cũ; dropdown
+      `<select id="expiry-filter">` giờ **chỉ để hiển thị** một dòng
+      "Tất cả lô còn hạn > 30 ngày". Hàng ≤ 30 ngày và đã hết hạn chuyển sang trang Cảnh báo.
+    - **`AlertsPage` hiển thị toàn bộ lô ≤ 30 ngày + đã hết hạn**, thêm 2 nhóm lọc loại trừ
+      nhau: **"Sắp hết hạn trong"** (≤ 3 · 5 · 7 · 14 · 30 ngày → `expiry_status=expiring&days=N`)
+      và **"Đã hết hạn quá"** (> 3 · 5 · 7 · 14 · 30 ngày → `expiry_status=expired&days=N`,
+      tức quá hạn **lớn hơn** N ngày). Bảng thêm cột **Hạn sử dụng** kèm chữ "Còn N ngày" /
+      "Hết hạn hôm nay" / "Đã hết hạn N ngày" theo `days_left`. Chọn nhóm này tự bỏ nhóm kia
+      và bỏ pill loại cảnh báo; xoá lọc trả về tất cả.
+    - **CSDL — migration `024-inventory-alerts-expiry-split.sql`** (không đổi bảng/view/index):
+      - `sp_Inventory_List` thêm `@FreshOnly BIT = 0` (cuối danh sách), áp cho cả COUNT và
+        SELECT, `ORDER BY expiry_date ASC` NULL cuối.
+      - `sp_Alerts_List` thêm `@ExpiryStatus VARCHAR(10)` + `@ExpiryDays INT` (cuối danh sách),
+        trả thêm `days_left = DATEDIFF(DAY, today, expiry_date)`; COUNT/SELECT dùng chung bộ lọc;
+        `expiring` sắp `expiry_date ASC` (0,1,2… ngày), `expired` sắp `expiry_date DESC`
+        (quá hạn ít → nhiều).
+      - **`sp_Inventory_ReceiveFromOrder`** (mới): nhận các dòng đơn nhập, `MERGE` vào
+        `inventory` theo `(store_id, product_id, expiry_date)` (lô cùng hạn thì **cộng dồn**
+        số lượng, chưa có thì tạo lô mới) rồi ghi `inventory_transactions` với
+        `transaction_type='import'`, `reference_type='import_excel'`, `reference_id=order_id`.
+      - **`sp_Alerts_SyncExpiry`** (mới): tạo/đồng bộ cảnh báo hạn dùng cho mọi lô còn hàng
+        có `expiry_date <= today + @WarningDays` (mặc định 30), xoá cảnh báo hạn dùng mồ côi
+        (lô không còn hàng), không sinh `over_stock`. Chạy backfill `@WarningDays = 30` ngay
+        cuối file 024: **601 cảnh báo mới**, xoá 1 cảnh báo mồ côi → DB còn **875 cảnh báo**
+        (560 expired + 307 expiring_soon + 8 low_stock), phủ đúng **867 lô** ≤ 30 ngày /
+        hết hạn. `scripts/refresh_alert_demo_data.py` đổi `WARNING_DAYS` từ 7 → 30.
+    - **Nhập đơn từ Excel/CSV (`POST /orders/import-excel`) giờ là đơn NHẬP HÀNG**:
+      `OrderType='purchase'`, sau `sp_Orders_Create` gọi `sp_Inventory_ReceiveFromOrder`
+      (nếu lỗi thì xoá đơn vừa tạo) rồi `sp_Alerts_SyncExpiry` best-effort. File nhận thêm cột
+      tuỳ chọn **`expiry_date`** (`yyyy-mm-dd`, `dd/mm/yyyy`, `Excel` date/serial…);
+      **bỏ trống = hôm nay + 30 ngày** (nên lô mặc định vào Cảnh báo, không vào Kho hàng).
+      File mẫu CSV có 4 cột: `product_code,quantity,discount_percent,expiry_date`.
+      `OrderImportModal` mô tả cột mới; `OrdersPage` chỉ xoá lọc loại đơn khi bộ lọc khác
+      `order_type` của đơn vừa tạo.
+    - **Đo thật**: `/inventory?fresh=true` → **463** lô (toàn bộ **1.339**); phân trang 93;
+      `/alerts` → **875**; `expiring≤3` → **42** lô (`days_left` 0,0,0…); `expiring≤30` → 307;
+      `expired>3` → **532** lô (`days_left` −10, −10… tức quá hạn ít nhất 10 ngày, tăng dần);
+      `expired>30` → 41;
+      `expiry_status=bogus` → **422**. Import CSV 2 dòng (SP0001 hạn `2028-12-31` +
+      SP0002 bỏ trống hạn): tạo đơn `purchase` #18280 (tổng 405.000 đ / 15 đơn vị), 2 lô mới
+      (`2028-12-31` SL 10 hiện ở Kho hàng; `2027-01-14` SL 5 hiện ở Cảnh báo `days_left=30`),
+      2 dòng `inventory_transactions`; import lại cùng hạn **cộng dồn** 10 → 17; file hạn sai
+      bị chặn **400** tiếng Việt; file mẫu có `expiry_date`. Đã dọn sạch dữ liệu test.
+      `npm run lint` 0 error (chỉ còn warning cũ), `npm run build` PASS (994,76 kB).
 
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
@@ -583,7 +631,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 95 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure) + **thêm `@ExpiryAfter` cho `sp_Inventory_List`** (`023-inventory-expiry-filter.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 sau file hướng dẫn.
+- **Có 97 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure) + **thêm `@ExpiryAfter` cho `sp_Inventory_List`** (`023-inventory-expiry-filter.sql`, không thêm procedure) + **`@FreshOnly` cho `sp_Inventory_List`, lọc hạn cho `sp_Alerts_List`, 2 procedure mới `sp_Inventory_ReceiveFromOrder` + `sp_Alerts_SyncExpiry`** (`024-inventory-alerts-expiry-split.sql`). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 → 024 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/load_sqlserver_data.py` đọc `database/02-seed/seed-sqlserver.sql` + `datasets/raw/train.csv` và ghi qua Stored Procedure. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (thay cho cơ chế xoá dây chuyền tự động của khoá ngoại). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.

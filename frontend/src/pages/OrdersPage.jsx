@@ -162,12 +162,12 @@ export default function OrdersPage() {
   }
 
   /**
-   * The new order is `sale` + `pending`, so a filter that excludes either
-   * would hide it and the toast would point at a row the user cannot see.
-   * Clear the filters that would hide it, then jump back to page 1.
+   * The new order is `pending`, and its type may be `sale` (typed order) or
+   * `purchase` (Excel import), so clear any filter that would hide it, then
+   * jump back to page 1.
    */
   const applyCreatedOrder = (order) => {
-    setType((current) => (current === 'purchase' ? '' : current))
+    setType((current) => (current && current !== order.order_type ? '' : current))
     setStatus((current) => (current && current !== 'pending' ? '' : current))
     setPage(1)
     setReloadKey((key) => key + 1)

@@ -23,6 +23,7 @@ router = APIRouter(prefix="/alerts", tags=["alerts"])
 
 ALERT_TYPE_PATTERN = "^(expiring_soon|expired|low_stock|over_stock|forecast_anomaly)$"
 SEVERITY_PATTERN = "^(low|medium|high|critical)$"
+EXPIRY_STATUS_PATTERN = "^(expiring|expired)$"
 SEVERITY_ORDER = ["critical", "high", "medium", "low"]
 
 
@@ -45,9 +46,13 @@ def _paginate(
     is_read: bool | None = None,
     is_resolved: bool | None = None,
     search: str | None = None,
+    expiry_status: str | None = None,
+    expiry_days: int | None = None,
 ) -> AlertPage:
     # `search` matches product_name OR store_name inside sp_Alerts_List.
     # The procedure trims it and turns "" into NULL, so an empty box is a no-op.
+    # `expiry_status=expiring|expired` + `expiry_days` filters lots by expiry
+    # window and orders them by days left / overdue ascending.
     sets = db.call(
         "sp_Alerts_List",
         {
@@ -60,6 +65,8 @@ def _paginate(
             "Page": page,
             "PageSize": page_size,
             "Search": search,
+            "ExpiryStatus": expiry_status,
+            "ExpiryDays": expiry_days,
         },
     )
     total = int(sets[0][0]["total"]) if sets and sets[0] else 0
@@ -90,12 +97,18 @@ def list_unread_alerts(
     alert_type: str | None = Query(None, pattern=ALERT_TYPE_PATTERN),
     severity: str | None = Query(None, pattern=SEVERITY_PATTERN),
     search: str | None = Query(None, max_length=200, description="Product or store name"),
+    expiry_status: str | None = Query(
+        None, pattern=EXPIRY_STATUS_PATTERN,
+        description="expiring: today..today+days; expired: overdue more than days",
+    ),
+    days: int | None = Query(None, ge=0, le=3650, description="Expiry window in days"),
 ) -> AlertPage:
     try:
         return _paginate(
             db, page, page_size,
             store_id=store_id, alert_type=alert_type, severity=severity,
-            is_read=False, search=search,
+            is_read=False, search=search, expiry_status=expiry_status,
+            expiry_days=days,
         )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
@@ -135,13 +148,18 @@ def list_alerts(
     is_read: bool | None = Query(None),
     is_resolved: bool | None = Query(None),
     search: str | None = Query(None, max_length=200, description="Product or store name"),
+    expiry_status: str | None = Query(
+        None, pattern=EXPIRY_STATUS_PATTERN,
+        description="expiring: today..today+days; expired: overdue more than days",
+    ),
+    days: int | None = Query(None, ge=0, le=3650, description="Expiry window in days"),
 ) -> AlertPage:
     try:
         return _paginate(
             db, page, page_size,
             store_id=store_id, product_id=product_id, alert_type=alert_type,
             severity=severity, is_read=is_read, is_resolved=is_resolved,
-            search=search,
+            search=search, expiry_status=expiry_status, expiry_days=days,
         )
     except PyodbcError as exc:
         raise map_sqlserver_error(exc) from exc
