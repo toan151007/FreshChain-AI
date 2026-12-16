@@ -354,8 +354,14 @@ export default function TransfersPage() {
        below it, but a longer model message must never turn the prefilled form
        into a 422 the user cannot fix without rewriting the note. */
     const reason = `${tag}${suggestion.reason || ''}`.trim().slice(0, 500)
+    /* Yellow alerts without a surplus store / central warehouse only have the
+       receiving store; leave the source empty so the user can choose one. */
+    const importOnly =
+      suggestion.suggestion_type === 'yellow_alert' &&
+      (suggestion.supply_mode === 'import_required' ||
+        Number(suggestion.from_store_id) === Number(suggestion.to_store_id))
     setForm({
-      from_store_id: String(suggestion.from_store_id),
+      from_store_id: importOnly ? '' : String(suggestion.from_store_id),
       to_store_id: String(suggestion.to_store_id),
       product_id: String(suggestion.product_id),
       quantity: String(Math.max(1, Math.round(suggestion.suggested_qty))),

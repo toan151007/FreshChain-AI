@@ -156,6 +156,16 @@ class TransferSuggestion(BaseModel):
     urgency_label: str
     distance_km: float | None = None
 
+    # Added with migration 027: yellow-alert suggestions (severity medium /
+    # warning) are returned after the classic surplus -> shortage pairs.
+    # `suggestion_type` = "surplus_shortage" | "yellow_alert",
+    # `alert_level` = "medium" | "warning" (None for surplus_shortage),
+    # `supply_mode` = "store_surplus" | "central_warehouse" |
+    # "import_required" (None for surplus_shortage).
+    suggestion_type: str = "surplus_shortage"
+    alert_level: str | None = None
+    supply_mode: str | None = None
+
 
 class TransferSummary(BaseModel):
     """

@@ -290,6 +290,67 @@ def _build_tags(row: dict, urgency: str, numbers: dict) -> list[str]:
     return tags
 
 
+def _yellow_supply_mode(row: dict) -> str:
+    """Resolve how a yellow-alert suggestion can be supplied."""
+    mode = (row.get("supply_mode") or "").lower()
+    if mode in ("store_surplus", "central_warehouse", "import_required"):
+        return mode
+    # Fallback for an old cached row: same store means it must be imported.
+    if row.get("from_store_id") == row.get("to_store_id"):
+        return "import_required"
+    if str(row.get("from_store_code") or "").upper().startswith("KHO"):
+        return "central_warehouse"
+    return "store_surplus"
+
+
+def _build_yellow_reason(row: dict, numbers: dict, mode: str) -> str:
+    """Short Vietnamese explanation for a yellow-alert suggestion."""
+    unit = numbers["unit"]
+    suggested = numbers["suggested"]
+    distance = numbers["distance"]
+    from_code = row.get("from_store_code") or f"CH{row['from_store_id']}"
+    to_code = row.get("to_store_code") or f"CH{row['to_store_id']}"
+    alert_text = "Cảnh báo vàng hàng sắp hết hạn" if (row.get("alert_level") or "") != "warning" else "Cảnh báo vàng"
+
+    if mode == "import_required":
+        return (
+            f"{to_code} đang có {alert_text.lower()}, chưa có kho dư hoặc kho trung tâm "
+            f"để điều phối. Cần nhập thêm {_vi_num(suggested)} {unit}."
+        )
+    if mode == "central_warehouse":
+        distance_text = f" (cách {_vi_num(distance, 1)} km)" if distance is not None else ""
+        return (
+            f"{to_code} đang có {alert_text.lower()} và chưa có cửa hàng nào dư mặt hàng này. "
+            f"Cần điều chuyển từ kho trung tâm {from_code}: {_vi_num(suggested)} {unit}{distance_text}."
+        )
+    distance_text = f" (cách {_vi_num(distance, 1)} km)" if distance is not None else ""
+    return (
+        f"{to_code} đang có {alert_text.lower()}; {from_code} đang dư "
+        f"{_vi_num(numbers['surplus'])} {unit} so với mức trung bình. "
+        f"Nên điều chuyển {_vi_num(suggested)} {unit}{distance_text}."
+    )
+
+
+def _build_yellow_tags(row: dict, urgency: str, numbers: dict, mode: str) -> list[str]:
+    """Badges for a yellow-alert suggestion: alert first, then supply mode."""
+    tags: list[str] = ["Cảnh báo vàng"]
+    if urgency == "CRITICAL":
+        tags.append("Khẩn cấp")
+    if mode == "central_warehouse":
+        tags.append("Kho trung tâm")
+    elif mode == "import_required":
+        tags.append("Cần nhập thêm")
+
+    from_code = row.get("from_store_code") or f"CH{row['from_store_id']}"
+    to_code = row.get("to_store_code") or f"CH{row['to_store_id']}"
+    if mode == "store_surplus":
+        if numbers["to_category"] == "HIGH":
+            tags.append(f"Bán rất chạy tại {to_code}")
+        if numbers["from_category"] == "LOW":
+            tags.append(f"Bán chậm tại {from_code}")
+    return tags
+
+
 def _to_read(row: dict) -> dict:
     """Ghep cac cot phang cua SP thanh object long (from_store/to_store/product)."""
     row = dict(row)
@@ -455,8 +516,22 @@ def transfer_suggestions(
             "to_category": to_category,
         }
 
-        reason = _build_reason(r, numbers)
-        tags = _build_tags(r, urgency, numbers)
+        suggestion_type = (r.get("suggestion_type") or "surplus_shortage").lower()
+        alert_level = r.get("alert_level")
+        if suggestion_type == "yellow_alert":
+            supply_mode = _yellow_supply_mode(r)
+            reason = _build_yellow_reason(r, numbers, supply_mode)
+            tags = _build_yellow_tags(r, urgency, numbers, supply_mode)
+            priority = (
+                "urgent" if urgency == "CRITICAL"
+                else "high" if urgency == "WARNING"
+                else "normal"
+            )
+        else:
+            supply_mode = None
+            reason = _build_reason(r, numbers)
+            tags = _build_tags(r, urgency, numbers)
+            priority = _priority_for_days(to_cover)
 
         results.append(
             TransferSuggestion(
@@ -486,12 +561,15 @@ def transfer_suggestions(
                 model_name=r["model_name"],
                 horizon_days=int(r["horizon_days"]),
                 target_days=target,
-                priority=_priority_for_days(to_cover),
+                priority=priority,
                 reason=reason,
                 tags=tags,
                 transfer_urgency=urgency,
                 urgency_label=_urgency_label(urgency),
                 distance_km=distance,
+                suggestion_type=suggestion_type,
+                alert_level=alert_level,
+                supply_mode=supply_mode,
             )
         )
 

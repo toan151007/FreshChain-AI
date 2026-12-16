@@ -38,6 +38,11 @@ const TARGET_OPTIONS = [
    cua hang ("Bán rất chạy tại CH03") van khop mau, khong phu thuoc ma cu the. */
 const TAG_TONES = [
   {
+    prefix: 'Cảnh báo vàng',
+    className:
+      'bg-amber-50 text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900',
+  },
+  {
     prefix: 'Khẩn cấp',
     className:
       'bg-red-50 text-red-700 ring-1 ring-red-200 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-900',
@@ -51,6 +56,16 @@ const TAG_TONES = [
     prefix: 'Tồn kho cao',
     className:
       'bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900',
+  },
+  {
+    prefix: 'Kho trung tâm',
+    className:
+      'bg-sky-50 text-sky-700 ring-1 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900',
+  },
+  {
+    prefix: 'Cần nhập thêm',
+    className:
+      'bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-900',
   },
   {
     prefix: 'Bán rất chạy',
@@ -76,6 +91,20 @@ function suggestionTags(item) {
   if (item.tags?.length) return item.tags
 
   const tags = []
+  if (item.suggestion_type === 'yellow_alert') {
+    tags.push('Cảnh báo vàng')
+    if (item.transfer_urgency === 'CRITICAL') tags.push('Khẩn cấp')
+    if (item.supply_mode === 'central_warehouse') tags.push('Kho trung tâm')
+    if (item.supply_mode === 'import_required') tags.push('Cần nhập thêm')
+    if (item.demand_category_to === 'HIGH') {
+      tags.push(`Bán rất chạy tại ${item.to_store_code || 'kho nhận'}`)
+    }
+    if (item.demand_category_from === 'LOW') {
+      tags.push(`Bán chậm tại ${item.from_store_code || 'kho gửi'}`)
+    }
+    return tags
+  }
+
   if (item.transfer_urgency === 'CRITICAL') tags.push('Khẩn cấp')
   else if (item.transfer_urgency === 'WARNING') tags.push('Cảnh báo')
 
@@ -193,6 +222,8 @@ export default function AISuggestionsPanel({
         ? []
         : suggestions
 
+  const yellowCount = visible.filter((item) => item.suggestion_type === 'yellow_alert').length
+
   return (
     <div className="space-y-4">
       <div className="card p-4">
@@ -210,6 +241,8 @@ export default function AISuggestionsPanel({
                 khả năng đáp ứng dài hơn mức phục vụ mục tiêu được xem là dư, ngắn hơn là thiếu. Hệ
                 thống ghép cặp dư → thiếu và lấy phần nhỏ hơn làm số lượng gợi ý. Cặp mà nơi nhận
                 bán rất chạy còn nơi gửi bán rất chậm được đẩy lên mức khẩn cấp để tối ưu doanh thu.
+                Ngoài ra, mọi sản phẩm đang có cảnh báo vàng (sắp hết hạn) đều được gợi ý điều chuyển
+                từ cửa hàng dư, kho trung tâm hoặc nhập thêm.
               </p>
             </div>
           </div>
@@ -367,9 +400,14 @@ export default function AISuggestionsPanel({
                   </span>
                 )
               })}
+              {yellowCount > 0 && (
+                <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900">
+                  {yellowCount} cảnh báo vàng
+                </span>
+              )}
             </div>
             <p className="hidden sm:block">
-              Xếp theo mức khẩn cấp → lượng thiếu → khoảng cách
+              Cặp dư → thiếu xếp trước, sau đó là gợi ý cảnh báo vàng
             </p>
           </div>
 
@@ -377,7 +415,12 @@ export default function AISuggestionsPanel({
             {visible.map((item) => {
               const unit = item.unit || FALLBACK_UNIT
               const tags = suggestionTags(item)
-              const key = `${item.product_id}-${item.from_store_id}-${item.to_store_id}`
+              const isYellow = item.suggestion_type === 'yellow_alert'
+              const importOnly =
+                isYellow &&
+                (item.supply_mode === 'import_required' ||
+                  Number(item.from_store_id) === Number(item.to_store_id))
+              const key = `${item.product_id}-${item.suggestion_type || 'base'}-${item.from_store_id}-${item.to_store_id}`
               return (
                 <div key={key} className="card flex flex-col p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -389,13 +432,21 @@ export default function AISuggestionsPanel({
                         </span>
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-                        <span className="font-medium text-slate-800 dark:text-slate-100">
-                          {item.from_store_name}
-                        </span>
-                        <Icon name="chevronRight" className="h-3.5 w-3.5 text-slate-400" />
-                        <span className="font-medium text-slate-800 dark:text-slate-100">
-                          {item.to_store_name}
-                        </span>
+                        {importOnly ? (
+                          <span className="font-medium text-slate-800 dark:text-slate-100">
+                            Cần nhập thêm cho {item.to_store_name}
+                          </span>
+                        ) : (
+                          <>
+                            <span className="font-medium text-slate-800 dark:text-slate-100">
+                              {item.from_store_name}
+                            </span>
+                            <Icon name="chevronRight" className="h-3.5 w-3.5 text-slate-400" />
+                            <span className="font-medium text-slate-800 dark:text-slate-100">
+                              {item.to_store_name}
+                            </span>
+                          </>
+                        )}
                         {item.distance_km != null && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                             <Icon name="pin" className="h-3 w-3" />
@@ -405,7 +456,9 @@ export default function AISuggestionsPanel({
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-slate-500 dark:text-slate-400">Nên chuyển</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {importOnly ? 'Cần nhập' : 'Nên chuyển'}
+                      </p>
                       <p className="text-lg font-bold tabular-nums text-brand-700 dark:text-brand-300">
                         {formatNumber(Math.round(item.suggested_qty))}{' '}
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -419,24 +472,35 @@ export default function AISuggestionsPanel({
                     <SuggestionTags tags={tags} reason={item.reason} />
                   </div>
 
-                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-                    <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/60">
-                      <p className="truncate text-slate-500 dark:text-slate-400">
-                        Kho gửi · {item.from_store_name}
-                      </p>
-                      <p className="mt-0.5 font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                        Có thể xuất: {formatNumber(Math.round(item.surplus_qty))} {unit}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2 dark:border-brand-900/50 dark:bg-brand-950/30">
+                  {importOnly ? (
+                    <div className="mt-3 rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2 text-xs dark:border-brand-900/50 dark:bg-brand-950/30">
                       <p className="truncate text-slate-500 dark:text-slate-400">
                         Kho nhận · {item.to_store_name}
                       </p>
                       <p className="mt-0.5 font-semibold tabular-nums text-brand-700 dark:text-brand-300">
-                        Cần nhập: {formatNumber(Math.round(item.shortage_qty))} {unit}
+                        Cần nhập thêm: {formatNumber(Math.round(item.suggested_qty))} {unit}
                       </p>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                      <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/60">
+                        <p className="truncate text-slate-500 dark:text-slate-400">
+                          Kho gửi · {item.from_store_name}
+                        </p>
+                        <p className="mt-0.5 font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                          Có thể xuất: {formatNumber(Math.round(item.surplus_qty))} {unit}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-3 py-2 dark:border-brand-900/50 dark:bg-brand-950/30">
+                        <p className="truncate text-slate-500 dark:text-slate-400">
+                          Kho nhận · {item.to_store_name}
+                        </p>
+                        <p className="mt-0.5 font-semibold tabular-nums text-brand-700 dark:text-brand-300">
+                          Cần nhập: {formatNumber(Math.round(item.shortage_qty))} {unit}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   {canManage && (
                     <div className="mt-3 flex justify-end">
