@@ -41,6 +41,7 @@ def _paginate(
     *,
     store_id: int | None = None,
     product_id: int | None = None,
+    category_id: int | None = None,
     alert_type: str | None = None,
     severity: str | None = None,
     is_read: bool | None = None,
@@ -58,6 +59,7 @@ def _paginate(
         {
             "StoreId": store_id,
             "ProductId": product_id,
+            "CategoryId": category_id,
             "AlertType": alert_type,
             "Severity": severity,
             "IsRead": as_bit(is_read),
@@ -94,6 +96,8 @@ def list_unread_alerts(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     store_id: int | None = Query(None, gt=0),
+    product_id: int | None = Query(None, gt=0),
+    category_id: int | None = Query(None, gt=0),
     alert_type: str | None = Query(None, pattern=ALERT_TYPE_PATTERN),
     severity: str | None = Query(None, pattern=SEVERITY_PATTERN),
     search: str | None = Query(None, max_length=200, description="Product or store name"),
@@ -106,7 +110,8 @@ def list_unread_alerts(
     try:
         return _paginate(
             db, page, page_size,
-            store_id=store_id, alert_type=alert_type, severity=severity,
+            store_id=store_id, product_id=product_id, category_id=category_id,
+            alert_type=alert_type, severity=severity,
             is_read=False, search=search, expiry_status=expiry_status,
             expiry_days=days,
         )
@@ -143,6 +148,7 @@ def list_alerts(
     page_size: int = Query(20, ge=1, le=100),
     store_id: int | None = Query(None, gt=0),
     product_id: int | None = Query(None, gt=0),
+    category_id: int | None = Query(None, gt=0),
     alert_type: str | None = Query(None, pattern=ALERT_TYPE_PATTERN),
     severity: str | None = Query(None, pattern=SEVERITY_PATTERN),
     is_read: bool | None = Query(None),
@@ -157,8 +163,9 @@ def list_alerts(
     try:
         return _paginate(
             db, page, page_size,
-            store_id=store_id, product_id=product_id, alert_type=alert_type,
-            severity=severity, is_read=is_read, is_resolved=is_resolved,
+            store_id=store_id, product_id=product_id, category_id=category_id,
+            alert_type=alert_type, severity=severity,
+            is_read=is_read, is_resolved=is_resolved,
             search=search, expiry_status=expiry_status, expiry_days=days,
         )
     except PyodbcError as exc:

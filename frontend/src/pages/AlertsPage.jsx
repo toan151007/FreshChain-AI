@@ -1,19 +1,37 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
-import Spinner from '../components/common/Spinner.jsx'
+import QueryFilterBanner from '../components/common/QueryFilterBanner.jsx'
 import StoreFilter from '../components/common/StoreFilter.jsx'
 import api from '../services/api.js'
 import { formatDate, formatNumber, getErrorMessage } from '../utils/format.js'
 
-/* Quick filter pills. The API already supports `alert_type`, so each pill is
-   a single request - no "Apply" button needed. */
+/* Quick filter pills. Each expiry pill drives `expiry_status` + `days` on the
+   API; "Tất cả" drops the expiry filter. */
 const QUICK_FILTERS = [
   { value: '', label: 'Tất cả' },
   { value: 'expired', label: 'Đã hết hạn' },
-  { value: 'expiring_soon', label: 'Sắp hết hạn' },
+  { value: 'expiring', label: 'Sắp hết hạn' },
 ]
+
+/* Time dropdown shown next to the pills depends on the active pill. */
+const EXPIRY_OPTIONS = {
+  expiring: [
+    { value: '3', label: '≤ 3 ngày' },
+    { value: '5', label: '≤ 5 ngày' },
+    { value: '7', label: '≤ 7 ngày' },
+    { value: '14', label: '≤ 14 ngày' },
+    { value: '30', label: '≤ 30 ngày' },
+  ],
+  expired: [
+    { value: '3', label: '> 3 ngày' },
+    { value: '5', label: '> 5 ngày' },
+    { value: '7', label: '> 7 ngày' },
+    { value: '14', label: '> 14 ngày' },
+    { value: '30', label: '> 30 ngày' },
+  ],
+}
 
 /* Severity is rendered as a small dot plus a label instead of a filled badge,
    so a long table no longer looks like a wall of coloured chips. */
@@ -91,17 +109,28 @@ function TableSkeleton({ cols }) {
 
 export default function AlertsPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  /* Cross-page filters arrive in the URL (e.g. from the spoilage report). */
+  const queryProductId = searchParams.get('product_id') ?? ''
+  const queryCategoryId = searchParams.get('category_id') ?? ''
+  const queryStoreId = searchParams.get('store_id') ?? ''
+
   const [page, setPage] = useState(1)
   const [alertType, setAlertType] = useState('')
-  const [storeId, setStoreId] = useState('')
+  const [expiryDays, setExpiryDays] = useState('30')
+  const [storeId, setStoreId] = useState(() => queryStoreId)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [stores, setStores] = useState([])
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [actioning, setActioning] = useState(null)
   const [error, setError] = useState('')
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
+
+  /* Keep the store dropdown in sync when the URL filter changes. */
+  useEffect(() => {
+    setStoreId(queryStoreId)
+  }, [queryStoreId])
 
   /* Store list for the dropdown. Loaded once; a failure only leaves the
      dropdown with "Tất cả cửa hàng", it must not break the page. */
@@ -130,7 +159,7 @@ export default function AlertsPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [alertType, storeId, search])
+  }, [alertType, expiryDays, storeId, search, queryProductId, queryCategoryId])
 
   useEffect(() => {
     let cancelled = false
@@ -141,8 +170,11 @@ export default function AlertsPage() {
         params: {
           page,
           page_size: 20,
-          alert_type: alertType || undefined,
+          expiry_status: alertType || undefined,
+          days: alertType ? Number(expiryDays) : undefined,
           store_id: storeId || undefined,
+          product_id: queryProductId || undefined,
+          category_id: queryCategoryId || undefined,
           search: search || undefined,
         },
       })
@@ -158,18 +190,38 @@ export default function AlertsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, alertType, storeId, search, reloadKey])
+  }, [page, alertType, expiryDays, storeId, search, queryProductId, queryCategoryId, reloadKey])
 
-  const markRead = async (alertId) => {
-    setActioning(alertId)
-    try {
-      await api.put(`/alerts/${alertId}/read`, { is_read: true })
-      setReloadKey((k) => k + 1)
-    } catch (err) {
-      setError(getErrorMessage(err, 'Không thể đánh dấu đã đọc.'))
-    } finally {
-      setActioning(null)
+  const hasQueryFilter = Boolean(queryProductId || queryCategoryId || queryStoreId)
+
+  const handleStoreChange = (value) => {
+    setStoreId(value)
+    /* When the page was opened with cross-page filters, keep store_id in the
+       URL so the banner and the dropdown never disagree. */
+    if (hasQueryFilter) {
+      const next = new URLSearchParams(searchParams)
+      if (value) next.set('store_id', value)
+      else next.delete('store_id')
+      setSearchParams(next, { replace: true })
     }
+  }
+
+  const clearQueryFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('product_id')
+    next.delete('category_id')
+    next.delete('store_id')
+    setSearchParams(next, { replace: true })
+    setStoreId('')
+    setPage(1)
+  }
+
+  const selectQuickFilter = (value) => {
+    setAlertType(value)
+    /* Keep the chosen day count when switching between expired/expiring;
+       pick a sensible default when coming from "Tất cả". */
+    if (value === 'expiring' && alertType !== 'expired') setExpiryDays('30')
+    if (value === 'expired' && alertType !== 'expiring') setExpiryDays('3')
   }
 
   const goToPage = (next) => {
@@ -207,31 +259,28 @@ export default function AlertsPage() {
         </button>
       </div>
 
-      {/* Toolbar: free-text search + store dropdown on top, three quick pills
-          below. Every control writes to its own state and the fetch effect
-          reacts, so the pills always stay in sync with the API call. */}
+      <QueryFilterBanner
+        productId={queryProductId}
+        categoryId={queryCategoryId}
+        storeId={queryStoreId}
+        onClear={clearQueryFilter}
+      />
+
+      {/* Toolbar: search on top, then one row with the quick pills, the
+          conditional expiry time dropdown and the store dropdown. */}
       <div className="card space-y-3 p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Icon
-              name="search"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Tìm tên sản phẩm hoặc cửa hàng..."
-              className="input pl-10"
-              aria-label="Tìm cảnh báo theo tên sản phẩm hoặc cửa hàng"
-            />
-          </div>
-          <StoreFilter
-            value={storeId}
-            onChange={setStoreId}
-            stores={stores}
-            className="lg:w-64"
-            minWidthClass="min-w-[190px] w-full"
+        <div className="relative">
+          <Icon
+            name="search"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Tìm tên sản phẩm hoặc cửa hàng..."
+            className="input pl-10"
+            aria-label="Tìm cảnh báo theo tên sản phẩm hoặc cửa hàng"
           />
         </div>
 
@@ -242,7 +291,7 @@ export default function AlertsPage() {
               <button
                 key={filter.value || 'all'}
                 type="button"
-                onClick={() => setAlertType(filter.value)}
+                onClick={() => selectQuickFilter(filter.value)}
                 aria-pressed={active}
                 className={[
                   'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
@@ -255,6 +304,29 @@ export default function AlertsPage() {
               </button>
             )
           })}
+
+          {alertType && (
+            <select
+              value={expiryDays}
+              onChange={(event) => setExpiryDays(event.target.value)}
+              className="input w-auto min-w-[130px]"
+              aria-label="Mốc thời gian hết hạn"
+            >
+              {EXPIRY_OPTIONS[alertType].map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <StoreFilter
+            value={storeId}
+            onChange={handleStoreChange}
+            stores={stores}
+            className="sm:ml-auto sm:w-64"
+            minWidthClass="min-w-[190px] w-full"
+          />
         </div>
       </div>
 
@@ -280,15 +352,14 @@ export default function AlertsPage() {
                     <th className="px-4 py-3 font-semibold">Hạn sử dụng</th>
                     <th className="px-4 py-3 font-semibold">Mức độ</th>
                     <th className="px-4 py-3 font-semibold">Ngày tạo</th>
-                    <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {loading ? (
-                    <TableSkeleton cols={5} />
+                    <TableSkeleton cols={4} />
                   ) : data.items.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-16 text-center">
+                      <td colSpan={4} className="px-6 py-16 text-center">
                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                           <Icon name="search" className="h-6 w-6" />
                         </span>
@@ -369,19 +440,6 @@ export default function AlertsPage() {
                             </span>
                           </td>
                           <td className="px-4 py-3.5 text-slate-500 dark:text-slate-400">{formatDate(alert.created_at)}</td>
-                          <td className="px-4 py-3.5 text-right">
-                            {!alert.is_read && (
-                              <button
-                                type="button"
-                                onClick={() => markRead(alert.alert_id)}
-                                disabled={actioning === alert.alert_id}
-                                className="btn-secondary px-3 py-1.5"
-                                aria-label="Đánh dấu đã đọc"
-                              >
-                                {actioning === alert.alert_id ? <Spinner label="" /> : <><Icon name="check" className="h-4 w-4" />Đã đọc</>}
-                              </button>
-                            )}
-                          </td>
                         </tr>
                       )
                     })

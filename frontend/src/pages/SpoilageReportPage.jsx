@@ -116,6 +116,31 @@ function daysLeftLabel(days) {
   return `Còn ${days} ngày`
 }
 
+/* A lot is treated as "red" (needs urgent handling) when the stored risk is
+   high/warning (score >= 40), the score is >= 70, or it is already expired.
+   Safe lots (< 40) are green: they use the inventory screen, red lots go to
+   alerts and only red lots offer a transfer shortcut. */
+function isRedRiskLot(row) {
+  if (!row) return false
+  if (row.risk_level === 'high' || row.risk_level === 'warning') return true
+  const score = Number(row.risk_score)
+  if (Number.isFinite(score) && score >= 70) return true
+  const daysLeft = Number(row.days_left)
+  return Number.isFinite(daysLeft) && daysLeft <= 0
+}
+
+/* Build the query string used to open alerts / inventory already filtered. */
+function lotFilterQuery(row, extra = {}) {
+  const params = new URLSearchParams()
+  if (row?.product_id != null) params.set('product_id', row.product_id)
+  if (row?.store_id != null) params.set('store_id', row.store_id)
+  if (row?.category_id != null) params.set('category_id', row.category_id)
+  Object.entries(extra).forEach(([key, value]) => {
+    if (value != null && value !== '') params.set(key, value)
+  })
+  return params.toString()
+}
+
 function RiskBadge({ level, score }) {
   const meta = RISK_META[level] ?? RISK_META.safe
   return (
@@ -402,6 +427,23 @@ export default function SpoilageReportPage() {
       message: `Đã tạo kế hoạch khuyến mãi ${discount}% cho lô ${batch}.`,
     })
   }
+
+  const handleInventoryCheck = () => {
+    if (!selected) return
+    const target = isRedRiskLot(selected) ? '/alerts' : '/inventory'
+    navigate(`${target}?${lotFilterQuery(selected)}`)
+  }
+
+  const handleTransfer = () => {
+    if (!selected) return
+    const params = new URLSearchParams()
+    if (selected.product_id != null) params.set('product_id', selected.product_id)
+    if (selected.store_id != null) params.set('store_id', selected.store_id)
+    params.set('mode', 'ai')
+    navigate(`/transfers?${params.toString()}`)
+  }
+
+  const selectedIsRed = isRedRiskLot(selected)
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -1032,22 +1074,24 @@ export default function SpoilageReportPage() {
               <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Thao tác xử lý
               </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className={`grid grid-cols-1 gap-2 ${selectedIsRed ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                 <button type="button" onClick={handlePromotion} className="btn-primary justify-center">
                   <Icon name="sparkles" className="h-4 w-4" />
                   Khuyến mãi
                 </button>
+                {selectedIsRed && (
+                  <button
+                    type="button"
+                    onClick={handleTransfer}
+                    className="btn-secondary justify-center"
+                  >
+                    <Icon name="transfer" className="h-4 w-4" />
+                    Điều chuyển
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => navigate('/transfers')}
-                  className="btn-secondary justify-center"
-                >
-                  <Icon name="transfer" className="h-4 w-4" />
-                  Điều chuyển
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/inventory')}
+                  onClick={handleInventoryCheck}
                   className="btn-secondary justify-center"
                 >
                   <Icon name="inventory" className="h-4 w-4" />

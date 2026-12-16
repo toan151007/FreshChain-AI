@@ -253,6 +253,18 @@ export default function AISuggestionsPanel({
                 ({productFilter.code})
               </span>
             )}
+            {productFilter.categoryName && (
+              <>
+                <span className="text-brand-400 dark:text-brand-500">-</span>
+                <span>{productFilter.categoryName}</span>
+              </>
+            )}
+            {productFilter.storeName && (
+              <>
+                <span className="text-brand-400 dark:text-brand-500">-</span>
+                <span>{productFilter.storeName}</span>
+              </>
+            )}
           </p>
           <button
             type="button"
@@ -295,14 +307,14 @@ export default function AISuggestionsPanel({
               {filterUnresolved
                 ? 'Không tìm thấy sản phẩm cần lọc'
                 : hasFilter
-                  ? 'Chưa có gợi ý tự động cho sản phẩm này'
+                  ? 'Sản phẩm này chưa có gợi ý tự động.'
                   : 'Chưa có cặp nào cần điều chuyển'}
             </p>
             <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
               {filterUnresolved
                 ? `Không có sản phẩm nào khớp với "${filterLabel}". Kiểm tra lại mã sản phẩm hoặc xóa bộ lọc.`
                 : hasFilter
-                  ? 'Sản phẩm này chưa có gợi ý tự động từ AI. Bạn có thể tạo yêu cầu điều chuyển thủ công.'
+                  ? 'Bạn có thể tạo yêu cầu điều chuyển thủ công.'
                   : `Với mức phục vụ ${targetDays} ngày, không có cửa hàng nào vừa dư vừa thiếu cùng một sản phẩm. Thử tăng mức phục vụ mục tiêu để thấy thêm gợi ý.`}
             </p>
           </div>
@@ -315,7 +327,7 @@ export default function AISuggestionsPanel({
                   className="btn-primary inline-flex items-center gap-1.5"
                 >
                   <Icon name="plus" className="h-4 w-4" />
-                  Tạo yêu cầu điều chuyển
+                  Tạo yêu cầu
                 </button>
               )}
               <button

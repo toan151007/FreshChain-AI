@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 import Field from '../components/common/Field.jsx'
 import Icon from '../components/common/Icon.jsx'
 import Modal from '../components/common/Modal.jsx'
+import QueryFilterBanner from '../components/common/QueryFilterBanner.jsx'
 import Toast from '../components/common/Toast.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
@@ -105,10 +106,17 @@ function toDateOnly(value) {
 
 export default function InventoryPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { hasPermission } = useAuth()
   /* Inventory is the one module staff may write to, so the gate is the
      permission flag rather than the role. */
   const canManage = hasPermission('can_manage_inventory')
+
+  /* Cross-page filters from the spoilage report / URL. */
+  const queryProductId = searchParams.get('product_id') ?? ''
+  const queryCategoryId = searchParams.get('category_id') ?? ''
+  const queryStoreId = searchParams.get('store_id') ?? ''
+
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -131,13 +139,24 @@ export default function InventoryPage() {
   const [toast, setToast] = useState(null)
 
   useEffect(() => {
+    setPage(1)
+  }, [queryProductId, queryCategoryId, queryStoreId])
+
+  useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
 
     api
       .get('/inventory', {
-        params: { page, page_size: PAGE_SIZE, fresh: true },
+        params: {
+          page,
+          page_size: PAGE_SIZE,
+          fresh: true,
+          product_id: queryProductId || undefined,
+          category_id: queryCategoryId || undefined,
+          store_id: queryStoreId || undefined,
+        },
       })
       .then((res) => {
         if (!cancelled) setData(res.data)
@@ -152,7 +171,7 @@ export default function InventoryPage() {
     return () => {
       cancelled = true
     }
-  }, [page, reloadKey])
+  }, [page, reloadKey, queryProductId, queryCategoryId, queryStoreId])
 
   /* The create form needs both lists; the product list is also used to know
      `min_stock` so a low-stock lot can offer the transfer shortcut to every
@@ -210,7 +229,19 @@ export default function InventoryPage() {
   }
 
   const openTransfer = (item) => {
-    navigate(`/transfers?product_id=${item.product_id}`)
+    const params = new URLSearchParams()
+    params.set('product_id', item.product_id)
+    if (item.store_id != null) params.set('store_id', item.store_id)
+    navigate(`/transfers?${params.toString()}`)
+  }
+
+  const clearQueryFilter = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('product_id')
+    next.delete('category_id')
+    next.delete('store_id')
+    setSearchParams(next, { replace: true })
+    setPage(1)
   }
 
   const goToPage = (next) => {
@@ -367,6 +398,13 @@ export default function InventoryPage() {
           </button>
         </div>
       </div>
+
+      <QueryFilterBanner
+        productId={queryProductId}
+        categoryId={queryCategoryId}
+        storeId={queryStoreId}
+        onClear={clearQueryFilter}
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="expiry-filter" className="sr-only">

@@ -92,6 +92,7 @@ def list_inventory(
     page_size: int = Query(20, ge=1, le=100),
     store_id: int | None = Query(None, gt=0),
     product_id: int | None = Query(None, gt=0),
+    category_id: int | None = Query(None, gt=0),
     expiry_date: date | None = Query(None, description="Exact expiry date"),
     expiry_before: date | None = Query(None, description="Expiry date on or before"),
     expiry_after: date | None = Query(None, description="Expiry date on or after"),
@@ -141,6 +142,7 @@ def list_inventory(
             {
                 "StoreId": store_id,
                 "ProductId": product_id,
+                "CategoryId": category_id,
                 "ExpiryDate": expiry_date,
                 "ExpiryBefore": upper,
                 "ExpiryAfter": lower,

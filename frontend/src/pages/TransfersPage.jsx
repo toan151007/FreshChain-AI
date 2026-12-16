@@ -179,15 +179,20 @@ export default function TransfersPage() {
   /* Approve/reject stay manager-only; ordinary actions need the transfer flag. */
   const canManage = hasPermission('can_manage_transfer')
 
-  /* `?product_id=...` comes from the inventory page: open the AI tab right
-     away and filter its suggestions to that one product. */
+  /* `?product_id=...&store_id=...&mode=ai` comes from the spoilage report or
+     the inventory page: open the AI tab right away and filter its suggestions
+     to that one product, showing the category and store in the banner. */
   const productParam = searchParams.get('product_id') ?? ''
+  const storeParam = searchParams.get('store_id') ?? ''
+  const modeParam = searchParams.get('mode') ?? ''
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
-  const [tab, setTab] = useState(() => (productParam ? 'ai' : 'list'))
+  const [tab, setTab] = useState(() =>
+    productParam || modeParam === 'ai' ? 'ai' : 'list',
+  )
 
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
   const [summary, setSummary] = useState({ counts: {}, total: 0 })
@@ -269,8 +274,8 @@ export default function TransfersPage() {
 
   /* A filter arriving after mount (same page, new query string) also opens AI. */
   useEffect(() => {
-    if (productParam) setTab('ai')
-  }, [productParam])
+    if (productParam || modeParam === 'ai') setTab('ai')
+  }, [productParam, modeParam])
 
   const counts = summary.counts || {}
   const openCount = (counts.pending || 0) + (counts.approved || 0) + (counts.in_transit || 0)
@@ -281,43 +286,63 @@ export default function TransfersPage() {
     return map
   }, [products])
 
-  /* The inventory page sends the numeric id, but a hand-written URL may use
-     the product code (`?product_id=SP0008`) - support both. */
+  const storeById = useMemo(() => {
+    const map = new Map()
+    stores.forEach((store) => map.set(store.store_id, store))
+    return map
+  }, [stores])
+
+  /* The inventory page / spoilage report send the numeric id, but a
+     hand-written URL may use the product code (`?product_id=SP0008`) - support
+     both, and enrich the filter with category + store labels for the banner. */
   const productFilter = useMemo(() => {
     if (!productParam) return null
     const text = productParam.trim()
+    const store = storeParam ? storeById.get(Number(storeParam)) : null
+    const storeName = storeParam
+      ? store?.store_name || `cửa hàng #${storeParam}`
+      : ''
+    const storeId = storeParam || null
+
+    const decorate = (found, fallbackLabel, fallbackCode) => ({
+      id: found?.product_id ?? null,
+      label: found?.product_name ?? fallbackLabel,
+      code: found?.product_code ?? fallbackCode,
+      categoryName: found?.category?.category_name ?? found?.category_name ?? '',
+      storeId,
+      storeName,
+    })
 
     if (/^\d+$/.test(text)) {
       const id = Number(text)
-      const found = productById.get(id)
-      return {
-        id,
-        label: found?.product_name ?? `sản phẩm #${id}`,
-        code: found?.product_code ?? text,
-      }
+      return decorate(productById.get(id), `sản phẩm #${id}`, text)
     }
 
     const wanted = text.toUpperCase()
     const found = products.find(
       (item) => String(item.product_code ?? '').toUpperCase() === wanted,
     )
-    return found
-      ? { id: found.product_id, label: found.product_name, code: found.product_code }
-      : { id: null, label: text, code: text }
-  }, [productParam, products, productById])
+    return decorate(found, text, text)
+  }, [productParam, storeParam, products, productById, storeById])
 
   const clearProductFilter = () => {
     const next = new URLSearchParams(searchParams)
     next.delete('product_id')
+    next.delete('store_id')
+    next.delete('mode')
     setSearchParams(next, { replace: true })
   }
 
   const selectedProduct = form.product_id ? productById.get(Number(form.product_id)) : null
 
   const openCreate = () => {
-    /* Coming from a filtered product: keep it in the form so the user only
-       has to choose the two stores. */
-    setForm({ ...EMPTY_FORM, product_id: productFilter?.id ? String(productFilter.id) : '' })
+    /* Coming from a filtered product: keep it in the form, start quantity at
+       1 and let the user pick the two stores. */
+    setForm({
+      ...EMPTY_FORM,
+      product_id: productFilter?.id ? String(productFilter.id) : '',
+      quantity: '1',
+    })
     setFormError('')
     setFormOpen(true)
   }
