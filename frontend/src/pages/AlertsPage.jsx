@@ -118,6 +118,8 @@ export default function AlertsPage() {
   const [page, setPage] = useState(1)
   const [alertType, setAlertType] = useState('')
   const [expiryDays, setExpiryDays] = useState('30')
+  /* Sort by days left: asc = nearest / most overdue first (default). */
+  const [sortDir, setSortDir] = useState('asc')
   const [storeId, setStoreId] = useState(() => queryStoreId)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -159,7 +161,7 @@ export default function AlertsPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [alertType, expiryDays, storeId, search, queryProductId, queryCategoryId])
+  }, [alertType, expiryDays, storeId, search, queryProductId, queryCategoryId, sortDir])
 
   useEffect(() => {
     let cancelled = false
@@ -172,6 +174,7 @@ export default function AlertsPage() {
           page_size: 20,
           expiry_status: alertType || undefined,
           days: alertType ? Number(expiryDays) : undefined,
+          sort_dir: sortDir,
           store_id: storeId || undefined,
           product_id: queryProductId || undefined,
           category_id: queryCategoryId || undefined,
@@ -190,7 +193,7 @@ export default function AlertsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, alertType, expiryDays, storeId, search, queryProductId, queryCategoryId, reloadKey])
+  }, [page, alertType, expiryDays, storeId, search, queryProductId, queryCategoryId, sortDir, reloadKey])
 
   const hasQueryFilter = Boolean(queryProductId || queryCategoryId || queryStoreId)
 
@@ -319,6 +322,36 @@ export default function AlertsPage() {
               ))}
             </select>
           )}
+
+          <button
+            type="button"
+            onClick={() => setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'))}
+            aria-label={
+              sortDir === 'asc'
+                ? 'Đang sắp xếp tăng dần theo số ngày còn lại. Bấm để giảm dần'
+                : 'Đang sắp xếp giảm dần theo số ngày còn lại. Bấm để tăng dần'
+            }
+            aria-pressed={sortDir === 'desc'}
+            className={[
+              'inline-flex h-[38px] items-center gap-0.5 rounded-lg border px-2.5 transition-colors',
+              'border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700',
+            ].join(' ')}
+          >
+            <Icon
+              name="arrowUp"
+              className={[
+                'h-4 w-4',
+                sortDir === 'asc' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-300 dark:text-slate-600',
+              ].join(' ')}
+            />
+            <Icon
+              name="arrowDown"
+              className={[
+                'h-4 w-4',
+                sortDir === 'desc' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-300 dark:text-slate-600',
+              ].join(' ')}
+            />
+          </button>
 
           <StoreFilter
             value={storeId}
