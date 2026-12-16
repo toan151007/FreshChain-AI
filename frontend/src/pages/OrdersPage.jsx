@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import Icon from '../components/common/Icon.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import Toast from '../components/common/Toast.jsx'
 import OrderFormModal from '../components/orders/OrderFormModal.jsx'
 import OrderImportModal from '../components/orders/OrderImportModal.jsx'
@@ -103,6 +104,7 @@ export default function OrdersPage() {
   const [page, setPage] = useState(1)
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [storeId, setStoreId] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -115,7 +117,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [type, status])
+  }, [type, status, storeId])
 
   useEffect(() => {
     let cancelled = false
@@ -126,6 +128,7 @@ export default function OrdersPage() {
         params: {
           page,
           page_size: PAGE_SIZE,
+          store_id: storeId || undefined,
           order_type: type || undefined,
           status: status || undefined,
         },
@@ -142,7 +145,7 @@ export default function OrdersPage() {
     return () => {
       cancelled = true
     }
-  }, [page, type, status, reloadKey])
+  }, [page, type, status, storeId, reloadKey])
 
   const openDetail = async (orderId) => {
     setDetailLoading(true)
@@ -169,6 +172,11 @@ export default function OrdersPage() {
   const applyCreatedOrder = (order) => {
     setType((current) => (current && current !== order.order_type ? '' : current))
     setStatus((current) => (current && current !== 'pending' ? '' : current))
+    /* A store filter would hide the order that was just saved at another
+       branch, so drop it in that case. */
+    setStoreId((current) =>
+      current && Number(current) !== Number(order.store_id) ? '' : current,
+    )
     setPage(1)
     setReloadKey((key) => key + 1)
     setToast({
@@ -222,6 +230,11 @@ export default function OrdersPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        <StoreFilter
+          id="order-store-filter"
+          value={storeId}
+          onChange={setStoreId}
+        />
         <select value={type} onChange={(e) => setType(e.target.value)} className="input w-auto min-w-[140px]">
           <option value="">Tất cả loại đơn</option>
           <option value="sale">Bán hàng</option>
@@ -253,11 +266,12 @@ export default function OrdersPage() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[880px] text-left text-sm">
+              <table className="w-full min-w-[980px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
                     <th className="px-4 py-3 font-semibold">Mã đơn</th>
                     <th className="px-4 py-3 font-semibold">Loại</th>
+                    <th className="px-4 py-3 font-semibold">Cửa hàng</th>
                     <th className="px-4 py-3 font-semibold">Ngày đặt</th>
                     <th className="px-4 py-3 font-semibold">Trạng thái</th>
                     <th className="px-4 py-3 text-right font-semibold">Số dòng</th>
@@ -267,10 +281,10 @@ export default function OrdersPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {loading ? (
-                    <TableSkeleton cols={7} />
+                    <TableSkeleton cols={8} />
                   ) : data.items.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-6 py-16 text-center">
+                      <td colSpan={8} className="px-6 py-16 text-center">
                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                           <Icon name="orders" className="h-6 w-6" />
                         </span>
@@ -285,6 +299,10 @@ export default function OrdersPage() {
                           <p className="text-xs text-slate-400 dark:text-slate-500">#{order.order_id}</p>
                         </td>
                         <td className="px-4 py-3.5"><span className={['badge', TYPE_MAP[order.order_type]?.cls || 'bg-slate-100 text-slate-600'].join(' ')}>{TYPE_MAP[order.order_type]?.label || order.order_type}</span></td>
+                        <td className="px-4 py-3.5">
+                          <p className="text-slate-600 dark:text-slate-300">{order.store?.store_name || `CH #${order.store_id}`}</p>
+                          <p className="font-mono text-xs text-slate-400 dark:text-slate-500">{order.store?.store_code || ''}</p>
+                        </td>
                         <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">{formatDate(order.order_date)}</td>
                         <td className="px-4 py-3.5"><span className={['badge', STATUS_MAP[order.status]?.cls || 'bg-slate-100 text-slate-600'].join(' ')}>{STATUS_MAP[order.status]?.label || order.status}</span></td>
                         <td className="px-4 py-3.5 text-right tabular-nums text-slate-600 dark:text-slate-300">{formatNumber(order.line_count || 0)}</td>

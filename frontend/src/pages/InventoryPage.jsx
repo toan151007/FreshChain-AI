@@ -6,6 +6,7 @@ import Field from '../components/common/Field.jsx'
 import Icon from '../components/common/Icon.jsx'
 import Modal from '../components/common/Modal.jsx'
 import QueryFilterBanner from '../components/common/QueryFilterBanner.jsx'
+import StoreFilter from '../components/common/StoreFilter.jsx'
 import Toast from '../components/common/Toast.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import api from '../services/api.js'
@@ -244,6 +245,16 @@ export default function InventoryPage() {
     setPage(1)
   }
 
+  /* The store dropdown writes `store_id` into the URL: the same parameter the
+     cross-page filter uses, so the banner, the "Xoa bo loc" button and the API
+     call all keep reading one source of truth. */
+  const setStoreFilter = (value) => {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set('store_id', value)
+    else next.delete('store_id')
+    setSearchParams(next, { replace: true })
+  }
+
   const goToPage = (next) => {
     if (next < 1 || next > data.pages || next === page) return
     setPage(next)
@@ -419,6 +430,11 @@ export default function InventoryPage() {
         >
           <option value="fresh">{FRESH_FILTER_LABEL}</option>
         </select>
+        <StoreFilter
+          id="inventory-store-filter"
+          value={queryStoreId}
+          onChange={setStoreFilter}
+        />
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Hàng sắp hết hạn (≤ 30 ngày) và đã hết hạn được theo dõi tại trang Cảnh báo.
         </p>

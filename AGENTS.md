@@ -471,6 +471,37 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - **Frontend**: `AISuggestionsPanel.jsx` thêm tone badge vàng `Cảnh báo vàng` (amber) cùng tone `Kho trung tâm` / `Cần nhập thêm`; đếm riêng "X cảnh báo vàng"; fallback `suggestionTags` dựng badge cho payload cache cũ; thẻ `import_required` hiển thị "Cần nhập thêm cho <cửa hàng>" và một khung thông tin thay cho 2 khung gửi/nhận. `TransfersPage.openCreateFromSuggestion` để trống cửa hàng gửi khi `import_required` (người dùng tự chọn) để form không bị 422 do trùng cửa hàng.
     - **Đo thật**: DB có **288 cảnh báo vàng medium** phủ **30 sản phẩm / 117 cặp (sản phẩm, cửa hàng)**; `GET /transfers/suggestions?limit=20&model_name=prophet` trả **134** gợi ý = 17 cặp dư → thiếu + **117 gợi ý cảnh báo vàng**, phủ đủ **30/30** sản phẩm cảnh báo vàng, không sản phẩm nào bị sót. Gọi `min_qty=1000000` để ép fallback → **100** `central_warehouse` + **17** `import_required`, tags/reason tiếng Việt đúng. Trình duyệt: tab AI hiện 134 gợi ý + badge `Cảnh báo vàng` màu amber; bấm "Tạo yêu cầu" trên thẻ vàng điền đủ kho gửi/nhận, sản phẩm, số lượng 551, ưu tiên `high`, lý do bắt đầu `[Gợi ý AI · Cảnh báo]`. `npm run lint` 0 error, `npm run build` PASS (999,06 kB).
 
+29. **Lọc theo Cửa hàng cho Kho hàng + Đơn hàng (16/12/2026):** hai trang vận hành còn lại
+    được gắn `StoreFilter` dùng chung, hoàn tất bộ lọc cửa hàng cho mọi trang có danh sách.
+    - **Không cần sửa CSDL, không cần migration.** `sp_Inventory_List` đã có `@StoreId` từ
+      `023`, `sp_Orders_List` có `@StoreId` ngay trong `HUONG-DAN-CHAY-SSMS.md`; router
+      `inventory_router.py` và `order_router.py` cũng đã khai báo `store_id: int | None =
+      Query(None, gt=0)` và truyền xuống procedure. Chỉ thiếu giao diện.
+    - **`InventoryPage`**: `StoreFilter` (`id="inventory-store-filter"`) đặt cùng hàng với
+      dropdown hiển thị "Tất cả lô còn hạn > 30 ngày". Chọn cửa hàng **ghi `store_id` vào
+      URL** (`setSearchParams(..., { replace: true })`) thay vì state riêng, nên dropdown,
+      banner "Đang lọc theo", nút "Xóa bộ lọc", `page` và request `/inventory?fresh=true`
+      cùng đọc một nguồn. Nhờ vậy lọc chéo từ Báo cáo hao hụt vào Kho hàng cũng hiện đúng
+      cửa hàng trên dropdown.
+    - **`OrdersPage`**: `StoreFilter` (`id="order-store-filter"`) đặt **trước** 2 dropdown
+      loại đơn / trạng thái; `storeId` là state của trang, gửi thành
+      `store_id` trong `GET /orders`. `storeId` nằm trong mảng phụ thuộc effect nên
+      `setPage(1)` tự chạy khi đổi cửa hàng (đang ở trang 90 mà không reset sẽ ra bảng rỗng).
+    - **Bảng Đơn hàng thêm cột "Cửa hàng"** (tên + mã, lấy từ `order.store` mà
+      `sp_Orders_List` đã JOIN sẵn — `OrderRead` vốn có `store: StoreBrief | None`): lọc theo
+      cửa hàng mà không thấy đơn thuộc chi nhánh nào thì rất khó đối chiếu. Bảng còn 8 cột,
+      `min-w-[980px]`, skeleton/`colSpan` = 8.
+    - **Tạo đơn/ nhập Excel khi đang lọc cửa hàng khác:** `applyCreatedOrder` xoá `storeId`
+      nếu chi nhánh của đơn mới khác bộ lọc, để đơn vừa lưu không bị ẩn.
+    - **Đo thật qua API:** `/inventory?fresh=true` **452** lô → `store_id=1` **38** lô (100%
+      `store_id=1`); `/orders` **17.852** đơn → `store_id=1` **1.786**, `store_id=2`
+      **1.785**, mọi dòng đúng một cửa hàng; `store_id=abc` và `store_id=0` trả **422**.
+      Trình duyệt: Kho hàng 11 lựa chọn, chọn Q.3 → "38 lô hàng" + banner + "Xóa bộ lọc"
+      trả về 452; Đơn hàng chọn Q.3 → "1.786 đơn hàng", đang ở trang 2 đổi cửa hàng tự về
+      trang 1, cột Cửa hàng hiện "Cua hang tien loi Binh Thanh / CH02"; console 0 error.
+      `npm run lint` 0 error (warning `set-state-in-effect` có sẵn), `npm run build` PASS
+      (999,73 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -1497,6 +1528,16 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       ý = 17 + 117, phủ 30/30 sản phẩm cảnh báo vàng; ép `min_qty=1000000` → 100
       `central_warehouse` + 17 `import_required`; trình duyệt hiện badge amber + prefill
       form đúng; lint 0 error, build PASS (999,06 kB).
+- [x] **LỌC THEO CỬA HÀNG CHO KHO HÀNG + ĐƠN HÀNG (16/12/2026)**: gắn `StoreFilter` dùng
+      chung vào `InventoryPage` (`id="inventory-store-filter"`, ghi `store_id` vào URL nên
+      thống nhất với banner "Đang lọc theo" và nút "Xóa bộ lọc") và `OrdersPage`
+      (`id="order-store-filter"`, state riêng, `setPage(1)` khi đổi). Bảng Đơn hàng thêm cột
+      **Cửa hàng** (tên + mã từ `order.store`, 8 cột, `min-w-[980px]`); tạo đơn ở chi nhánh
+      khác bộ lọc thì tự xoá bộ lọc. Backend + CSDL **không đổi** vì `/inventory` và
+      `/orders` đã nhận `store_id` và 2 procedure đã có `@StoreId`. Đo thật: kho 452 → 38 lô
+      (CH01); đơn 17.852 → 1.786 (CH01) / 1.785 (CH02); `store_id=abc`/`0` → 422. Trình
+      duyệt: 11 lựa chọn, đổi cửa hàng tự về trang 1, console 0 error; lint 0 error,
+      build PASS (999,73 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
