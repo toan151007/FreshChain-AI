@@ -19,6 +19,7 @@ const PAGE_TITLES = {
   '/stores': 'Cửa hàng',
   '/transfers': 'Điều chuyển hàng',
   '/users': 'Quản lý người dùng',
+  '/profile': 'Hồ sơ cá nhân',
 }
 
 export default function Header({ onOpenMenu, onLogout }) {

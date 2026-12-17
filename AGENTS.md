@@ -612,6 +612,33 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       console 0 error. Đã dọn file/khôi phục `avatar_url` gốc. `npm run lint` 0 error (chỉ còn
       warning cũ), `npm run build` PASS (1.008,79 kB).
 
+33. **Hồ sơ cá nhân cho Manager/Staff (17/12/2026):** trang mới `/profile`
+    (`frontend/src/pages/ProfilePage.jsx`) chỉ đọc, dành cho tài khoản không phải chủ sở hữu.
+    - **Route + chặn `/users`:** `OwnerRoute.jsx` (bọc route `/users` trong `App.jsx`) kiểm
+      `isOwner`; manager/staff gõ `/users` bị `Navigate` về `/profile`. Backend `/users` vốn
+      đã owner-only (403) nên không cần sửa router. `/profile` dùng chung cho mọi vai trò đã
+      đăng nhập (owner cũng xem được nhưng vẫn vào `/users` quản lý như cũ).
+    - **Dữ liệu:** gọi lại `GET /api/v1/auth/me` khi mount rồi `updateUser(response.data)` để
+      quyền vừa được owner thay đổi có hiệu lực ngay; `/auth/me` đã trả đủ `full_name`,
+      `username`, `email`, `role`, `is_active`, `avatar_url`, `created_at` và 7 cờ
+      `can_*` — **không thêm API mới, không đổi backend/schema**.
+    - **Giao diện:** card trái gồm avatar lớn (`resolveAvatar`), họ tên, `@username`, badge vai
+      trò + trạng thái, nút **"Đổi ảnh đại diện"** (mở `AvatarUploadModal`, cập nhật Header qua
+      `updateUser`, Toast xanh) và nút **"Đăng xuất"**; card phải là thông tin cá nhân (họ tên,
+      username, email, vai trò, trạng thái, ngày tạo); khối "Quyền hạn của tôi" liệt kê 7 quyền
+      dạng badge **Được phép / Không có** kèm `x/7 quyền` — **không có công tắc, checkbox hay
+      nút sửa nào**, không gọi `/users`.
+    - **Sidebar:** thêm nhóm "Tài khoản" → **"Hồ sơ cá nhân"** (`icon: 'user'`) cho mọi vai trò;
+      nhóm "Hệ thống" → "Người dùng" vẫn `ownerOnly: true` (chỉ owner thấy). `Header.jsx` thêm
+      tiêu đề `/profile` = "Hồ sơ cá nhân".
+    - **Kiểm chứng:** `/auth/me` cho cả 3 vai trò trả đủ 16 trường; `/users` trả 403 với
+      manager/staff. Trình duyệt: staff → `/profile` hiện đúng tên/username/email/vai trò/ngày
+      tạo + 4/7 quyền, không có menu "Người dùng", không có switch, mở modal đổi ảnh OK, bấm
+      Đăng xuất về `/login`; gõ thẳng `/users` bị chuyển về `/profile`; manager → 5/7 quyền,
+      không thấy "Người dùng", `/users` chuyển về `/profile`; owner → vẫn thấy "Người dùng" và
+      `/users` đầy đủ bảng + nút "Thêm tài khoản mới" + 2 tab. Console 0 error, `npm run lint`
+      0 error (chỉ còn warning cũ), `npm run build` PASS (1.016,78 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -1676,6 +1703,13 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       Header bấm avatar để mở, `AuthContext.updateUser` cập nhật ngay không F5, Toast xanh.
       Test API 16/16 PASS (400/403/404/413/401 đủ nhánh), trình duyệt xác nhận preview + đổi ảnh
       trên Header + console 0 error; đã dọn dữ liệu test; lint 0 error, build PASS (1.008,79 kB).
+- [x] **HỒ SƠ CÁ NHÂN CHO MANAGER/STAFF (17/12/2026)**: trang `/profile` (`ProfilePage.jsx`)
+      dạng card chỉ đọc — avatar lớn + họ tên/username/email/vai trò/trạng thái/ngày tạo, 7 quyền
+      dạng badge Được phép/Không có (`x/7 quyền`, không công tắc), nút "Đổi ảnh đại diện"
+      (AvatarUploadModal) + "Đăng xuất". `OwnerRoute.jsx` chặn `/users` với manager/staff (chuyển
+      về `/profile`); owner vẫn dùng `/users` đầy đủ. Sidebar thêm "Hồ sơ cá nhân", giữ "Người
+      dùng" owner-only. Không thêm API/sửa backend (`/auth/me` đã đủ trường). Kiểm chứng trình
+      duyệt cả 3 vai trò + console 0 error; lint 0 error, build PASS (1.016,78 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

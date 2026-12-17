@@ -43,6 +43,10 @@ const NAV_GROUPS = [
     ],
   },
   {
+    title: 'Tài khoản',
+    items: [{ to: '/profile', label: 'Hồ sơ cá nhân', icon: 'user' }],
+  },
+  {
     title: 'Hệ thống',
     ownerOnly: true,
     items: [{ to: '/users', label: 'Người dùng', icon: 'users' }],
