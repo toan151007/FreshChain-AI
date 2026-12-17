@@ -551,6 +551,34 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       (đơn 17.852, tồn kho & cảnh báo trở lại như trước). `npm run lint` 0 error (warning
       `set-state-in-effect` có sẵn), `npm run build` PASS (978,41 kB).
 
+31. **Sửa logic nút thao tác trong Drawer "Xử lý" cho lô hết hạn (17/12/2026):** thay thế
+    cách xếp nút cũ dựa trên `isRedRiskLot` (mục 27) bằng phân loại theo số ngày còn lại.
+    - **Helper mới trong `SpoilageReportPage.jsx`:** `lotDaysLeft(row)` đọc `days_left` (nếu
+      thiếu thì tự tính từ `expiry_date` theo mốc nửa đêm giờ địa phương, trả `null` nếu
+      không có cả hai); `isExpiredLot(row)` = `days_left <= 0` (đã quá hạn **hoặc** hết hạn
+      hôm nay).
+    - **Lô đã hết hạn (`days_left <= 0`):** **ẩn hoàn toàn** nút "Khuyến mãi" và "Điều
+      chuyển" (kể cả với lô `risk_level = high/warning`), **chỉ còn nút "Kiểm kê"**, kèm ô
+      cảnh báo đỏ: *"Lô đã hết hạn, không thể khuyến mãi hoặc điều chuyển. Vui lòng kiểm kê
+      và tiêu hủy."* Dòng gợi ý cuối đổi thành "Kiểm kê và tiêu hủy." `handlePromotion` có
+      thêm chốt `if (!selected || isExpiredLot(selected)) return` để không tạo khuyến mãi
+      qua đường khác.
+    - **Lô sắp hết hạn (`0 < days_left <= 30`):** đủ 3 nút **Khuyến mãi · Điều chuyển ·
+      Kiểm kê** (lưới `sm:grid-cols-3`). **Lô còn hạn dài (`days_left > 30`):** chỉ **Điều
+      chuyển · Kiểm kê** (ẩn Khuyến mãi, lưới `sm:grid-cols-2`). Lưu ý báo cáo hiện chỉ có
+      khung Hôm nay / 7 / 30 ngày (`sp_Reports_SpoilageRisk` lọc `days_left <= @Days`) nên
+      giao diện thực tế chưa xuất hiện lô > 30 ngày — nhánh này giữ sẵn cho tương lai.
+    - **Nút "Kiểm kê" giữ nguyên logic cũ:** lô đỏ (high/warning, điểm ≥ 70 hoặc hết hạn)
+      → `/alerts?product_id=&store_id=&category_id=`, lô xanh → `/inventory?...` (không đổi
+      `isRedRiskLot`).
+    - **Kiểm chứng trên trình duyệt:** lô *Que doi* (`BATCH-2026-000149`, hết hạn 30 ngày)
+      và lô hết hạn 5 ngày chỉ hiện đúng 1 nút **Kiểm kê** + ô cảnh báo, không còn chữ nút
+      Khuyến mãi/Điều chuyển; lô *Sua tam the tre em* (`BATCH-2026-001031`, còn 2 ngày) hiện
+      đủ 3 nút, Khuyến mãi báo giảm 50%, Kiểm kê mở `/alerts?product_id=44&store_id=7&category_id=7`;
+      Kiểm kê lô hết hạn mở `/alerts?product_id=46&store_id=9&category_id=7`; console 0 error.
+      `npm run lint` 0 error (chỉ còn warning `set-state-in-effect` có sẵn), `npm run build`
+      PASS (979,32 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -1600,6 +1628,13 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       import giữ nguyên 7, `completed→pending` 409, đơn lạ 404 / status lạ 422 / thiếu token
       401; trình duyệt xác nhận Toast xanh + modal đóng + badge đổi + nút disabled (đơn hoàn
       thành +6/+3 vào kho); đã dọn dữ liệu test; lint 0 error, build PASS (978,41 kB).
+- [x] **SỬA NÚT THAO TÁC DRAWER LÔ HẾT HẠN (17/12/2026)**: `SpoilageReportPage.jsx` thêm
+      `lotDaysLeft` + `isExpiredLot`; lô hết hạn (`days_left <= 0`, kể cả hết hạn hôm nay)
+      ẩn hẳn Khuyến mãi & Điều chuyển, chỉ còn **Kiểm kê** + cảnh báo *"Lô đã hết hạn, không
+      thể khuyến mãi hoặc điều chuyển. Vui lòng kiểm kê và tiêu hủy."*; lô `0 < days_left <= 30`
+      đủ 3 nút; lô `> 30` chỉ Điều chuyển + Kiểm kê; Kiểm kê vẫn đi `/alerts` hoặc `/inventory`
+      theo `isRedRiskLot`. Trình duyệt: *Que doi* hết hạn 30 ngày chỉ còn 1 nút Kiểm kê +
+      cảnh báo, lô còn 2 ngày đủ 3 nút, console 0 error; lint 0 error, build PASS (979,32 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

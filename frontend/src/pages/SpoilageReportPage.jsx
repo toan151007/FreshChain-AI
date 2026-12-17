@@ -116,6 +116,33 @@ function daysLeftLabel(days) {
   return `Còn ${days} ngày`
 }
 
+/* Resolve days left from the API value, falling back to expiry_date at local
+   midnight when days_left is missing. Returns null when neither is usable. */
+function lotDaysLeft(row) {
+  if (!row) return null
+  const raw = row.days_left
+  if (raw !== null && raw !== undefined && raw !== '') {
+    const days = Number(raw)
+    if (Number.isFinite(days)) return days
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(row.expiry_date || ''))
+  if (match) {
+    const expiry = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return Math.round((expiry.getTime() - today.getTime()) / 86400000)
+  }
+  return null
+}
+
+/* A lot is expired when days_left < 0 (already past expiry) or 0 (expires
+   today). Expired lots cannot be promoted or transferred, only checked and
+   destroyed. */
+function isExpiredLot(row) {
+  const daysLeft = lotDaysLeft(row)
+  return daysLeft !== null && daysLeft <= 0
+}
+
 /* A lot is treated as "red" (needs urgent handling) when the stored risk is
    high/warning (score >= 40), the score is >= 70, or it is already expired.
    Safe lots (< 40) are green: they use the inventory screen, red lots go to
@@ -413,7 +440,7 @@ export default function SpoilageReportPage() {
   }
 
   const handlePromotion = () => {
-    if (!selected) return
+    if (!selected || isExpiredLot(selected)) return
     const discount =
       selected.days_left <= 2 ? 50 : selected.days_left <= 7 ? 30 : 15
     const batch = selected.batch_code || `#${selected.inventory_id}`
@@ -443,7 +470,15 @@ export default function SpoilageReportPage() {
     navigate(`/transfers?${params.toString()}`)
   }
 
-  const selectedIsRed = isRedRiskLot(selected)
+  const selectedDaysLeft = lotDaysLeft(selected)
+  const selectedExpired = isExpiredLot(selected)
+  /* Expired: only inventory check. Expiring soon (0 < days_left <= 30): all
+     three actions. Long-dated (> 30 days): transfer + inventory check, no
+     promotion needed. */
+  const showPromotion =
+    !selectedExpired && (selectedDaysLeft === null || selectedDaysLeft <= 30)
+  const showTransfer = !selectedExpired
+  const actionCount = 1 + (showPromotion ? 1 : 0) + (showTransfer ? 1 : 0)
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -1071,15 +1106,34 @@ export default function SpoilageReportPage() {
             </div>
 
             <div className="sticky bottom-0 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+              {selectedExpired && (
+                <div className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+                  <Icon name="warning" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    Lô đã hết hạn, không thể khuyến mãi hoặc điều chuyển. Vui lòng kiểm kê
+                    và tiêu hủy.
+                  </span>
+                </div>
+              )}
               <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 Thao tác xử lý
               </p>
-              <div className={`grid grid-cols-1 gap-2 ${selectedIsRed ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-                <button type="button" onClick={handlePromotion} className="btn-primary justify-center">
-                  <Icon name="sparkles" className="h-4 w-4" />
-                  Khuyến mãi
-                </button>
-                {selectedIsRed && (
+              <div
+                className={`grid grid-cols-1 gap-2 ${
+                  actionCount === 3
+                    ? 'sm:grid-cols-3'
+                    : actionCount === 2
+                      ? 'sm:grid-cols-2'
+                      : ''
+                }`}
+              >
+                {showPromotion && (
+                  <button type="button" onClick={handlePromotion} className="btn-primary justify-center">
+                    <Icon name="sparkles" className="h-4 w-4" />
+                    Khuyến mãi
+                  </button>
+                )}
+                {showTransfer && (
                   <button
                     type="button"
                     onClick={handleTransfer}
@@ -1100,7 +1154,9 @@ export default function SpoilageReportPage() {
               </div>
               <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
                 Gợi ý xử lý của hệ thống:{' '}
-                {(ACTION_META[selected.recommended_action] ?? ACTION_META.promotion).label}.
+                {selectedExpired
+                  ? 'Kiểm kê và tiêu hủy'
+                  : (ACTION_META[selected.recommended_action] ?? ACTION_META.promotion).label}.
               </p>
             </div>
           </aside>
