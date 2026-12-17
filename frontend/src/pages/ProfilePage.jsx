@@ -122,7 +122,8 @@ export default function ProfilePage() {
   const roleMeta = ROLE_META[user.role] ?? { label: user.role, badge: ROLE_META.staff.badge }
   const avatarSrc = resolveAvatar(user.avatar_url)
   const displayName = user.full_name || user.username || ''
-  const grantedCount = PERMISSIONS.filter((permission) => Boolean(user[permission.key])).length
+  const grantedPermissions = PERMISSIONS.filter((permission) => Boolean(user[permission.key]))
+  const grantedCount = grantedPermissions.length
 
   const handleAvatarUpdated = (updated) => {
     updateUser({ avatar_url: updated?.avatar_url ?? null })
@@ -236,7 +237,7 @@ export default function ProfilePage() {
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Quyền hạn của tôi</h2>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Danh sách quyền chỉ đọc. Quyền hạn được phân theo vai trò và do chủ sở hữu quản lý.
+              Các quyền tài khoản của bạn đang được cấp. Quyền hạn được phân theo vai trò và do chủ sở hữu quản lý.
             </p>
           </div>
           <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
@@ -244,43 +245,32 @@ export default function ProfilePage() {
           </span>
         </div>
 
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {PERMISSIONS.map((permission) => {
-            const granted = Boolean(user[permission.key])
-            return (
+        {grantedPermissions.length === 0 ? (
+          <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-5 dark:border-slate-700 dark:bg-slate-800/30">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
+              <Icon name="warning" className="h-5 w-5" />
+            </span>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Tài khoản của bạn hiện chưa được cấp quyền nào. Vui lòng liên hệ Quản trị viên.
+            </p>
+          </div>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {grantedPermissions.map((permission) => (
               <li
                 key={permission.key}
-                className={[
-                  'flex items-start gap-3 rounded-xl border px-3.5 py-3',
-                  granted
-                    ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-emerald-950/20'
-                    : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/30',
-                ].join(' ')}
+                className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/20"
               >
-                <span
-                  className={[
-                    'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                    granted
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
-                      : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
-                  ].join(' ')}
-                >
-                  <Icon name={granted ? 'check' : 'close'} className="h-4 w-4" />
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                  <Icon name="check" className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {permission.label}
                     </p>
-                    <span
-                      className={[
-                        'rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                        granted
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
-                      ].join(' ')}
-                    >
-                      {granted ? 'Được phép' : 'Không có'}
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Được phép
                     </span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -288,9 +278,9 @@ export default function ProfilePage() {
                   </p>
                 </div>
               </li>
-            )
-          })}
-        </ul>
+            ))}
+          </ul>
+        )}
       </section>
 
       <AvatarUploadModal

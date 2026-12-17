@@ -626,8 +626,10 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       trò + trạng thái, nút **"Đổi ảnh đại diện"** (mở `AvatarUploadModal`, cập nhật Header qua
       `updateUser`, Toast xanh) và nút **"Đăng xuất"**; card phải là thông tin cá nhân (họ tên,
       username, email, vai trò, trạng thái, ngày tạo); khối "Quyền hạn của tôi" liệt kê 7 quyền
-      dạng badge **Được phép / Không có** kèm `x/7 quyền` — **không có công tắc, checkbox hay
-      nút sửa nào**, không gọi `/users`.
+      **chỉ các quyền đang bật** (màu xanh, badge "Được phép") kèm `x/7 quyền`; quyền tắt bị
+      ẩn hoàn toàn (17/12/2026). Nếu cả 7 quyền đều tắt → hiện thông báo *"Tài khoản của bạn
+      hiện chưa được cấp quyền nào. Vui lòng liên hệ Quản trị viên."*. **Không có công tắc,
+      checkbox hay nút sửa nào**, không gọi `/users`.
     - **Sidebar:** thêm nhóm "Tài khoản" → **"Hồ sơ cá nhân"** (`icon: 'user'`) cho mọi vai trò;
       nhóm "Hệ thống" → "Người dùng" vẫn `ownerOnly: true` (chỉ owner thấy). `Header.jsx` thêm
       tiêu đề `/profile` = "Hồ sơ cá nhân".
@@ -638,6 +640,11 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       không thấy "Người dùng", `/users` chuyển về `/profile`; owner → vẫn thấy "Người dùng" và
       `/users` đầy đủ bảng + nút "Thêm tài khoản mới" + 2 tab. Console 0 error, `npm run lint`
       0 error (chỉ còn warning cũ), `npm run build` PASS (1.016,78 kB).
+    - **Ẩn quyền không có (17/12/2026):** `ProfilePage.jsx` lọc `PERMISSIONS` theo cờ `true`,
+      chỉ render quyền được cấp (xanh); badge `x/7 quyền` giữ nguyên (owner 7 mục, manager 5
+      mục, không còn chữ "Không có"); khi `grantedPermissions.length === 0` hiện khung cảnh
+      báo. Kiểm chứng trình duyệt owner 7/7 + manager 5/7, console 0 error; lint 0 error,
+      build PASS (1.017,13 kB).
 
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
@@ -1709,7 +1716,9 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       (AvatarUploadModal) + "Đăng xuất". `OwnerRoute.jsx` chặn `/users` với manager/staff (chuyển
       về `/profile`); owner vẫn dùng `/users` đầy đủ. Sidebar thêm "Hồ sơ cá nhân", giữ "Người
       dùng" owner-only. Không thêm API/sửa backend (`/auth/me` đã đủ trường). Kiểm chứng trình
-      duyệt cả 3 vai trò + console 0 error; lint 0 error, build PASS (1.016,78 kB).
+      duyệt cả 3 vai trò + console 0 error; lint 0 error, build PASS (1.016,78 kB). Cập nhật
+      17/12/2026: chỉ render quyền đang bật (màu xanh), ẩn quyền tắt, giữ badge `x/7 quyền`,
+      có thông báo khi không có quyền nào.
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
