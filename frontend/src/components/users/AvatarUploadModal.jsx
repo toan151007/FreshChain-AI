@@ -137,7 +137,7 @@ export default function AvatarUploadModal({ open, onClose, user, onUpdated }) {
     <Modal
       open={open}
       onClose={onClose}
-      size="sm"
+      size="avatar"
       title="Đổi ảnh đại diện"
       description="Chọn ảnh vuông để hiển thị đẹp nhất. Ảnh được cập nhật ngay trên thanh tiêu đề sau khi lưu."
       footer={

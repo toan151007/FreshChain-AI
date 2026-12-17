@@ -645,6 +645,17 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       mục, không còn chữ "Không có"); khi `grantedPermissions.length === 0` hiện khung cảnh
       báo. Kiểm chứng trình duyệt owner 7/7 + manager 5/7, console 0 error; lint 0 error,
       build PASS (1.017,13 kB).
+    - **Sửa modal đổi avatar bị lệch lên trên (17/12/2026):** nguyên nhân là `Modal` dùng
+      `position: fixed` nằm trong `Header` có `backdrop-filter` — header trở thành containing
+      block nên overlay bị neo theo header thay vì viewport. `Modal.jsx` giờ render qua
+      `createPortal(..., document.body)`; overlay `fixed inset-0 z-50 flex items-center
+      justify-center overflow-y-auto p-4`; modal box `max-h-[calc(100vh-32px)] w-full
+      overflow-y-auto rounded-xl`; header/body/footer `shrink-0` để cả hộp cuộn bên trong khi
+      nội dung dài. `AvatarUploadModal` dùng `size="avatar"` (`max-w-[480px]` = `max-width:
+      480px`). Không đổi logic upload. Kiểm chứng bằng iframe viewport 1366×768 và 1920×1080:
+      modal rộng 480 px, căn giữa dọc, tiêu đề + vùng kéo thả + 2 nút Hủy/Lưu đều hiển thị đủ;
+      stress nội dung cao 1600 px → hộp chặn ở `100vh-32px`, top 16 px, cuộn trong hộp, vẫn
+      căn giữa; Escape đóng modal; console 0 error.
 
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
@@ -1719,6 +1730,13 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       duyệt cả 3 vai trò + console 0 error; lint 0 error, build PASS (1.016,78 kB). Cập nhật
       17/12/2026: chỉ render quyền đang bật (màu xanh), ẩn quyền tắt, giữ badge `x/7 quyền`,
       có thông báo khi không có quyền nào.
+- [x] **SỬA MODAL ĐỔI ẢNH ĐẠI DIỆN BỊ LỆCH LÊN TRÊN (17/12/2026)**: `Modal.jsx` render qua
+      `createPortal` vào `document.body` (thoát containing block của Header có `backdrop-filter`),
+      overlay `fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4`, modal
+      `max-h-[calc(100vh-32px)] overflow-y-auto rounded-xl`; `AvatarUploadModal` dùng
+      `size="avatar"` (`max-w-[480px]`). Logic upload không đổi. Kiểm chứng 1366×768 và
+      1920×1080 (iframe) + stress nội dung 1600 px: căn giữa, tiêu đề/vùng kéo thả/2 nút hiển
+      thị đủ, cuộn trong hộp, Escape đóng, console 0 error; lint 0 error, build PASS.
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
