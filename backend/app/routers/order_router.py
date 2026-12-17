@@ -873,7 +873,10 @@ def update_order(
     ],
 )
 def update_order_status(
-    order_id: int, payload: OrderStatusUpdate, db: DbSession = Depends(get_db)
+    order_id: int,
+    payload: OrderStatusUpdate,
+    db: DbSession = Depends(get_db),
+    current: dict = Depends(get_current_user),
 ) -> dict:
     """
     Move an order through its lifecycle.
@@ -881,23 +884,40 @@ def update_order_status(
     Setting the status an order already has is accepted and does nothing.
     A transition outside `ALLOWED_TRANSITIONS` returns 409 before the
     procedure is called, so the client gets a message naming the states.
+
+    Completing a `purchase` order also receives its lines into `inventory`
+    (migration 028). Orders imported from a spreadsheet already received
+    their stock at creation, so the procedure skips them instead of adding
+    the quantities twice.
     """
     try:
-        current = _get_row_or_404(db, order_id)
-        allowed = ALLOWED_TRANSITIONS[current["status"]]
+        existing = _get_row_or_404(db, order_id)
+        allowed = ALLOWED_TRANSITIONS[existing["status"]]
         if payload.status not in allowed:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
-                    f"Cannot move an order from {current['status']} to "
-                    f"{payload.status}. Allowed from {current['status']}: "
+                    f"Cannot move an order from {existing['status']} to "
+                    f"{payload.status}. Allowed from {existing['status']}: "
                     f"{sorted(allowed)}"
                 ),
             )
         row = db.one(
             "sp_Orders_UpdateStatus",
-            {"OrderId": order_id, "Status": payload.status},
+            {
+                "OrderId": order_id,
+                "Status": payload.status,
+                "UserId": current["user_id"],
+            },
         )
+        # A just-received purchase lot expires in 30 days, so it belongs on the
+        # Alerts page. Best-effort: the stock movement is already committed and
+        # must not be rolled back by a failed alert sync.
+        if payload.status == "completed" and existing["order_type"] == "purchase":
+            try:
+                db.call("sp_Alerts_SyncExpiry", {"WarningDays": 30})
+            except PyodbcError:
+                pass
         return _to_read(row)
     except HTTPException:
         raise

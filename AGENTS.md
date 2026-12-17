@@ -502,6 +502,55 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       `npm run lint` 0 error (warning `set-state-in-effect` có sẵn), `npm run build` PASS
       (999,73 kB).
 
+30. **Cập nhật trạng thái đơn hàng ngay trong modal Chi tiết (17/12/2026):** `OrdersPage` đã
+    có `PUT /orders/{id}/status` từ trước; phần mới là nút thao tác trong modal và quy tắc
+    cộng tồn kho khi hoàn thành đơn nhập hàng.
+    - **Modal `DetailModal` nằm ngay trong `OrdersPage.jsx`** (không có file
+      `OrderDetailModal.jsx` riêng):
+      - `pending` + có `can_manage_order`: nút **"Hủy đơn"** (đỏ) và **"Xác nhận hoàn thành"**
+        (xanh lá) + dòng gợi ý (đơn nhập hàng: cộng tồn kho; đơn bán hàng: chốt đơn).
+      - `completed`: chỉ còn nút **"Đã hoàn thành"** (disabled).
+      - `cancelled`: chỉ còn nút **"Đã hủy"** (disabled).
+      - `pending` nhưng thiếu quyền: dòng "Bạn không có quyền đổi trạng thái đơn hàng."
+    - **Luồng gọi API:** `changeStatus(order, next)` → `PUT /api/v1/orders/{id}/status` body
+      `{status}`; thành công → đóng modal, `reloadKey + 1` tải lại danh sách, Toast xanh
+      ("Đã hoàn thành đơn hàng …" / "Đã hủy đơn hàng …"); lỗi → Toast đỏ, modal giữ nguyên để
+      thử lại. `statusBusy` khoá cả 2 nút trong lúc chờ.
+    - **Backend (`order_router.py`):** `update_order_status` nhận thêm `current` từ
+      `get_current_user`, truyền `UserId` xuống `sp_Orders_UpdateStatus` (trước đây để NULL), và
+      sau khi đơn `purchase` chuyển `completed` gọi `sp_Alerts_SyncExpiry @WarningDays=30`
+      best-effort (lô mới hạn 30 ngày phải lên trang Cảnh báo; lỗi sync không làm hỏng việc đổi
+      trạng thái).
+    - **CSDL — migration `028-order-complete-purchase.sql`** chỉ `CREATE OR ALTER`
+      **`sp_Orders_UpdateStatus`** (thêm tham số `@UserId INT = NULL` ở cuối; không đổi bảng/
+      view/index): khi `@Status = 'completed'` và `order_type = 'purchase'` và đơn **chưa có
+      giao dịch nhập nào** (`NOT EXISTS` trong `inventory_transactions` theo
+      `reference_id=@OrderId AND transaction_type='import'`), gộp từng dòng `order_items` vào
+      `inventory` (MERGE theo `store_id, product_id, expiry_date`, hạn mặc định **hôm nay +
+      30 ngày** vì `order_items` không lưu hạn sử dụng) và ghi `inventory_transactions` với
+      `reference_type='order'`, `transaction_type='import'`, `reference_id=order_id`,
+      `user_id=@UserId`. Tất cả trong **một transaction** của procedure (không gọi procedure ghi
+      khác bên trong).
+    - **Chống cộng tồn kho 2 lần:** đơn nhập từ Excel/CSV đã cộng tồn kho lúc tạo
+      (`reference_type='import_excel'`); điều kiện `NOT EXISTS` ở trên bỏ qua chúng nên hoàn
+      thành đơn import không cộng thêm. Gọi `completed` lần nữa cũng là no-op.
+    - **Chưa làm (ghi chú):** hủy một đơn nhập hàng **đã** cộng tồn kho (đơn import Excel) hiện
+      không trừ kho; đơn vừa `completed` thì không hủy được (`completed -> *` bị chặn). Muốn
+      hoàn tác cần bút toán bù trừ riêng.
+    - **Đo thật qua API** (`owner`): tạo đơn `purchase` 2 dòng (SP 1 × 10, SP 2 × 4) →
+      `PUT status=completed` → 2 lô mới hạn `today+30`, đúng +10/+4, 2 dòng
+      `inventory_transactions` (`reference_type='order'`, `user_id=1`); `completed` lần nữa
+      không cộng thêm; `completed → pending` **409**; đơn `sale` hoàn thành không đổi tồn kho;
+      hủy đơn `purchase` đang chờ không đổi tồn kho; đơn import Excel (7 SP0001) hoàn thành
+      giữ nguyên 7 (không cộng đôi); đơn lạ **404**, status lạ **422**, thiếu token **401**.
+    - **Trình duyệt:** modal đơn `purchase` đang chờ hiện đủ 2 nút + gợi ý; bấm "Xác nhận hoàn
+      thành" → Toast xanh "Đã hoàn thành đơn hàng …", modal đóng, dòng đổi badge "Hoàn thành",
+      DB cộng +6/+3 và 2 dòng `inventory_transactions` (`order`, `user_id=1`); mở lại chỉ còn
+      nút disabled "Đã hoàn thành". Đơn khác bấm "Hủy đơn" → Toast "Đã hủy đơn hàng …", badge
+      "Đã huỷ", mở lại chỉ còn nút disabled "Đã hủy". Console 0 error. Đã dọn sạch dữ liệu test
+      (đơn 17.852, tồn kho & cảnh báo trở lại như trước). `npm run lint` 0 error (warning
+      `set-state-in-effect` có sẵn), `npm run build` PASS (978,41 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -679,7 +728,7 @@ Vì vậy **không dùng được** tiêu chí "hệ số biến động mùa v�
 
 - **Bước 3 dùng `DbSession` bọc `pyodbc` raw connection, KHÔNG dùng SQLAlchemy Session.** `Session` không có `nextset()`, và procedure tự `COMMIT` transaction ngầm của pyodbc gây lỗi `266 Transaction count after EXECUTE...`. Engine tạo với `autocommit=True`, lấy connection bằng `engine.raw_connection()`. Router gọi `db.call("sp_Ten", {TenThamSo: value})` → `list[list[dict]]` (mỗi result set là list dict theo TÊN cột).
 - **Chuỗi kết nối phải dựng qua `mssql+pyodbc:///?odbc_connect=<quote_plus(...)>`** vì host chứa dấu `\` bị URL-encode sai nếu viết dạng `user:pass@host`.
-- **Có 97 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure) + **thêm `@ExpiryAfter` cho `sp_Inventory_List`** (`023-inventory-expiry-filter.sql`, không thêm procedure) + **`@FreshOnly` cho `sp_Inventory_List`, lọc hạn cho `sp_Alerts_List`, 2 procedure mới `sp_Inventory_ReceiveFromOrder` + `sp_Alerts_SyncExpiry`** (`024-inventory-alerts-expiry-split.sql`) + **thêm `@CategoryId` cho `sp_Inventory_List` và `sp_Alerts_List`** (`025-category-filters.sql`, không thêm procedure) + **thêm `@SortDir` cho `sp_Alerts_List`** (`026-alerts-sort-direction.sql`, mặc định `asc`, không thêm procedure) + **viết lại `sp_Transfer_SuggestAI` thêm gợi ý cảnh báo vàng + `supply_mode`** (`027-alert-yellow-suggestions.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 → 024 → 025 → 026 → 027 sau file hướng dẫn.
+- **Có 97 Stored Procedure**: 49 trong `database/HUONG-DAN-CHAY-SSMS.md` + 25 trong `database/03-migrations/010-sqlserver-analytics-procedures.sql` (dashboard, dashboard nâng cao, đề xuất nhập hàng, báo cáo, import dùng `OPENJSON`) + **10 điều chuyển + 1 dự báo mùa vụ** trong `database/03-migrations/011-transfers-seasonal.sql` + **2 bảo trì cảnh báo** (`012-refresh-alert-demo-data.sql`) + **4 quản lý người dùng** (`sp_Users_List/Create/Update/Delete`) trong `013-users-permissions.sql` + **1 gợi ý điều chuyển AI** (`014-smart-transfer.sql`) + **2 báo cáo rủi ro hao hụt** (`015-spoilage-risk-report.sql`) + **1 mặt hàng bán chạy** (`016-top-selling.sql`) + **1 hàm khoảng cách + viết lại `sp_Transfer_SuggestAI`** (`017-smart-transfer-urgency.sql`, thêm cột chứ không thêm procedure) + **1 procedure kế thừa quyền** (`018-rbac-inheritance.sql`) + **thêm `@Search` cho `sp_Alerts_List`** (`019-alerts-search-filter.sql`) + **thêm `@StoreId` cho 3 procedure** (`020-store-filters.sql`, không thêm procedure) + **thêm `@StoreId` cho `sp_Forecasts_Seasonal`** (`021-forecast-store-filter.sql`, không thêm procedure) + **thêm 2 cột tốc độ bán + đẩy CRITICAL cho cặp `LOW → HIGH`** (`022-smart-transfer-insights.sql`, không thêm procedure) + **thêm `@ExpiryAfter` cho `sp_Inventory_List`** (`023-inventory-expiry-filter.sql`, không thêm procedure) + **`@FreshOnly` cho `sp_Inventory_List`, lọc hạn cho `sp_Alerts_List`, 2 procedure mới `sp_Inventory_ReceiveFromOrder` + `sp_Alerts_SyncExpiry`** (`024-inventory-alerts-expiry-split.sql`) + **thêm `@CategoryId` cho `sp_Inventory_List` và `sp_Alerts_List`** (`025-category-filters.sql`, không thêm procedure) + **thêm `@SortDir` cho `sp_Alerts_List`** (`026-alerts-sort-direction.sql`, mặc định `asc`, không thêm procedure) + **viết lại `sp_Transfer_SuggestAI` thêm gợi ý cảnh báo vàng + `supply_mode`** (`027-alert-yellow-suggestions.sql`, không thêm procedure) + **viết lại `sp_Orders_UpdateStatus` (thêm `@UserId` + cộng tồn kho khi hoàn thành đơn `purchase`)** (`028-order-complete-purchase.sql`, không thêm procedure). Chạy migration 010 → 011 → 012 → 013 → 014 → 015 → 016 → 017 → 018 → 019 → 020 → 021 → 022 → 023 → 024 → 025 → 026 → 027 → 028 sau file hướng dẫn.
 - **Có 11 bảng** (10 bảng gốc + `transfer_requests`) và **5 view** (thêm `v_spoilage_risk`).
 - **Nạp dữ liệu dev**: `python scripts/load_sqlserver_data.py` đọc `database/02-seed/seed-sqlserver.sql` + `datasets/raw/train.csv` và ghi qua Stored Procedure. Script nạp **bỏ các dòng `sales = 0`** để không vi phạm `CHECK (quantity > 0)` — đúng bài học cũ.
 - **`sp_Orders_Delete` xoá dòng hàng trước rồi xoá đơn** trong cùng transaction (thay cho cơ chế xoá dây chuyền tự động của khoá ngoại). Xoá đơn `completed` vẫn bị chặn ở tầng trạng thái.
@@ -1538,6 +1587,19 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       (CH01); đơn 17.852 → 1.786 (CH01) / 1.785 (CH02); `store_id=abc`/`0` → 422. Trình
       duyệt: 11 lựa chọn, đổi cửa hàng tự về trang 1, console 0 error; lint 0 error,
       build PASS (999,73 kB).
+- [x] **CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG + CỘNG TỒN KHO KHI HOÀN THÀNH ĐƠN NHẬP HÀNG (17/12/2026)**:
+      modal `DetailModal` trong `OrdersPage` có nút **"Xác nhận hoàn thành"** (xanh) / **"Hủy
+      đơn"** (đỏ) cho đơn `pending` (chỉ khi `can_manage_order`); đơn `completed`/`cancelled`
+      chỉ còn nút disabled tương ứng; gọi `PUT /orders/{id}/status`, thành công đóng modal +
+      tải lại danh sách + Toast xanh, lỗi Toast đỏ. `order_router.py` truyền `UserId` và gọi
+      `sp_Alerts_SyncExpiry` best-effort sau khi hoàn thành đơn `purchase`. Migration
+      `028-order-complete-purchase.sql` viết lại `sp_Orders_UpdateStatus` (thêm `@UserId`): khi
+      `purchase` chuyển `completed` và chưa có giao dịch nhập nào thì MERGE `order_items` vào
+      `inventory` (hạn today+30) + ghi `inventory_transactions` (`reference_type='order'`),
+      không cộng đôi cho đơn import Excel. Test API: +10/+4 đúng, gọi lại không cộng thêm, đơn
+      import giữ nguyên 7, `completed→pending` 409, đơn lạ 404 / status lạ 422 / thiếu token
+      401; trình duyệt xác nhận Toast xanh + modal đóng + badge đổi + nút disabled (đơn hoàn
+      thành +6/+3 vào kho); đã dọn dữ liệu test; lint 0 error, build PASS (978,41 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

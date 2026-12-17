@@ -39,9 +39,10 @@ function TableSkeleton({ cols }) {
   )
 }
 
-function DetailModal({ order, onClose }) {
+function DetailModal({ order, onClose, canManage, onStatusChange, statusBusy }) {
   if (!order) return null
   const items = order.items || []
+  const busy = Boolean(statusBusy)
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
       <div className="absolute inset-0 bg-slate-950/60" onClick={onClose} />
@@ -91,6 +92,60 @@ function DetailModal({ order, onClose }) {
             <p className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(order.total_amount)}</p>
           </div>
         </div>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
+          {order.status === 'pending' && canManage && (
+            <>
+              <p className="mr-auto max-w-sm text-xs text-slate-400 dark:text-slate-500">
+                {order.order_type === 'purchase'
+                  ? 'Hoàn thành đơn nhập hàng sẽ cộng số lượng vào tồn kho của cửa hàng.'
+                  : 'Hoàn thành đơn bán hàng sẽ chốt đơn và không sửa được nữa.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => onStatusChange?.(order, 'cancelled')}
+                disabled={busy}
+                className="btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800"
+              >
+                <Icon name="close" className="h-4 w-4" />
+                {statusBusy === 'cancelled' ? 'Đang hủy…' : 'Hủy đơn'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onStatusChange?.(order, 'completed')}
+                disabled={busy}
+                className="btn bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800"
+              >
+                <Icon name="check" className="h-4 w-4" />
+                {statusBusy === 'completed' ? 'Đang xử lý…' : 'Xác nhận hoàn thành'}
+              </button>
+            </>
+          )}
+          {order.status === 'completed' && (
+            <button
+              type="button"
+              disabled
+              className="btn bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+            >
+              <Icon name="check" className="h-4 w-4" />
+              Đã hoàn thành
+            </button>
+          )}
+          {order.status === 'cancelled' && (
+            <button
+              type="button"
+              disabled
+              className="btn bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300"
+            >
+              <Icon name="close" className="h-4 w-4" />
+              Đã hủy
+            </button>
+          )}
+          {order.status === 'pending' && !canManage && (
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              Bạn không có quyền đổi trạng thái đơn hàng.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -111,6 +166,9 @@ export default function OrdersPage() {
   const [data, setData] = useState({ items: [], total: 0, pages: 0 })
   const [detail, setDetail] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  /* Which status button is mid-flight ("completed" / "cancelled"), so both
+     buttons in the modal disable while the request runs. */
+  const [statusBusy, setStatusBusy] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [toast, setToast] = useState({ type: 'success', message: '' })
@@ -162,6 +220,37 @@ export default function OrdersPage() {
   const goToPage = (next) => {
     if (next < 1 || next > data.pages || next === page) return
     setPage(next)
+  }
+
+  /**
+   * Move a pending order to `completed` or `cancelled`.
+   *
+   * On success the modal closes, the list reloads and a green toast explains
+   * what happened; `purchase` orders also received their lines into inventory
+   * on the server. Failures keep the modal open so the user can retry.
+   */
+  const changeStatus = async (order, next) => {
+    if (statusBusy) return
+    setStatusBusy(next)
+    try {
+      await api.put(`/orders/${order.order_id}/status`, { status: next })
+      setDetail(null)
+      setReloadKey((key) => key + 1)
+      setToast({
+        type: 'success',
+        message:
+          next === 'completed'
+            ? `Đã hoàn thành đơn hàng ${order.order_code}.`
+            : `Đã hủy đơn hàng ${order.order_code}.`,
+      })
+    } catch (err) {
+      setToast({
+        type: 'error',
+        message: getErrorMessage(err, 'Không cập nhật được trạng thái đơn hàng.'),
+      })
+    } finally {
+      setStatusBusy('')
+    }
   }
 
   /**
@@ -334,7 +423,13 @@ export default function OrdersPage() {
           </>
         )}
       </div>
-      <DetailModal order={detail} onClose={() => setDetail(null)} />
+      <DetailModal
+        order={detail}
+        onClose={() => setDetail(null)}
+        canManage={canManage}
+        onStatusChange={changeStatus}
+        statusBusy={statusBusy}
+      />
       <OrderFormModal
         open={formOpen}
         onClose={() => setFormOpen(false)}
