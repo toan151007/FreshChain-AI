@@ -579,6 +579,39 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       `npm run lint` 0 error (chỉ còn warning `set-state-in-effect` có sẵn), `npm run build`
       PASS (979,32 kB).
 
+32. **Đổi ảnh đại diện (17/12/2026):** người dùng bấm vào khối avatar/tên trên Header để mở
+    modal đổi ảnh; không đổi cấu trúc bảng `users` (dùng cột `avatar_url` đã có).
+    - **Backend — router mới `backend/app/routers/avatar_router.py`** (`/api/v1/avatars`, chỉ
+      yêu cầu đăng nhập, KHÔNG owner-only vì `user_router` bị `require_role("owner")` chặn cả
+      router): `POST /avatars/me` (tự đổi ảnh của mình), `POST /avatars/{user_id}` (owner/manager
+      đổi cho người khác; user thường đổi người khác → **403**), `GET /avatars/file/{filename}`
+      (trả ảnh, không cần token vì `<img>` không gửi được Authorization; tên file phải khớp
+      regex `^u\d+-[a-f0-9]{12}\.(jpg|png|webp)$` để chặn path traversal).
+    - **Lưu file:** `backend/static/avatars/` (thư mục tự tạo khi import router, đã thêm vào
+      `.gitignore`: `backend/static/avatars/*`), tên `u{user_id}-{12 hex}.{jpg|png|webp}`;
+      `.jpeg` chuẩn hoá thành `.jpg`. Ảnh cũ (nếu là file upload) bị xoá sau khi DB ghi thành
+      công. DB lưu KEY `upload:<filename>`, không lưu URL build — `utils/avatar.js` map
+      `upload:` → `/api/v1/avatars/file/<filename>` (Vite proxy sẵn `/api`). Ghi DB qua
+      `sp_Users_Update` (dùng lại `_save_row` của `user_router`, `PasswordHash = NULL`).
+    - **Validate:** extension `.jpg/.jpeg/.png/.webp`; đọc theo từng chunk 64 KB và chặn ngay
+      khi vượt **2 MB** → **413**; kiểm magic bytes (`FF D8 FF` / `89 50 4E 47` / `RIFF....WEBP`)
+      → file lạ hoặc sai phần mở rộng so với nội dung → **400**; file rỗng → 400; user lạ → 404;
+      thiếu token → 401.
+    - **Frontend:** `components/users/AvatarUploadModal.jsx` (kéo thả / chọn file, preview
+      `URL.createObjectURL` — revoke khi đổi/đóng, validate client cùng ngưỡng với server, lỗi
+      tiếng Việt trong modal); upload bằng `fetch` trực tiếp (không dùng axios vì mặc định
+      `Content-Type: application/json` làm hỏng FormData). `Header.jsx` đổi khối avatar/tên
+      thành `<button>` mở modal; `AuthContext` thêm `updateUser(patch)` cập nhật user + localStorage
+      nên Header đổi ảnh ngay không cần F5; Toast xanh "Đã cập nhật ảnh đại diện.".
+    - **Kiểm chứng API:** 16/16 check PASS (staff tự upload PNG → `upload:` key + tải lại đúng
+      bytes; staff đổi avatar owner → 403; manager đổi avatar staff (JPG) → 200 và file cũ bị
+      xoá; owner upload WEBP; `.gif`/`.txt`/sai nội dung/rỗng → 400; >2 MB → 413; thiếu token →
+      401; user lạ → 404; tên file xấu/traversal → 404). Trình duyệt (staff): modal mở, `.gif`
+      báo "Chỉ nhận ảnh JPG, PNG hoặc WEBP.", file 2 MB báo "Ảnh quá lớn…", PNG hợp lệ hiện
+      preview → bấm lưu → Toast xanh, modal đóng, `<img>` trên Header tải được ngay (không F5),
+      console 0 error. Đã dọn file/khôi phục `avatar_url` gốc. `npm run lint` 0 error (chỉ còn
+      warning cũ), `npm run build` PASS (1.008,79 kB).
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -1635,6 +1668,14 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       đủ 3 nút; lô `> 30` chỉ Điều chuyển + Kiểm kê; Kiểm kê vẫn đi `/alerts` hoặc `/inventory`
       theo `isRedRiskLot`. Trình duyệt: *Que doi* hết hạn 30 ngày chỉ còn 1 nút Kiểm kê +
       cảnh báo, lô còn 2 ngày đủ 3 nút, console 0 error; lint 0 error, build PASS (979,32 kB).
+- [x] **ĐỔI ẢNH ĐẠI DIỆN (17/12/2026)**: router mới `avatar_router.py` (`POST /avatars/me`,
+      `POST /avatars/{user_id}` cho owner/manager, `GET /avatars/file/{filename}`); validate
+      extension + magic bytes + 2 MB (đọc chunk → 413); lưu file `backend/static/avatars/`
+      (gitignore) và key `upload:<filename>` vào `users.avatar_url` qua `sp_Users_Update`; xoá
+      file cũ khi thay. Frontend: `AvatarUploadModal.jsx` (kéo thả, preview, lỗi tiếng Việt),
+      Header bấm avatar để mở, `AuthContext.updateUser` cập nhật ngay không F5, Toast xanh.
+      Test API 16/16 PASS (400/403/404/413/401 đủ nhánh), trình duyệt xác nhận preview + đổi ảnh
+      trên Header + console 0 error; đã dọn dữ liệu test; lint 0 error, build PASS (1.008,79 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 

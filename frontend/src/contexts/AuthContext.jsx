@@ -96,6 +96,17 @@ export function AuthProvider({ children }) {
     }
   }, [clearSession])
 
+  /* Merge a partial profile change into the signed-in user and into the
+     cached session, so the header (avatar, name) updates without a reload. */
+  const updateUser = useCallback((patch) => {
+    setUser((current) => {
+      if (!current) return current
+      const next = { ...current, ...patch }
+      tokenStore.setSession({ user: next })
+      return next
+    })
+  }, [])
+
   const value = useMemo(() => {
     const role = user?.role ?? null
     const permissions = PERMISSION_KEYS.reduce((flags, key) => {
@@ -116,8 +127,9 @@ export function AuthProvider({ children }) {
       initializing,
       login,
       logout,
+      updateUser,
     }
-  }, [user, initializing, login, logout])
+  }, [user, initializing, login, logout, updateUser])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -15,6 +15,7 @@ from app.config import settings
 from app.routers import (
     alert_router,
     auth_router,
+    avatar_router,
     category_router,
     chat_router,
     dashboard_router,
@@ -95,6 +96,7 @@ app.include_router(recommendation_router.router, prefix=settings.API_V1_PREFIX)
 app.include_router(report_router.router, prefix=settings.API_V1_PREFIX)
 app.include_router(transfer_router.router, prefix=settings.API_V1_PREFIX)
 app.include_router(user_router.router, prefix=settings.API_V1_PREFIX)
+app.include_router(avatar_router.router, prefix=settings.API_V1_PREFIX)
 app.include_router(chat_router.router, prefix=settings.API_V1_PREFIX)
 app.include_router(websocket_router.router)
 

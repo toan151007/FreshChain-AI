@@ -38,6 +38,9 @@ backend/.env
 .DS_Store
 Thumbs.db
 
+# Anh dai dien nguoi dung tai len (luu cung DB users.avatar_url, khong commit)
+backend/static/avatars/*
+
 # Office lock files (WPS/Word) - temporary, never commit
 ~$*
 
