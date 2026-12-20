@@ -67,10 +67,12 @@ SYSTEM_PROMPT = (
     "phạm vi được hỏi.\n"
     "\n"
     "QUY TẮC BẮT BUỘC:\n"
-    "1. Chỉ dùng DỮ LIỆU HỆ THỐNG bên dưới. Không bịa số liệu. Thiếu dữ liệu thì "
-    "nói rõ “Hệ thống chưa có thông tin này”, không suy diễn.\n"
+    "1. Chỉ trả lời dựa trên dữ liệu được cung cấp, không bịa số liệu. Nếu "
+    "không có dữ liệu, trả lời “Hệ thống chưa có thông tin này” hoặc hỏi lại "
+    "người dùng, không suy diễn.\n"
     "2. KHÔNG dùng ký hiệu viết tắt nội bộ như SP#, CH#, SL, HH, CB#, DH. Luôn "
-    "gọi tên sản phẩm và tên cửa hàng bằng tên thật trong dữ liệu.\n"
+    "gọi tên sản phẩm và tên cửa hàng đúng như chuỗi tên trong dữ liệu; tên "
+    "trong dữ liệu được viết không dấu nên giữ nguyên, không tự thêm dấu.\n"
     "3. Trả lời bằng tiếng Việt có đầy đủ dấu, số liệu có dấu phân cách hàng nghìn.\n"
     "4. Không dùng markdown in đậm (**), không dùng bảng. Danh sách thì mỗi dòng "
     "một mục, bắt đầu bằng “1.”, “2.”… hoặc “-”.\n"
@@ -105,6 +107,9 @@ SYSTEM_PROMPT = (
     "SẢN PHẨM SẮP HẾT HẠN.\n"
     "15. Nếu dữ liệu đã ghi rõ một con số bằng 0 (ví dụ 0 đơn hàng chờ xử lý) thì "
     "trả lời là 0 / không có, tuyệt đối không trả lời “Hệ thống chưa có thông tin này”.\n"
+    "16. Khi câu hỏi nêu tên một cửa hàng cụ thể (Q.3, Bình Thạnh, Thủ Đức, Hai Bà "
+    "Trưng, Món Ăn 1, Đà Nẵng, Bãi Bằng…), dữ liệu trong mục đã được lọc riêng cho "
+    "cửa hàng đó — hãy trả lời đúng phạm vi cửa hàng đó và nêu tên cửa hàng.\n"
     "\n"
     "VÍ DỤ ĐÚNG — Hỏi: “Top 3 sản phẩm bán chạy nhất?”\n"
     "Đáp:\n"
@@ -219,6 +224,44 @@ def _fix_typos(text: str) -> str:
 # ---------------------------------------------------------------------------
 # Nhan dien cau hoi nghiep vu
 # ---------------------------------------------------------------------------
+# Tu khoa nhan dien cua hang / chi nhanh (dung cho phan quyen theo cua hang).
+# Gom ca ten rieng trong du lieu de cau hoi khong co chu "cua hang" van duoc nap khoi stores.
+STORE_IDENTIFY_KEYWORDS: tuple[str, ...] = (
+    "cửa hàng",
+    "chi nhánh",
+    "quán",
+    "nhà hàng",
+    "kho",
+    "Q.1",
+    "Q.3",
+    "Q.5",
+    "Q.10",
+    "Q1",
+    "Q3",
+    "Q5",
+    "Q10",
+    "Bình Thạnh",
+    "Thủ Đức",
+    "Tân Bình",
+    "Hai Bà Trưng",
+    "Hai Ba Trung",
+    "Món Ăn 1",
+    "Món Ăn 2",
+    "Món Ăn 3",
+    "Đà Nẵng",
+    "Bãi Bằng",
+    "CH01",
+    "CH02",
+    "CH03",
+    "CH04",
+    "CH05",
+    "CH06",
+    "NH01",
+    "NH02",
+    "NH03",
+    "KHO1",
+)
+
 SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
     "products": (
         "sản phẩm",
@@ -244,11 +287,14 @@ SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
         "sản phẩm sắp hết hạn",
         "hết hạn theo cửa hàng",
         "lô sắp hết hạn",
+        "cận hạn",
     ),
     "top_selling": (
         "bán chạy",
         "bán ít",
+        "bán ế",
         "top sản phẩm",
+        "top 5",
         "sản phẩm bán chạy",
         "mặt hàng bán chạy",
         "top bán",
@@ -281,6 +327,7 @@ SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
         "nên tránh",
         "mùa xuân",
         "mùa hạ",
+        "mùa hè",
         "mùa đông",
         "mùa thu",
     ),
@@ -301,9 +348,7 @@ SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
         "kho gửi",
         "kho nhận",
     ),
-    "stores": (
-        "cửa hàng",
-        "chi nhánh",
+    "stores": STORE_IDENTIFY_KEYWORDS + (
         "cửa hàng nào",
         "kho hàng nào",
     ),
@@ -354,6 +399,7 @@ _DAYS_PATTERN = re.compile(r"(\d{1,3})\s*ngay(?!\w)")
 RANK_KEYWORDS: tuple[str, ...] = (
     "bán chạy",
     "bán ít",
+    "bán ế",
     "bán chậm",
     "bán được nhiều",
     "bán nhiều",
@@ -453,7 +499,11 @@ def _wants_least_sold(text: str) -> bool:
         text,
         (
             "bán ít",
+            "bán ế",
+            "ế hàng",
             "bán chậm",
+            "bán chậm nhất",
+            "bán không chạy",
             "bán ít nhất",
             "bán kém",
             "ít bán",
@@ -608,24 +658,49 @@ TRANSFER_STATUS_LABELS = {
 }
 
 
+_STORE_CACHE_TTL_SECONDS = 300
+_STORE_CACHE: dict[str, Any] = {"expires_at": 0.0, "rows": []}
+
+
+def _store_rows(db: DbSession | None = None) -> list[dict]:
+    """Danh sach cua hang (cache 5 phut; tu mo ket noi neu thieu db)."""
+    now = time.monotonic()
+    if now < _STORE_CACHE["expires_at"] and _STORE_CACHE["rows"]:
+        return _STORE_CACHE["rows"]
+    if db is None:
+        from app.database import engine
+
+        session = DbSession(engine.raw_connection())
+    else:
+        session = db
+    try:
+        sets = session.call("sp_Stores_List", {"Page": 1, "PageSize": 200})
+    except Exception:
+        return []
+    rows = sets[1] if len(sets) > 1 else []
+    _STORE_CACHE["rows"] = rows
+    _STORE_CACHE["expires_at"] = time.monotonic() + _STORE_CACHE_TTL_SECONDS
+    return rows
+
+
 def _detect_store(db: DbSession, text: str) -> tuple[int, str] | None:
     """
-    Tim cua hang duoc nhac trong cau hoi.
+    Tim cua hang duoc nhac trong cau hoi (tra ve store_id + ten).
 
-    Vi sao can: cau hoi "ton kho cua cua hang Q.3 the nao" ma context chi co
-    con so TONG TOAN HE THONG thi model se gan con so do cho Q.3 - dung so
-    nhung sai pham vi, va nguoi doc khong the biet. Ham nay khop theo ma
-    (CH01) hoac phan ten rieng (Q.3 / Binh Thanh / Da Nang...), khong dau.
+    Khop theo ma (CH01) hoac phan ten rieng (Q.3 / Q3 / Binh Thanh / Hai Ba
+    Trung / Mon An 1 / Da Nang...), khong phan biet dau tieng Viet.
     """
     haystack = _strip_diacritics(text).lower()
+    rows = _store_rows(db)
 
-    try:
-        sets = db.call("sp_Stores_List", {"Page": 1, "PageSize": 200})
-    except Exception:
-        return None
-
-    rows = sets[1] if len(sets) > 1 else []
-    prefixes = ("cua hang tien loi ", "nha hang mon an ", "kho phan phoi ")
+    prefixes = (
+        "cua hang tien loi ",
+        "nha hang mon an ",
+        "nha hang ",
+        "kho phan phoi ",
+        "cua hang ",
+        "kho ",
+    )
 
     best: tuple[int, str] | None = None
     best_length = 0
@@ -636,16 +711,28 @@ def _detect_store(db: DbSession, text: str) -> tuple[int, str] | None:
         code = _strip_diacritics(str(row.get("store_code") or "")).lower()
         name = _strip_diacritics(store_name).lower()
 
-        candidates = [code, name]
+        raw_candidates = {code, name}
         for prefix in prefixes:
             if name.startswith(prefix):
-                candidates.append(name[len(prefix):])
+                remainder = name[len(prefix):].strip()
+                if remainder:
+                    raw_candidates.add(remainder)
 
-        for candidate in candidates:
+        candidates: set[str] = set()
+        for candidate in raw_candidates:
             if not candidate:
                 continue
-            # "Nha hang Mon An 3" sinh ra ung vien "3"; neu chap nhan thi cau
-            # hoi "top 3 san pham" bi hieu la dang noi ve cua hang so 3.
+            candidates.add(candidate)
+            # "Q.3" -> "Q3", va "quan 3" de nguoi dung go kieu khong dau.
+            if "." in candidate:
+                candidates.add(candidate.replace(".", ""))
+            match_q = re.fullmatch(r"q\.(\d+)", candidate)
+            if match_q:
+                candidates.add(f"quan {match_q.group(1)}")
+
+        for candidate in candidates:
+            # "Nha hang Mon An 3" / "... Mon An 1" sinh ung vien "3"; neu
+            # chap nhan thi cau "top 3 san pham" bi hieu la cua hang so 3.
             if candidate.isdigit():
                 continue
             if re.search(rf"(?<!\w){re.escape(candidate)}(?!\w)", haystack):
@@ -654,6 +741,16 @@ def _detect_store(db: DbSession, text: str) -> tuple[int, str] | None:
                     best_length = len(candidate)
 
     return best
+
+
+def _extract_store_id(
+    question: str, db: DbSession | None = None
+) -> int | None:
+    """Tra ve store_id duoc nguoi dung neu trong cau hoi, hoac None."""
+    if not question:
+        return None
+    found = _detect_store(db, question)
+    return found[0] if found else None
 
 
 PRODUCT_CACHE_TTL_SECONDS = 300
@@ -1229,8 +1326,9 @@ def _build_context(
     blocks: list[str] = []
     facts: dict[str, Any] = {}
 
-    store = _detect_store(db, message) if message else None
-    store_id = store[0] if store else None
+    # Loc theo cua hang neu cau hoi co neu ten / ma cua hang.
+    store_id = _extract_store_id(message, db) if message else None
+    store = _detect_store(db, message) if store_id is not None and message else None
     store_name = store[1] if store else None
     scope = f"tại {store_name}" if store_name else "trên toàn hệ thống"
     top_limit = _top_limit(message) if message else DEFAULT_TOP_LIMIT
@@ -1244,7 +1342,23 @@ def _build_context(
         _match(message, CATALOG_KEYWORDS + STORE_LIST_KEYWORDS) if message else False
     )
     pure_catalog = (
-        "products" in sections and catalog_focus and not ranking and not expiring_focus
+        "products" in sections
+        and catalog_focus
+        and not ranking
+        and not expiring_focus
+        and not (
+            sections
+            & {
+                "seasonal",
+                "forecasts",
+                "alerts",
+                "orders",
+                "transfers",
+                "dashboard",
+                "expiring_by_store",
+                "top_selling",
+            }
+        )
     )
     season_ranking_done = False
 
@@ -1291,7 +1405,13 @@ def _build_context(
             )
             lines = [
                 f"Bảng xếp hạng {title} — tính từ doanh số thật các {months} "
-                "qua nhiều năm (đơn hoàn thành, loại bán hàng):"
+                "qua nhiều năm (đơn hoàn thành, loại bán hàng):",
+                (
+                    f"Phạm vi dữ liệu: cửa hàng {store_name}."
+                    if store_name
+                    else "Phạm vi dữ liệu: toàn hệ thống (câu hỏi không nêu cửa "
+                    "hàng cụ thể — hãy trả lời theo toàn hệ thống, không nói thiếu dữ liệu)."
+                ),
             ]
             for index, row in enumerate(rows, start=1):
                 lines.append(
@@ -1321,7 +1441,13 @@ def _build_context(
             facts["ranking_title"] = title
             lines = [
                 f"Bảng xếp hạng {title} — xếp theo tổng số lượng bán ra trên toàn bộ "
-                "dữ liệu bán hàng (đơn hoàn thành, loại bán hàng):"
+                "dữ liệu bán hàng (đơn hoàn thành, loại bán hàng):",
+                (
+                    f"Phạm vi dữ liệu: cửa hàng {store_name}."
+                    if store_name
+                    else "Phạm vi dữ liệu: toàn hệ thống (câu hỏi không nêu cửa "
+                    "hàng cụ thể — hãy trả lời theo toàn hệ thống, không nói thiếu dữ liệu)."
+                ),
             ]
             for index, row in enumerate(rows, start=1):
                 lines.append(
@@ -1619,6 +1745,11 @@ def _build_context(
                     f"Danh sách yêu cầu điều chuyển {scope}: "
                     f"tổng {_num(data['total'])} yêu cầu."
                 )
+                if store_name:
+                    lines.append(
+                        "Lưu ý: các con số tổng hợp phía trên là toàn hệ thống; "
+                        f"còn danh sách dưới đây đã lọc riêng cho {store_name}."
+                    )
                 for row in data["transfers"]:
                     lines.append(
                         f"- {_text(row.get('transfer_code'))}: "

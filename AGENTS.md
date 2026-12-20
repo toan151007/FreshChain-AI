@@ -692,6 +692,55 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       danh sách 10 cửa hàng, dashboard, mùa đông nên nhập gì, dự báo 30 ngày, điều chuyển,
       "sản phẩm nào đã hết hạn" (614 lô). Không sửa frontend/DB.
 
+35. **Chatbot lọc dữ liệu theo từng cửa hàng + `_extract_store_id` (21/12/2026):**
+    - `backend/app/routers/chat_router.py`: thêm hằng `STORE_IDENTIFY_KEYWORDS` (tên 10 cửa hàng
+      có/không dấu, mã `CH01`–`CH06`, `NH01`–`NH03`, `KHO1`, `"cửa hàng"`, `"chi nhánh"`,
+      `"quán"`, `"nhà hàng"`, `"kho"`, `Q.1/Q.3/Q.5/Q.10/Q1/Q3/Q5/Q10`), dùng cho
+      `SECTION_KEYWORDS["stores"]`; bổ sung từ khoá khối: `"top 5"` / `"bán ế"` cho
+      `top_selling`, `"mùa hè"` cho `seasonal`, `"cận hạn"` cho `expiring_by_store`;
+      `RANK_KEYWORDS` + `_wants_least_sold` nhận thêm `"bán ế"`, `"ế hàng"`, `"bán chậm nhất"`,
+      `"bán không chạy"`.
+    - `_store_rows(db)` cache RAM danh sách cửa hàng 300 giây (tự mở kết nối nếu thiếu `db`);
+      `_detect_store(db, text)` refactor: bỏ dấu + lowercase rồi khớp theo mã, tên đầy đủ, tên
+      bỏ tiền tố và biến thể `Q.3`→`Q3`, `Q3`→`quan 3`; bỏ ứng viên toàn số để câu "top 3"
+      không bị hiểu thành cửa hàng. Thêm **`_extract_store_id(question, db=None) -> int | None`**
+      (bọc `_detect_store`) dùng trong `_build_context`; câu không nêu tên cửa hàng (kể cả
+      "lấy đại 1 cửa hàng"/"một cửa hàng bất kì") trả `None` → trả lời phạm vi toàn hệ thống.
+    - `_build_context` truyền `store_id` vào các hàm `get_top_selling`, `get_top_selling_by_season`,
+      `get_expiring_by_store`, `get_seasonal`, `get_forecasts`, `get_inventory`, `get_orders`,
+      `get_alerts`, `get_transfers` (lọc Python theo cửa hàng gửi/nhận), `get_dashboard`;
+      `pure_catalog` không kích hoạt khi câu hỏi thuộc khối khác (vd "sản phẩm nào nên nhập…");
+      bảng xếp hạng ghi rõ "Phạm vi dữ liệu: cửa hàng …" hoặc "toàn hệ thống"; khối điều chuyển
+      ghi chú các con số tổng hợp là toàn hệ thống còn danh sách đã lọc theo cửa hàng.
+      `SYSTEM_PROMPT`: quy tắc 1 sửa thành "Chỉ trả lời dựa trên dữ liệu được cung cấp…", quy tắc 2
+      giữ nguyên tên không dấu trong dữ liệu, thêm quy tắc 16 yêu cầu trả lời đúng phạm vi cửa hàng.
+    - **Kiểm chứng `POST /api/v1/chat` (owner) — 5 câu bắt buộc khớp số liệu SP:**
+      (1) "top 5 sản phẩm bán chạy của cửa hàng Q.3" → `store_id=1`: Ca phe sua dinh huong 138.595
+      hộp / 3.603.470.000 đ, Keo mut 138.568, Sua chua 500g 133.133, Nuoc sui 330ml 132.675,
+      Sua tam the 127.469; (2) "top 5 sản phẩm sắp hết hạn của cửa hàng Bình Thạnh" →
+      `store_id=2`: 24 lô/8 SP, top Khan uot tre em 1.179 chai (3 lô, còn 14 ngày), Thuc pham an
+      dam 996, Sua tam the tre em 882 (còn 7 ngày), Bot loc nuoc 813, Pho mai vi t 792;
+      (3) "sản phẩm nào nên nhập vào mùa đông tại cửa hàng Hai Ba Trưng" → `store_id=5`: nên nhập
+      Dau goi, Rau cai thuong, Dieu hoa khong moi, Sua tam the tre em, Bong bien sang, Rau muong
+      toi; nên hạn chế Bot loc nuoc, Sua tuoi tu 1 lit, Giat xa tang, Ban cuon mat, Xa phong, Kem
+      danh rang, Chuoi hoc, Pho mai vi t, Banh snack, Buoi Long An; (4) "doanh thu của cửa hàng
+      Q.3" → `store_id=1`: 157.945.428.000 đ (khớp `sp_Dashboard_Overview @StoreId=1`);
+      (5) "cảnh báo nghiêm trọng của cửa hàng Thủ Đức" → `store_id=3`: 69 cảnh báo nghiêm trọng
+      chưa xử lý (khớp `sp_Alerts_List @StoreId=3, Severity='critical', IsResolved=0`).
+    - **Hai câu mẫu trong yêu cầu:** "lấy đại 1 cửa hàng và cho biết top 5 sản phẩm bán ế vào mùa
+      đông" → `store_id=None`, trả lời rõ toàn hệ thống: Buoi Long An 61.745 kg, Rau muong toi
+      73.923 kg, Cam suoi 74.009 kg, Banh snack 74.030 gói, Bot loc nuoc 74.076 bộ; "Ở cửa hàng
+      tiện lợi Q3 hãy cho biết sản phẩm bán chạy nhất trong top 5 vào mùa đông" → nhận diện
+      `Q3`→`store_id=1`: Keo mut 26.982 gói, Ca phe sua dinh huong 26.639 hộp, Nuoc sui 330ml
+      25.816 lon, Sua chua 500g 25.731 hộp, Sua tam the 24.751 chai.
+    - Kiểm thêm: tồn kho Q.3 (152 lô), đơn hàng Bình Thạnh (1.785 đơn, ORD-20261120-S02…),
+      dự báo Món Ăn 1 (8 dòng, Cà phê sữa định hướng 49,77), điều chuyển Q.3 (1 yêu cầu TR000005),
+      top bán ít Hai Ba Trưng mùa đông (Buoi Long An 4.614 kg), danh sách 10 cửa hàng, top 5 toàn
+      hệ thống (Ca phe sua dinh huong 1.533.141 hộp). `_extract_store_id`: Q.3/Q3→1, Bình
+      Thạnh→2, Thủ Đức→3, Hai Ba Trưng→5, Món Ăn 2→7, KHO1→9, Đà Nẵng→10; "lấy đại 1 cửa
+      hàng"/"Q.10"/"top 5 sản phẩm bán chạy"→None. Không sửa frontend/DB/procedure; `py_compile`
+      OK, `npm run build` PASS.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
@@ -1778,6 +1827,15 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       vẫn `${critical_unread} cảnh báo nghiêm trọng`. Không sửa backend/CSDL; 3 thẻ KPI khác
       giữ nguyên. Kiểm chứng trình duyệt: 899 / 578 cảnh báo nghiêm trọng, console 0 error;
       API `store_id=1` → 117 / 63; lint 0 error, build PASS (1.017,16 kB).
+- [x] **CHATBOT LỌC THEO TỪNG CỬA HÀNG (21/12/2026)**: `chat_router.py` thêm
+      `STORE_IDENTIFY_KEYWORDS` (tên 10 cửa hàng, mã, `Q3`…), `_store_rows` cache 300s,
+      refactor `_detect_store` (bỏ dấu, `Q.3`→`Q3`→`quan 3`, bỏ ứng viên số) và thêm
+      **`_extract_store_id(question, db=None)`** dùng trong `_build_context`; từ khoá mới
+      `"top 5"` / `"bán ế"` / `"mùa hè"` / `"cận hạn"`; `pure_catalog` không đè câu hỏi khối
+      khác; prompt quy tắc 1/2/16. Test 5 câu bắt buộc + 2 câu mẫu + 7 câu phụ qua API owner
+      đều khớp SP theo `store_id` (Q.3→1, Bình Thạnh→2, Thủ Đức→3, Hai Ba Trưng→5, Món Ăn
+      1→6, KHO1→9, Đà Nẵng→10; câu "lấy đại 1 cửa hàng" → None/toàn hệ thống). Không đổi
+      frontend/DB/procedure. `py_compile` OK, `npm run build` PASS (1.017,16 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
