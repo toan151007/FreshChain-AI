@@ -95,6 +95,16 @@ SYSTEM_PROMPT = (
     "(đề xuất, chờ duyệt, đã duyệt, đang chuyển, đã nhận).\n"
     "12. Nếu một sản phẩm vừa sắp hết hạn vừa dư so với nhu cầu, gợi ý chuyển bớt "
     "sang cửa hàng khác thay vì nhập thêm — một câu, không lan sang chủ đề khác.\n"
+    "13. Nếu câu hỏi nói “một cửa hàng bất kì”, “một chi nhánh bất kì” hoặc không "
+    "nêu rõ cửa hàng, hãy trả lời bằng dữ liệu toàn hệ thống đã có trong mục DỮ LIỆU "
+    "và ghi rõ “trên toàn hệ thống”; không được nói thiếu dữ liệu.\n"
+    "14. Nếu hỏi “bán chạy / bán ít / bán chậm vào mùa …” thì dùng mục XẾP HẠNG "
+    "BÁN HÀNG THEO MÙA (doanh số thật các tháng thuộc mùa đó); nếu không nêu mùa "
+    "thì dùng mục TOP SẢN PHẨM BÁN CHẠY. Chỉ khi hỏi “nên nhập gì theo mùa” mới "
+    "dùng mục DỰ BÁO THEO MÙA VỤ (chỉ số mùa vụ). Hỏi “sắp hết hạn” thì dùng mục "
+    "SẢN PHẨM SẮP HẾT HẠN.\n"
+    "15. Nếu dữ liệu đã ghi rõ một con số bằng 0 (ví dụ 0 đơn hàng chờ xử lý) thì "
+    "trả lời là 0 / không có, tuyệt đối không trả lời “Hệ thống chưa có thông tin này”.\n"
     "\n"
     "VÍ DỤ ĐÚNG — Hỏi: “Top 3 sản phẩm bán chạy nhất?”\n"
     "Đáp:\n"
@@ -163,6 +173,27 @@ TYPO_MAP: dict[str, str] = {
     "bao cao": "báo cáo",
     "thong ke": "thống kê",
     "nhan vien": "nhân viên",
+    "ban chay": "bán chạy",
+    "ban it": "bán ít",
+    "ban cham": "bán chậm",
+    "san pham ban chay": "sản phẩm bán chạy",
+    "sap het han": "sắp hết hạn",
+    "con han": "còn hạn",
+    "mua dong": "mùa đông",
+    "mua xuan": "mùa xuân",
+    "mua ha": "mùa hạ",
+    "mua thu": "mùa thu",
+    "cho xu ly": "chờ xử lý",
+    "don hang cho xu ly": "đơn hàng chờ xử lý",
+    "don hoan thanh": "đơn hoàn thành",
+    "ton kho thap": "tồn kho thấp",
+    "canh bao nghiem trong": "cảnh báo nghiêm trọng",
+    "gia tri ton kho": "giá trị tồn kho",
+    "bang dieu khien": "bảng điều khiển",
+    "dieu phoi": "điều phối",
+    "chi nhanh": "chi nhánh",
+    "danh muc": "danh mục",
+    "nhom hang": "nhóm hàng",
 }
 
 # Sap xep theo do dai giam dan de cum dai duoc khop truoc cum ngan
@@ -189,23 +220,101 @@ def _fix_typos(text: str) -> str:
 # Nhan dien cau hoi nghiep vu
 # ---------------------------------------------------------------------------
 SECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "products": (
+        "sản phẩm",
+        "mặt hàng",
+        "danh mục",
+        "nhóm hàng",
+        "giá",
+        "đơn vị tính",
+    ),
     "inventory": (
         "tồn kho",
-        "tồn",
-        "kho",
+        "kho hàng",
         "lô",
-        "hết hạn",
         "hạn sử dụng",
-        "hàng hóa",
-        "lưu kho",
-        "kiểm kê",
-        "tổn thất",
+        "tồn",
+        "số lượng tồn",
+        "hết hạn",
+        "cận hạn",
     ),
-    "alerts": ("cảnh báo", "xử lý", "nguy cơ", "rủi ro", "cần chú ý"),
-    "orders": ("đơn hàng", "đơn", "bán hàng", "doanh thu", "doanh số", "khách hàng"),
-    "forecasts": ("dự báo", "nhu cầu", "đề xuất nhập", "nhập hàng", "nhập thêm"),
-    "transfers": ("điều chuyển", "chuyển hàng", "luân chuyển", "chuyển kho"),
-    "seasonal": ("mùa", "mùa vụ", "xuân", "hạ", "thu", "đông", "thời vụ"),
+    "expiring_by_store": (
+        "sắp hết hạn",
+        "top sắp hết hạn",
+        "sản phẩm sắp hết hạn",
+        "hết hạn theo cửa hàng",
+        "lô sắp hết hạn",
+    ),
+    "top_selling": (
+        "bán chạy",
+        "bán ít",
+        "top sản phẩm",
+        "sản phẩm bán chạy",
+        "mặt hàng bán chạy",
+        "top bán",
+        "bán nhiều nhất",
+        "bán ít nhất",
+    ),
+    "orders": (
+        "đơn hàng",
+        "đơn bán",
+        "đơn nhập",
+        "đơn mới",
+        "trạng thái đơn",
+        "tổng đơn",
+        "đơn chờ xử lý",
+        "đơn hoàn thành",
+    ),
+    "forecasts": (
+        "dự báo",
+        "dự báo nhu cầu",
+        "dự báo 30 ngày",
+        "nhu cầu tương lai",
+        "dự báo theo ngày",
+    ),
+    "seasonal": (
+        "mùa",
+        "mùa vụ",
+        "theo mùa",
+        "dự báo mùa",
+        "nên nhập",
+        "nên tránh",
+        "mùa xuân",
+        "mùa hạ",
+        "mùa đông",
+        "mùa thu",
+    ),
+    "alerts": (
+        "cảnh báo",
+        "cảnh báo nghiêm trọng",
+        "cảnh báo chưa đọc",
+        "mức độ cảnh báo",
+        "tồn kho thấp",
+        "sắp hết hàng",
+    ),
+    "transfers": (
+        "điều chuyển",
+        "yêu cầu điều chuyển",
+        "gợi ý điều chuyển",
+        "chuyển hàng",
+        "điều phối",
+        "kho gửi",
+        "kho nhận",
+    ),
+    "stores": (
+        "cửa hàng",
+        "chi nhánh",
+        "cửa hàng nào",
+        "kho hàng nào",
+    ),
+    "dashboard": (
+        "dashboard",
+        "bảng điều khiển",
+        "tổng quan",
+        "doanh thu",
+        "giá trị tồn kho",
+        "kpi",
+    ),
 }
 
 # Tu khoa nghiep vu chung: khong tro dung mot khoi nao nhung van can du lieu.
@@ -244,8 +353,12 @@ _DAYS_PATTERN = re.compile(r"(\d{1,3})\s*ngay(?!\w)")
 # Tu khoa cho thay nguoi dung muon BANG XEP HANG san pham.
 RANK_KEYWORDS: tuple[str, ...] = (
     "bán chạy",
+    "bán ít",
+    "bán chậm",
     "bán được nhiều",
     "bán nhiều",
+    "bán nhiều nhất",
+    "bán ít nhất",
     "bán ra nhiều",
     "tiêu thụ nhiều",
     "doanh số cao",
@@ -253,17 +366,78 @@ RANK_KEYWORDS: tuple[str, ...] = (
     "bán đắt",
 )
 
+# Chu de khac de bi hieu nham la xep hang ban chay chi vi co chu "top".
+NON_SELLING_TOPICS: tuple[str, ...] = (
+    "sắp hết hạn",
+    "hết hạn",
+    "cận hạn",
+    "tồn kho",
+    "mùa",
+    "dự báo",
+    "cảnh báo",
+    "điều chuyển",
+    "sắp hết hàng",
+    "giá",
+)
+
 DEFAULT_TOP_LIMIT = 5
 MAX_TOP_LIMIT = 50
 
+# Tu khoa yeu cau liet ke danh muc san pham / cua hang (thay vi chi loc).
+CATALOG_KEYWORDS: tuple[str, ...] = (
+    "danh mục",
+    "nhóm hàng",
+    "đơn vị tính",
+    "giá bán",
+    "giá sản phẩm",
+    "bảng giá",
+    "đơn giá",
+    "giá vốn",
+    "bao nhiêu sản phẩm",
+    "danh sách sản phẩm",
+    "thông tin sản phẩm",
+    "sản phẩm nào",
+    "mặt hàng nào",
+)
+STORE_LIST_KEYWORDS: tuple[str, ...] = (
+    "danh sách cửa hàng",
+    "các cửa hàng",
+    "cửa hàng nào",
+    "có bao nhiêu cửa hàng",
+    "chi nhánh nào",
+    "kho hàng nào",
+    "tên cửa hàng",
+    "danh sách chi nhánh",
+    "hệ thống có bao nhiêu cửa hàng",
+    "mấy cửa hàng",
+    "bao nhiêu cửa hàng",
+    "thông tin cửa hàng",
+    "các chi nhánh",
+)
+ALERT_TOPICS: tuple[str, ...] = (
+    "cảnh báo",
+    "tồn kho thấp",
+    "sắp hết hàng",
+)
+EXPIRING_FOCUS_KEYWORDS: tuple[str, ...] = (
+    "sắp hết hạn",
+    "cận hạn",
+    "hết hạn",
+)
+EXPIRED_FOCUS_KEYWORDS: tuple[str, ...] = (
+    "đã hết hạn",
+    "quá hạn",
+    "hết hạn rồi",
+)
+
 
 def _wants_product_ranking(text: str) -> bool:
-    """True khi cau hoi yeu cau xep hang / liet ke san pham."""
+    """True khi cau hoi yeu cau xep hang / liet ke san pham theo ban chay."""
     if _match(text, RANK_KEYWORDS):
         return True
-    # "top 10 san pham ton kho nhieu nhat" la cau hoi TON KHO, khong phai
-    # xep hang ban chay -> de khoi inventory tra loi.
-    if _match(text, ("tồn kho", "tồn")):
+    # "top 5 san pham sap het han" la cau hoi HAN SU DUNG, khong phai xep
+    # hang ban chay -> de khoi expiring tra loi.
+    if _match(text, NON_SELLING_TOPICS):
         return False
     plain = _strip_diacritics(text).lower()
     if _TOP_PATTERN.search(plain) and _match(
@@ -271,6 +445,24 @@ def _wants_product_ranking(text: str) -> bool:
     ):
         return True
     return False
+
+
+def _wants_least_sold(text: str) -> bool:
+    """True khi nguoi dung hoi san pham ban it / ban cham."""
+    return _match(
+        text,
+        (
+            "bán ít",
+            "bán chậm",
+            "bán ít nhất",
+            "bán kém",
+            "ít bán",
+            "bán được ít",
+            "nên tránh",
+            "hạn chế nhập",
+            "nên hạn chế",
+        ),
+    )
 
 
 def _top_limit(text: str) -> int:
@@ -464,6 +656,572 @@ def _detect_store(db: DbSession, text: str) -> tuple[int, str] | None:
     return best
 
 
+PRODUCT_CACHE_TTL_SECONDS = 300
+_SEASON_SALES_TTL_SECONDS = 300
+_PRODUCT_CACHE: dict[str, Any] = {"expires_at": 0.0, "rows": [], "by_id": {}}
+_SALES_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+SEASON_VN = {
+    "spring": "Xuân",
+    "summer": "Hạ",
+    "autumn": "Thu",
+    "winter": "Đông",
+}
+_SEASON_PATTERN = re.compile(r"(?<!\w)mua\s+(xuan|ha|he|thu|dong)(?!\w)")
+_SEASON_ALIASES = {
+    "xuan": "spring",
+    "ha": "summer",
+    "he": "summer",
+    "thu": "autumn",
+    "dong": "winter",
+}
+
+ALERT_TYPE_LABELS = {
+    "expired": "đã hết hạn",
+    "expiring_soon": "sắp hết hạn",
+    "low_stock": "tồn kho thấp",
+    "over_stock": "tồn kho cao",
+}
+SEVERITY_LABELS = {
+    "critical": "nghiêm trọng",
+    "high": "cao",
+    "medium": "trung bình",
+    "low": "thấp",
+}
+ORDER_TYPE_LABELS = {
+    "sale": "bán hàng",
+    "purchase": "nhập hàng",
+}
+ORDER_STATUS_LABELS = {
+    "pending": "chờ xử lý",
+    "completed": "hoàn thành",
+    "cancelled": "đã huỷ",
+}
+
+
+def _detect_season(text: str) -> str | None:
+    """Nhan dien mua duoc hoi: xuan / ha / thu / dong."""
+    plain = _strip_diacritics(text).lower()
+    match = _SEASON_PATTERN.search(plain)
+    if match:
+        return _SEASON_ALIASES[match.group(1)]
+    if re.search(r"(?<!\w)mua\s+(nay|hien tai)(?!\w)", plain):
+        return seasonal.current_season()
+    return None
+
+
+def _detect_alert_type(text: str) -> str | None:
+    plain = _strip_diacritics(text).lower()
+    if "sap het han" in plain or "can han" in plain:
+        return "expiring_soon"
+    if "da het han" in plain or "qua han" in plain or "het han roi" in plain:
+        return "expired"
+    if "het han" in plain:
+        return "expired"
+    if "ton kho thap" in plain or "low stock" in plain:
+        return "low_stock"
+    if "ton kho cao" in plain or "over stock" in plain:
+        return "over_stock"
+    return None
+
+
+def _detect_severity(text: str) -> str | None:
+    plain = _strip_diacritics(text).lower()
+    if "nghiem trong" in plain or "critical" in plain:
+        return "critical"
+    if "muc do cao" in plain or "severity cao" in plain:
+        return "high"
+    if "trung binh" in plain or "medium" in plain:
+        return "medium"
+    return None
+
+
+def _detect_order_status(text: str) -> str | None:
+    plain = _strip_diacritics(text).lower()
+    if "cho xu ly" in plain or "pending" in plain:
+        return "pending"
+    if "hoan thanh" in plain or "completed" in plain:
+        return "completed"
+    if "da huy" in plain or "huy don" in plain or "cancelled" in plain or "canceled" in plain:
+        return "cancelled"
+    return None
+
+
+def _detect_transfer_status(text: str) -> str | None:
+    plain = _strip_diacritics(text).lower()
+    if "cho duyet" in plain or "pending" in plain:
+        return "pending"
+    if "de xuat" in plain or "proposed" in plain:
+        return "proposed"
+    if "da duyet" in plain or "approved" in plain:
+        return "approved"
+    if "dang chuyen" in plain or "in_transit" in plain:
+        return "in_transit"
+    if "da nhan" in plain or "received" in plain:
+        return "received"
+    if "tu choi" in plain or "rejected" in plain:
+        return "rejected"
+    if "da huy" in plain or "cancelled" in plain:
+        return "cancelled"
+    return None
+
+
+def _catalog(db: DbSession) -> tuple[list[dict], dict[int, dict]]:
+    """Danh muc san pham dang kinh doanh (cache 5 phut)."""
+    now = time.monotonic()
+    if now < _PRODUCT_CACHE["expires_at"] and _PRODUCT_CACHE["rows"]:
+        return _PRODUCT_CACHE["rows"], _PRODUCT_CACHE["by_id"]
+
+    sets = db.call("sp_Products_List", {"Page": 1, "PageSize": 100, "IsActive": 1})
+    rows = sets[1] if len(sets) > 1 else []
+    by_id = {int(row["product_id"]): row for row in rows}
+    _PRODUCT_CACHE.update(
+        {
+            "expires_at": now + PRODUCT_CACHE_TTL_SECONDS,
+            "rows": rows,
+            "by_id": by_id,
+        }
+    )
+    return rows, by_id
+
+
+def get_products(
+    db: DbSession,
+    category_id: int | None = None,
+    store_id: int | None = None,
+) -> list[dict]:
+    """Danh sach san pham dang kinh doanh, loc theo danh muc / cua hang neu co."""
+    params: dict[str, Any] = {"Page": 1, "PageSize": 100, "IsActive": 1}
+    if category_id is not None:
+        params["CategoryId"] = category_id
+    sets = db.call("sp_Products_List", params)
+    rows = sets[1] if len(sets) > 1 else []
+
+    if store_id is not None:
+        # Gioi han theo cac san pham dang co ton kho tai cua hang do.
+        in_store: set[int] = set()
+        page = 1
+        while True:
+            inv_sets = db.call(
+                "sp_Inventory_List",
+                {
+                    "StoreId": store_id,
+                    "InStockOnly": 1,
+                    "Page": page,
+                    "PageSize": 100,
+                },
+            )
+            inv_rows = inv_sets[1] if len(inv_sets) > 1 else []
+            total = int(inv_sets[0][0]["total"]) if inv_sets and inv_sets[0] else 0
+            for row in inv_rows:
+                in_store.add(int(row["product_id"]))
+            if len(inv_rows) < 100 or page * 100 >= total:
+                break
+            page += 1
+        rows = [row for row in rows if int(row["product_id"]) in in_store]
+    return rows
+
+
+def get_inventory(
+    db: DbSession,
+    store_id: int | None = None,
+    limit: int = 10,
+) -> dict[str, Any]:
+    """Ton kho hien tai (cac lo con hang)."""
+    params: dict[str, Any] = {
+        "InStockOnly": 1,
+        "Page": 1,
+        "PageSize": max(1, min(int(limit), 100)),
+    }
+    if store_id is not None:
+        params["StoreId"] = store_id
+    sets = db.call("sp_Inventory_List", params)
+    total = int(sets[0][0]["total"]) if sets and sets[0] else 0
+    rows = sets[1] if len(sets) > 1 else []
+    return {"total": total, "lots": rows}
+
+
+def _sales_by_product(
+    db: DbSession,
+    store_id: int | None,
+    date_ranges: list[tuple[str | None, str | None]],
+    cache_key: tuple[Any, ...],
+) -> list[dict]:
+    """
+    Tong hop so luong ban ra + doanh thu theo san pham tu sp_Reports_Sales.
+
+    sp_Reports_Sales chi tinh don completed + order_type='sale', GroupBy='product'
+    tra ve bucket = product_code. Ket qua duoc cache trong RAM 5 phut.
+    """
+    cached = _SALES_CACHE.get(cache_key)
+    if cached is not None and time.monotonic() < cached["expires_at"]:
+        return cached["rows"]
+
+    catalog_rows, _ = _catalog(db)
+    qty: dict[str, float] = {}
+    revenue: dict[str, float] = {}
+    for from_date, to_date in date_ranges:
+        params: dict[str, Any] = {"GroupBy": "product", "Limit": 100}
+        if from_date is not None:
+            params["FromDate"] = from_date
+        if to_date is not None:
+            params["ToDate"] = to_date
+        if store_id is not None:
+            params["StoreId"] = store_id
+        for row in db.rows("sp_Reports_Sales", params):
+            code = str(row.get("bucket") or "")
+            qty[code] = qty.get(code, 0.0) + float(row.get("quantity") or 0)
+            revenue[code] = revenue.get(code, 0.0) + float(row.get("revenue") or 0)
+
+    result: list[dict] = []
+    seen: set[str] = set()
+    for product in catalog_rows:
+        code = str(product.get("product_code") or "")
+        seen.add(code)
+        result.append(
+            {
+                "product_id": product.get("product_id"),
+                "product_code": code,
+                "product_name": product.get("product_name"),
+                "unit": product.get("unit") or "sản phẩm",
+                "total_quantity": qty.get(code, 0.0),
+                "total_revenue": revenue.get(code, 0.0),
+            }
+        )
+    # Phong ho neu du lieu ban hang co san pham khong con active trong catalog.
+    for code, quantity in qty.items():
+        if code in seen:
+            continue
+        result.append(
+            {
+                "product_id": None,
+                "product_code": code,
+                "product_name": code,
+                "unit": "sản phẩm",
+                "total_quantity": quantity,
+                "total_revenue": revenue.get(code, 0.0),
+            }
+        )
+
+    result.sort(
+        key=lambda item: (-item["total_quantity"], -item["total_revenue"], str(item["product_name"]))
+    )
+    _SALES_CACHE[cache_key] = {
+        "expires_at": time.monotonic() + _SEASON_SALES_TTL_SECONDS,
+        "rows": result,
+    }
+    return result
+
+
+def get_top_selling(
+    db: DbSession,
+    store_id: int | None = None,
+    limit: int = 5,
+    least: bool = False,
+) -> list[dict]:
+    """Top san pham ban chay (hoac ban it) theo tong so luong ban ra."""
+    rows = _sales_by_product(db, store_id, [(None, None)], ("all", store_id))
+    if least:
+        ordered = sorted(
+            rows,
+            key=lambda item: (
+                item["total_quantity"],
+                item["total_revenue"],
+                str(item["product_name"]),
+            ),
+        )
+    else:
+        ordered = rows
+    return ordered[: max(1, min(int(limit), MAX_TOP_LIMIT))]
+
+
+def _season_date_ranges(season: str) -> list[tuple[str, str]]:
+    """Cac khoang ngay cua mot mua qua nhung nam gan day (du lieu 5 nam)."""
+    current_year = datetime.now().year
+    ranges: list[tuple[str, str]] = []
+    if season == "winter":
+        # Mua Dong: thang 11 nam y -> thang 1 nam y+1 (lay ca thang 1/2022).
+        for year in range(current_year - 5, current_year + 1):
+            ranges.append((f"{year}-11-01", f"{year + 1}-01-31"))
+    elif season == "spring":
+        for year in range(current_year - 4, current_year + 1):
+            ranges.append((f"{year}-02-01", f"{year}-04-30"))
+    elif season == "summer":
+        for year in range(current_year - 4, current_year + 1):
+            ranges.append((f"{year}-05-01", f"{year}-07-31"))
+    else:  # autumn
+        for year in range(current_year - 4, current_year + 1):
+            ranges.append((f"{year}-08-01", f"{year}-10-31"))
+    return ranges
+
+
+def get_top_selling_by_season(
+    db: DbSession,
+    season: str,
+    store_id: int | None = None,
+    limit: int = 5,
+    least: bool = False,
+) -> list[dict]:
+    """Top san pham ban chay / ban it trong cac thang cua mot mua (so lieu that)."""
+    rows = _sales_by_product(
+        db,
+        store_id,
+        _season_date_ranges(season),
+        ("season", season, store_id),
+    )
+    if least:
+        ordered = sorted(
+            rows,
+            key=lambda item: (
+                item["total_quantity"],
+                item["total_revenue"],
+                str(item["product_name"]),
+            ),
+        )
+    else:
+        ordered = rows
+    return ordered[: max(1, min(int(limit), MAX_TOP_LIMIT))]
+
+
+def get_expiring_by_store(
+    db: DbSession,
+    store_id: int | None = None,
+    days: int = 30,
+    limit: int = 5,
+    expired_only: bool = False,
+) -> dict[str, Any]:
+    """Top san pham sap het han (gom theo san pham) trong so ngay toi."""
+    window = max(1, min(int(days), 365))
+    params: dict[str, Any] = {
+        "Days": window,
+        "IncludeExpired": 1 if expired_only else 0,
+    }
+    if store_id is not None:
+        params["StoreId"] = store_id
+    rows = db.rows("sp_Inventory_ListExpiring", params) or []
+    if expired_only:
+        rows = [
+            row for row in rows
+            if row.get("days_left") is not None and int(row["days_left"]) < 0
+        ]
+
+    _, by_id = _catalog(db)
+    grouped: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        product_id = int(row["product_id"])
+        info = by_id.get(product_id, {})
+        item = grouped.setdefault(
+            product_id,
+            {
+                "product_id": product_id,
+                "product_code": row.get("product_code"),
+                "product_name": row.get("product_name"),
+                "unit": info.get("unit") or "sản phẩm",
+                "total_quantity": 0.0,
+                "lot_count": 0,
+                "earliest_expiry": None,
+                "earliest_days_left": None,
+                "stores": set(),
+            },
+        )
+        item["total_quantity"] += float(row.get("quantity") or 0)
+        item["lot_count"] += 1
+        days_left = row.get("days_left")
+        if days_left is not None:
+            days_left = int(days_left)
+            current = item["earliest_days_left"]
+            if current is None or days_left < current:
+                item["earliest_days_left"] = days_left
+                item["earliest_expiry"] = row.get("expiry_date")
+        if row.get("store_name"):
+            item["stores"].add(str(row["store_name"]))
+
+    products = list(grouped.values())
+    products.sort(
+        key=lambda item: (
+            -item["total_quantity"],
+            item["earliest_days_left"] if item["earliest_days_left"] is not None else 9999,
+            str(item["product_name"]),
+        )
+    )
+    for item in products:
+        item["stores"] = sorted(item["stores"])
+    return {
+        "total_lots": len(rows),
+        "total_products": len(products),
+        "products": products[: max(1, min(int(limit), MAX_TOP_LIMIT))],
+    }
+
+
+def get_orders(
+    db: DbSession,
+    store_id: int | None = None,
+    status: str | None = None,
+    limit: int = 10,
+    order_type: str | None = None,
+) -> dict[str, Any]:
+    """Danh sach don hang gan day theo cua hang / trang thai."""
+    params: dict[str, Any] = {
+        "Page": 1,
+        "PageSize": max(1, min(int(limit), 100)),
+    }
+    if store_id is not None:
+        params["StoreId"] = store_id
+    if status:
+        params["Status"] = status
+    if order_type:
+        params["OrderType"] = order_type
+    sets = db.call("sp_Orders_List", params)
+    total = int(sets[0][0]["total"]) if sets and sets[0] else 0
+    rows = sets[1] if len(sets) > 1 else []
+    return {"total": total, "orders": rows}
+
+
+def get_forecasts(
+    db: DbSession,
+    store_id: int | None = None,
+    days: int = 30,
+    limit: int = 10,
+) -> dict[str, Any]:
+    """Du bao nhu cau moi nhat (Prophet) theo tung cap san pham - cua hang."""
+    params: dict[str, Any] = {"ModelName": "prophet", "Page": 1, "PageSize": 100}
+    if store_id is not None:
+        params["StoreId"] = store_id
+    sets = db.call("sp_Forecasts_Latest", params)
+    rows = sets[1] if len(sets) > 1 else []
+    ordered = sorted(
+        rows,
+        key=lambda row: (
+            -float(row.get("predicted_quantity") or 0),
+            -float(row.get("recommended_import_qty") or 0),
+        ),
+    )
+    return {
+        "model": "prophet",
+        "days": days,
+        "forecast_date": ordered[0].get("forecast_date") if ordered else None,
+        "total_pairs": len(ordered),
+        "items": ordered[: max(1, min(int(limit), 100))],
+    }
+
+
+def get_seasonal(
+    db: DbSession,
+    store_id: int | None = None,
+    season: str | None = None,
+) -> dict[str, Any]:
+    """San pham nen nhap / nen han che theo mua vu (chi so tuong doi)."""
+    payload = seasonal.get_seasonal(db, store_id=store_id)
+    code = season or payload.get("current_season") or seasonal.current_season()
+    picked = next(
+        (item for item in payload.get("seasons", []) if item.get("season_code") == code),
+        None,
+    )
+    return {
+        "season": picked,
+        "data_from": payload.get("data_from"),
+        "data_to": payload.get("data_to"),
+        "current_season": payload.get("current_season"),
+    }
+
+
+def get_alerts(
+    db: DbSession,
+    store_id: int | None = None,
+    severity: str | None = None,
+    alert_type: str | None = None,
+    limit: int = 10,
+) -> dict[str, Any]:
+    """Canh bao chua xu ly theo cua hang / muc do / loai canh bao."""
+    params: dict[str, Any] = {
+        "Page": 1,
+        "PageSize": max(1, min(int(limit), 100)),
+        "IsResolved": 0,
+    }
+    if store_id is not None:
+        params["StoreId"] = store_id
+    if severity:
+        params["Severity"] = severity
+    if alert_type:
+        params["AlertType"] = alert_type
+    sets = db.call("sp_Alerts_List", params)
+    total = int(sets[0][0]["total"]) if sets and sets[0] else 0
+    rows = sets[1] if len(sets) > 1 else []
+    return {"total": total, "alerts": rows}
+
+
+def get_transfers(
+    db: DbSession,
+    store_id: int | None = None,
+    status: str | None = None,
+    limit: int = 10,
+) -> dict[str, Any]:
+    """Yeu cau dieu chuyen hang (loc theo cua hang gui/nhan neu co)."""
+    page_size = 100
+    if store_id is None:
+        params: dict[str, Any] = {"Page": 1, "PageSize": max(1, min(int(limit), 100))}
+        if status:
+            params["Status"] = status
+        sets = db.call("sp_Transfer_List", params)
+        total = int(sets[0][0]["total"]) if sets and sets[0] else 0
+        rows = sets[1] if len(sets) > 1 else []
+        return {"total": total, "transfers": rows[:limit]}
+
+    merged: dict[int, dict] = {}
+    for key in ("FromStoreId", "ToStoreId"):
+        params = {"Page": 1, "PageSize": page_size, key: store_id}
+        if status:
+            params["Status"] = status
+        sets = db.call("sp_Transfer_List", params)
+        rows = sets[1] if len(sets) > 1 else []
+        for row in rows:
+            merged[int(row["transfer_id"])] = row
+    rows = list(merged.values())
+    rows.sort(key=lambda row: str(row.get("requested_at") or ""), reverse=True)
+    return {"total": len(rows), "transfers": rows[: max(1, min(int(limit), 100))]}
+
+
+def get_stores(db: DbSession) -> list[dict]:
+    """Danh sach cua hang / chi nhanh."""
+    sets = db.call("sp_Stores_List", {"Page": 1, "PageSize": 200})
+    return sets[1] if len(sets) > 1 else []
+
+
+def get_dashboard(
+    db: DbSession,
+    store_id: int | None = None,
+) -> dict[str, Any]:
+    """So lieu tong quan: doanh thu, don hang, ton kho, canh bao."""
+    params: dict[str, Any] = {}
+    if store_id is not None:
+        params["StoreId"] = store_id
+
+    overview_sets = db.call("sp_Dashboard_Overview", params)
+    overview = (overview_sets[0][0] if overview_sets and overview_sets[0] else {}) or {}
+
+    revenue_params = {"Period": "month", **params}
+    revenue_sets = db.call("sp_Dashboard_Revenue", revenue_params)
+    months = revenue_sets[0] if revenue_sets else []
+    months = [row for row in months if float(row.get("revenue") or 0) > 0][-6:]
+
+    alert_sets = db.call("sp_Dashboard_AlertsSummary", params)
+    alert_summary = (alert_sets[0][0] if alert_sets and alert_sets[0] else {}) or {}
+    alerts_by_type = alert_sets[1] if len(alert_sets) > 1 else []
+    alerts_by_severity = alert_sets[2] if len(alert_sets) > 2 else []
+
+    expiring_params: dict[str, Any] = {"Days": 30, "IncludeExpired": 0, **params}
+    expiring_rows = db.rows("sp_Inventory_ListExpiring", expiring_params) or []
+
+    return {
+        "overview": overview,
+        "months": months,
+        "alert_summary": alert_summary,
+        "alerts_by_type": alerts_by_type,
+        "alerts_by_severity": alerts_by_severity,
+        "expiring_lots": len(expiring_rows),
+    }
+
+
 def _build_context(
     db: DbSession, sections: set[str], message: str = ""
 ) -> tuple[str, dict[str, Any]]:
@@ -474,138 +1232,305 @@ def _build_context(
     store = _detect_store(db, message) if message else None
     store_id = store[0] if store else None
     store_name = store[1] if store else None
-    scope = f"tại {store_name}" if store_name else "trong toàn hệ thống"
+    scope = f"tại {store_name}" if store_name else "trên toàn hệ thống"
     top_limit = _top_limit(message) if message else DEFAULT_TOP_LIMIT
     days_window = _days_window(message) if message else 30
+    season_code = _detect_season(message) if message else None
+    ranking = _wants_product_ranking(message) if message else False
+    least = _wants_least_sold(message) if message else False
+    expiring_focus = _match(message, EXPIRING_FOCUS_KEYWORDS) if message else False
+    expired_focus = _match(message, EXPIRED_FOCUS_KEYWORDS) if message else False
+    catalog_focus = (
+        _match(message, CATALOG_KEYWORDS + STORE_LIST_KEYWORDS) if message else False
+    )
+    pure_catalog = (
+        "products" in sections and catalog_focus and not ranking and not expiring_focus
+    )
+    season_ranking_done = False
 
-    # --- Top selling products -------------------------------------------
-    if "products" in sections:
+    # --- Danh sach san pham ----------------------------------------------
+    if pure_catalog:
         try:
-            params: dict[str, Any] = {"Limit": top_limit}
-            if store_id is not None:
-                params["StoreId"] = store_id
-
-            sets = db.call("sp_Dashboard_TopProducts", params)
-            rows = (sets[0] if sets else [])[:top_limit]
-            facts["top_products"] = rows
-            facts["top_limit"] = top_limit
+            rows = get_products(db, store_id=store_id)
+            facts["product_count"] = len(rows)
             lines = [
-                f"Bảng xếp hạng {_num(len(rows))} sản phẩm bán chạy nhất {scope} "
-                "(xếp theo tổng số lượng bán ra trên toàn bộ dữ liệu bán hàng):"
+                f"Tổng số sản phẩm đang kinh doanh {scope}: {_num(len(rows))} sản phẩm."
+            ]
+            for row in rows[:20]:
+                lines.append(
+                    f"- {_text(row.get('product_name'))} ({_text(row.get('product_code'))}), "
+                    f"nhóm {_text(row.get('category_name'), 'chưa phân nhóm')}, "
+                    f"đơn vị {_text(row.get('unit'), 'sản phẩm')}, "
+                    f"giá bán {_money(row.get('selling_price'))}, "
+                    f"giá vốn {_money(row.get('unit_cost'))}."
+                )
+            if len(rows) > 20:
+                lines.append(
+                    f"(Chỉ liệt kê 20/{_num(len(rows))} sản phẩm đầu tiên trong dữ liệu.)"
+                )
+            blocks.append("DANH SÁCH SẢN PHẨM:\n" + "\n".join(lines))
+        except Exception:
+            pass
+
+    # --- Xep hang ban chay / ban it theo mua (so lieu ban that) -----------
+    if ranking and season_code and not expiring_focus:
+        try:
+            rows = get_top_selling_by_season(
+                db, season_code, store_id=store_id, limit=top_limit, least=least
+            )
+            season_label = SEASON_VN.get(season_code, season_code)
+            title = (
+                f"Top {len(rows)} sản phẩm "
+                f"{'bán ít nhất' if least else 'bán chạy nhất'} "
+                f"vào mùa {season_label} {scope}"
+            )
+            facts["top_products"] = rows
+            facts["ranking_title"] = title
+            months = ", ".join(
+                f"tháng {m}" for m in seasonal.SEASON_MONTHS.get(season_code, [])
+            )
+            lines = [
+                f"Bảng xếp hạng {title} — tính từ doanh số thật các {months} "
+                "qua nhiều năm (đơn hoàn thành, loại bán hàng):"
             ]
             for index, row in enumerate(rows, start=1):
                 lines.append(
-                    f"{index}. {_text(row.get('product_name'))}: "
-                    f"{_num(row.get('total_quantity'))} "
-                    f"{_text(row.get('unit'), 'sản phẩm')} bán ra, "
-                    f"doanh thu {_money(row.get('total_revenue'))}."
+                    f"{index}. {row['product_name']} — "
+                    f"{_num(row['total_quantity'])} {row['unit']} bán ra, "
+                    f"doanh thu {_money(row['total_revenue'])}."
                 )
             if rows:
                 lines.append(
-                    f"Danh sách trên là ĐẦY ĐỦ {_num(len(rows))} mục. Hãy nêu đủ "
-                    "từng mục theo đúng thứ tự này, không bỏ mục nào."
+                    f"Danh sách này ĐẦY ĐỦ {len(rows)} mục. Hãy nêu đủ từng mục "
+                    "theo đúng thứ tự, không bỏ mục nào."
+                )
+            blocks.append("XẾP HẠNG BÁN HÀNG THEO MÙA (SỐ LIỆU THẬT):\n" + "\n".join(lines))
+            season_ranking_done = True
+        except Exception:
+            pass
+
+    # --- Top san pham ban chay / ban it (toan bo du lieu) ----------------
+    if ranking and not expiring_focus and not season_ranking_done:
+        try:
+            rows = get_top_selling(db, store_id=store_id, limit=top_limit, least=least)
+            title = (
+                f"Top {len(rows)} sản phẩm "
+                f"{'bán ít nhất' if least else 'bán chạy nhất'} {scope}"
+            )
+            facts["top_products"] = rows
+            facts["ranking_title"] = title
+            lines = [
+                f"Bảng xếp hạng {title} — xếp theo tổng số lượng bán ra trên toàn bộ "
+                "dữ liệu bán hàng (đơn hoàn thành, loại bán hàng):"
+            ]
+            for index, row in enumerate(rows, start=1):
+                lines.append(
+                    f"{index}. {row['product_name']} — "
+                    f"{_num(row['total_quantity'])} {row['unit']} bán ra, "
+                    f"doanh thu {_money(row['total_revenue'])}."
+                )
+            if rows:
+                lines.append(
+                    f"Danh sách này ĐẦY ĐỦ {len(rows)} mục. Hãy nêu đủ từng mục "
+                    "theo đúng thứ tự, không bỏ mục nào."
                 )
             blocks.append("TOP SẢN PHẨM BÁN CHẠY:\n" + "\n".join(lines))
         except Exception:
             pass
 
-    # --- Inventory -----------------------------------------------------
-    if "inventory" in sections:
+    # --- San pham sap het han / da het han --------------------------------
+    if ("expiring_by_store" in sections or expiring_focus) and "alerts" not in sections:
         try:
-            params: dict[str, Any] = {
-                "InStockOnly": 1, "Page": 1, "PageSize": 15
-            }
-            if store_id is not None:
-                params["StoreId"] = store_id
+            data = get_expiring_by_store(
+                db,
+                store_id=store_id,
+                days=days_window,
+                limit=top_limit,
+                expired_only=expired_focus,
+            )
+            products = data["products"]
+            facts["expiring_products"] = products
+            facts["expiring_lots"] = data["total_lots"]
+            facts["expiring_days"] = days_window
+            if expired_focus:
+                header = (
+                    f"Số lô hàng đã hết hạn (quá hạn trước hôm nay) {scope}: "
+                    f"{_num(data['total_lots'])} lô, thuộc {_num(data['total_products'])} sản phẩm."
+                )
+                list_heading = (
+                    f"Top {len(products)} sản phẩm đã hết hạn còn tồn nhiều nhất {scope} "
+                    "(xếp theo tổng số lượng trong các lô đã hết hạn):"
+                )
+                block_title = "SẢN PHẨM ĐÃ HẾT HẠN"
+            else:
+                header = (
+                    f"Số lô hàng sắp hết hạn trong {days_window} ngày tới {scope}: "
+                    f"{_num(data['total_lots'])} lô, thuộc {_num(data['total_products'])} sản phẩm."
+                )
+                list_heading = (
+                    f"Top {len(products)} sản phẩm sắp hết hạn nhiều nhất {scope} "
+                    "(xếp theo tổng số lượng còn tồn trong các lô sắp hết hạn):"
+                )
+                block_title = "SẢN PHẨM SẮP HẾT HẠN"
+            lines = [header]
+            if products:
+                lines.append(list_heading)
+                for index, item in enumerate(products, start=1):
+                    expiry = _expiry_phrase(
+                        item.get("earliest_days_left"), item.get("earliest_expiry")
+                    )
+                    lines.append(
+                        f"{index}. {item['product_name']} — "
+                        f"{_num(item['total_quantity'])} {item['unit']}, "
+                        f"{item['lot_count']} lô, sớm nhất {expiry}."
+                    )
+                lines.append(
+                    f"Danh sách này ĐẦY ĐỦ {len(products)} mục. Hãy nêu đủ từng mục "
+                    "theo đúng thứ tự, không bỏ mục nào."
+                )
+            blocks.append(block_title + ":\n" + "\n".join(lines))
+        except Exception:
+            pass
 
-            sets = db.call("sp_Inventory_List", params)
-            total_lots = int(sets[0][0]["total"]) if sets and sets[0] else 0
-            rows = sets[1] if len(sets) > 1 else []
-            facts["total_lots"] = total_lots
+    # --- Ton kho -----------------------------------------------------------
+    if "inventory" in sections and not ranking and not expiring_focus and "alerts" not in sections:
+        try:
+            data = get_inventory(db, store_id=store_id, limit=10)
+            facts["total_lots"] = data["total"]
             facts["scope"] = scope
-            lines = [f"Tổng số lô hàng còn tồn {scope}: {_num(total_lots)} lô."]
-            for row in rows[:10]:
+            lines = [f"Tổng số lô hàng còn tồn {scope}: {_num(data['total'])} lô."]
+            for row in data["lots"][:8]:
                 lines.append(
                     f"- Sản phẩm {_text(row.get('product_name'))} tại "
-                    f"{_text(row.get('store_name'))}: còn {_num(row.get('quantity'))} sản phẩm, "
-                    f"{_expiry_phrase(row.get('days_to_expiry'), row.get('expiry_date'))}."
+                    f"{_text(row.get('store_name'))}: còn {_num(row.get('quantity'))} "
+                    f"sản phẩm, {_expiry_phrase(row.get('days_to_expiry'), row.get('expiry_date'))}."
                 )
             blocks.append("TỒN KHO:\n" + "\n".join(lines))
         except Exception:
             pass
 
-    # --- Expiring batches ----------------------------------------------
-    if "inventory" in sections or "alerts" in sections:
+    # --- Canh bao ----------------------------------------------------------
+    if "alerts" in sections and not ranking:
         try:
-            params = {"Days": days_window, "IncludeExpired": 0}
+            alert_type = _detect_alert_type(message) if message else None
+            severity = _detect_severity(message) if message else None
+            data = get_alerts(
+                db,
+                store_id=store_id,
+                severity=severity,
+                alert_type=alert_type,
+                limit=8,
+            )
+            facts["open_alerts"] = data["total"]
+
+            summary_params: dict[str, Any] = {}
             if store_id is not None:
-                params["StoreId"] = store_id
+                summary_params["StoreId"] = store_id
+            summary_sets = db.call("sp_Dashboard_AlertsSummary", summary_params)
+            totals = (summary_sets[0][0] if summary_sets and summary_sets[0] else {}) or {}
+            type_rows = summary_sets[1] if len(summary_sets) > 1 else []
+            severity_rows = summary_sets[2] if len(summary_sets) > 2 else []
 
-            rows = db.call("sp_Inventory_ListExpiring", params) or []
-            facts["expiring_lots"] = len(rows)
-            facts["expiring_days"] = days_window
-            lines = [f"Số lô hàng sắp hết hạn trong {days_window} ngày tới {scope}: {_num(len(rows))} lô."]
-            for row in rows[:8]:
+            lines = [
+                f"Tổng cảnh báo {scope}: {_num(totals.get('total'))} cảnh báo "
+                f"(chưa đọc {_num(totals.get('unread'))}, chưa xử lý "
+                f"{_num(totals.get('unresolved'))}, nghiêm trọng chưa đọc "
+                f"{_num(totals.get('critical_unread'))})."
+            ]
+            if type_rows:
                 lines.append(
-                    f"- {_text(row.get('product_name'))} tại {_text(row.get('store_name'))}: "
-                    f"còn {_num(row.get('quantity'))} sản phẩm, "
-                    f"{_expiry_phrase(row.get('days_left'), row.get('expiry_date'))}."
+                    "Theo loại: "
+                    + ", ".join(
+                        f"{ALERT_TYPE_LABELS.get(row.get('alert_type'), _text(row.get('alert_type')))} "
+                        f"{_num(row.get('total'))} (chưa xử lý {_num(row.get('unresolved'))})"
+                        for row in type_rows
+                    )
+                    + "."
                 )
-            blocks.append("HÀNG SẮP HẾT HẠN:\n" + "\n".join(lines))
-        except Exception:
-            pass
-
-    # --- Unresolved alerts ---------------------------------------------
-    if "alerts" in sections:
-        try:
-            sets = db.call("sp_Alerts_List", {"IsResolved": 0, "Page": 1, "PageSize": 20})
-            total_alerts = int(sets[0][0]["total"]) if sets and sets[0] else 0
-            rows = sets[1] if len(sets) > 1 else []
-            facts["open_alerts"] = total_alerts
-            lines = [f"Số cảnh báo chưa xử lý: {_num(total_alerts)}."]
-            for row in rows[:6]:
-                product = _text(row.get("product_name"))
-                store = _text(row.get("store_name"))
-                title = _text(row.get("title"))
-                message = _text(row.get("message"), fallback="")
+            if severity_rows:
                 lines.append(
-                    f"- Cảnh báo mức độ {_text(row.get('severity'))}: {title} "
-                    f"({product} tại {store}). {message}".strip()
+                    "Theo mức độ: "
+                    + ", ".join(
+                        f"{SEVERITY_LABELS.get(row.get('severity'), _text(row.get('severity')))} "
+                        f"{_num(row.get('total'))}"
+                        for row in severity_rows
+                    )
+                    + "."
+                )
+            filter_desc = []
+            if alert_type:
+                filter_desc.append(ALERT_TYPE_LABELS.get(alert_type, alert_type))
+            if severity:
+                filter_desc.append(f"mức độ {SEVERITY_LABELS.get(severity, severity)}")
+            filter_text = f" ({', '.join(filter_desc)})" if filter_desc else ""
+            lines.append(
+                f"Số cảnh báo chưa xử lý{filter_text} {scope}: {_num(data['total'])}."
+            )
+            for row in data["alerts"][:6]:
+                lines.append(
+                    f"- [{SEVERITY_LABELS.get(row.get('severity'), _text(row.get('severity')))}] "
+                    f"{ALERT_TYPE_LABELS.get(row.get('alert_type'), _text(row.get('alert_type')))} — "
+                    f"{_text(row.get('product_name'))} tại {_text(row.get('store_name'))}: "
+                    f"còn {_num(row.get('current_stock'))} sản phẩm, "
+                    f"{_expiry_phrase(row.get('days_left'), row.get('expiry_date'))}."
                 )
             blocks.append("CẢNH BÁO CHƯA XỬ LÝ:\n" + "\n".join(lines))
         except Exception:
             pass
 
-    # --- Recent orders ---------------------------------------------------
-    if "orders" in sections:
+    # --- Don hang ----------------------------------------------------------
+    if "orders" in sections and not ranking:
         try:
-            sets = db.call("sp_Orders_List", {"Page": 1, "PageSize": 6})
-            total_orders = int(sets[0][0]["total"]) if sets and sets[0] else 0
-            rows = sets[1] if len(sets) > 1 else []
-            facts["total_orders"] = total_orders
-            lines = [f"Tổng số đơn hàng trong hệ thống: {_num(total_orders)} đơn."]
-            for row in rows[:5]:
+            status_filter = _detect_order_status(message) if message else None
+            order_type = (
+                "purchase"
+                if _match(message, ("đơn nhập", "purchase"))
+                else None
+            )
+            data = get_orders(
+                db,
+                store_id=store_id,
+                status=status_filter,
+                limit=8,
+                order_type=order_type,
+            )
+            facts["total_orders"] = data["total"]
+            desc_parts = []
+            if order_type:
+                desc_parts.append(f"loại {ORDER_TYPE_LABELS.get(order_type, order_type)}")
+            if status_filter:
+                desc_parts.append(
+                    f"trạng thái {ORDER_STATUS_LABELS.get(status_filter, status_filter)}"
+                )
+            desc = f" ({', '.join(desc_parts)})" if desc_parts else ""
+            lines = [
+                f"Tổng số đơn hàng{desc} {scope}: {_num(data['total'])} đơn."
+            ]
+            for row in data["orders"][:6]:
                 lines.append(
                     f"- Đơn {_text(row.get('order_code'))} tại {_text(row.get('store_name'))}: "
-                    f"loại {_text(row.get('order_type'))}, trạng thái {_text(row.get('status'))}, "
-                    f"tổng tiền {_money(row.get('total_amount'))}, ngày {_text(row.get('order_date'))}."
+                    f"loại {ORDER_TYPE_LABELS.get(row.get('order_type'), _text(row.get('order_type')))}, "
+                    f"trạng thái {ORDER_STATUS_LABELS.get(row.get('status'), _text(row.get('status')))}, "
+                    f"tổng tiền {_money(row.get('total_amount'))}, "
+                    f"số lượng {_num(row.get('total_quantity'))}, "
+                    f"ngày {str(row.get('order_date'))[:19]}."
                 )
-            blocks.append("ĐƠN HÀNG GẦN NHẤT:\n" + "\n".join(lines))
+            blocks.append("ĐƠN HÀNG:\n" + "\n".join(lines))
         except Exception:
             pass
 
-    # --- Latest forecasts ------------------------------------------------
-    if "forecasts" in sections:
+    # --- Du bao nhu cau ----------------------------------------------------
+    if "forecasts" in sections and "seasonal" not in sections:
         try:
-            sets = db.call("sp_Forecasts_Latest", {"Page": 1, "PageSize": 8})
-            rows = sets[1] if len(sets) > 1 else []
-            if rows:
-                facts["forecast_date"] = rows[0].get("forecast_date")
+            data = get_forecasts(db, store_id=store_id, days=days_window, limit=8)
+            if data["items"]:
+                facts["forecast_date"] = data["forecast_date"]
                 lines = [
-                    "Dự báo nhu cầu mới nhất (mô hình "
-                    f"{_text(rows[0].get('model_name'))}):"
+                    f"Dự báo nhu cầu mới nhất (mô hình {data['model']}, "
+                    f"ngày dự báo {data['forecast_date']}, "
+                    f"{_num(data['total_pairs'])} cặp sản phẩm - cửa hàng {scope}):"
                 ]
-                for row in rows[:5]:
+                for row in data["items"]:
                     lines.append(
                         f"- {_text(row.get('product_name'))} tại {_text(row.get('store_name'))}: "
                         f"dự báo {_num(row.get('predicted_quantity'))} sản phẩm, "
@@ -615,43 +1540,155 @@ def _build_context(
         except Exception:
             pass
 
-    # --- Seasonal briefing (cached, see app.services.seasonal) -----------
-    if "seasonal" in sections:
+    # --- San pham nen nhap / han che theo mua vu --------------------------
+    if "seasonal" in sections and not season_ranking_done:
         try:
-            payload = seasonal.get_seasonal(db)
-            brief = seasonal.briefing_text(payload)
-            if brief:
-                facts["seasonal_brief"] = brief
-                blocks.append(
-                    "DỰ BÁO THEO MÙA VỤ (tính từ dữ liệu bán hàng lịch sử, chỉ số "
-                    "1.000 là đúng mức chung):\n" + brief
+            target_season = season_code or seasonal.current_season()
+            data = get_seasonal(db, store_id=store_id, season=target_season)
+            season = data.get("season")
+            if season:
+                label = season.get("season_name") or SEASON_VN.get(target_season, target_season)
+                months = ", ".join(f"tháng {m}" for m in season.get("months", []))
+                imports = season.get("import_items", [])[:6]
+                avoids = season.get("avoid_items", [])[:6]
+                lines = [
+                    f"Dự báo theo mùa {label} ({months}) {scope}, dựa trên dữ liệu "
+                    f"bán hàng {data.get('data_from')} đến {data.get('data_to')}."
+                ]
+                if imports:
+                    lines.append(
+                        "Sản phẩm nên nhập nhiều hơn (chỉ số mùa vụ cao nhất): "
+                        + "; ".join(
+                            f"{item['product_name']} ({item['seasonal_index']:.4f})"
+                            for item in imports
+                        )
+                        + "."
+                    )
+                if avoids:
+                    lines.append(
+                        "Sản phẩm nên hạn chế nhập (chỉ số mùa vụ thấp nhất): "
+                        + "; ".join(
+                            f"{item['product_name']} ({item['seasonal_index']:.4f})"
+                            for item in avoids
+                        )
+                        + "."
+                    )
+                lines.append(
+                    "Chỉ số 1.000 là mức trung bình; trên 1.000 mạnh hơn trung bình, "
+                    "dưới 1.000 yếu hơn. Đây là chỉ số tương đối giữa các sản phẩm trong cùng mùa."
                 )
+                facts["seasonal_brief"] = (
+                    f"Mùa {label}: {len(imports)} mặt hàng nên nhập, "
+                    f"{len(avoids)} mặt hàng nên hạn chế."
+                )
+                blocks.append("DỰ BÁO THEO MÙA VỤ:\n" + "\n".join(lines))
         except Exception:
             pass
 
-    # --- Transfers --------------------------------------------------------
+    # --- Dieu chuyen hang --------------------------------------------------
     if "transfers" in sections:
         try:
-            sets = db.call("sp_Transfer_Summary")
+            status_filter = _detect_transfer_status(message) if message else None
+            data = get_transfers(
+                db, store_id=store_id, status=status_filter, limit=8
+            )
+            summary_sets = db.call("sp_Transfer_Summary")
             counts = {
                 row.get("status"): int(row.get("total") or 0)
-                for row in (sets[0] if sets else [])
+                for row in (summary_sets[0] if summary_sets else [])
             }
-            totals = (sets[1][0] if len(sets) > 1 and sets[1] else {}) or {}
+            totals = (
+                summary_sets[1][0]
+                if len(summary_sets) > 1 and summary_sets[1]
+                else {}
+            ) or {}
             facts["transfers_total"] = int(totals.get("total") or 0)
             lines = [
                 f"Tổng số yêu cầu điều chuyển hàng: {_num(totals.get('total'))}.",
-                "Số lượng hàng đang trên đường: "
+                "Số lượng theo trạng thái: "
+                + ", ".join(
+                    f"{label}: {_num(counts.get(code, 0))}"
+                    for code, label in TRANSFER_STATUS_LABELS.items()
+                )
+                + ".",
+                f"Số lượng hàng đang trên đường: "
                 f"{_num(totals.get('in_transit_quantity'))} sản phẩm.",
             ]
-            detail = ", ".join(
-                f"{label}: {counts.get(code, 0)}"
-                for code, label in TRANSFER_STATUS_LABELS.items()
-                if counts.get(code)
-            )
-            if detail:
-                lines.append("Chi tiết theo trạng thái: " + detail + ".")
+            if data["transfers"]:
+                lines.append(
+                    f"Danh sách yêu cầu điều chuyển {scope}: "
+                    f"tổng {_num(data['total'])} yêu cầu."
+                )
+                for row in data["transfers"]:
+                    lines.append(
+                        f"- {_text(row.get('transfer_code'))}: "
+                        f"{_text(row.get('product_name'))} "
+                        f"{_num(row.get('quantity'))} {_text(row.get('unit'), 'sản phẩm')}, "
+                        f"từ {_text(row.get('from_store_name'))} đến {_text(row.get('to_store_name'))}, "
+                        f"trạng thái {TRANSFER_STATUS_LABELS.get(row.get('status'), _text(row.get('status')))}, "
+                        f"ưu tiên {_text(row.get('priority'))}, "
+                        f"ngày yêu cầu {str(row.get('requested_at'))[:10]}."
+                    )
+            else:
+                lines.append(f"Không có yêu cầu điều chuyển nào {scope}.")
             blocks.append("ĐIỀU CHUYỂN HÀNG:\n" + "\n".join(lines))
+        except Exception:
+            pass
+
+    # --- Danh sach cua hang ------------------------------------------------
+    if "stores" in sections and message and _match(message, STORE_LIST_KEYWORDS):
+        try:
+            rows = get_stores(db)
+            active = [row for row in rows if row.get("is_active")]
+            lines = [
+                f"Hệ thống có {_num(len(active))} cửa hàng đang hoạt động "
+                f"trên tổng {_num(len(rows))} cửa hàng:"
+            ]
+            for index, row in enumerate(rows, start=1):
+                lines.append(
+                    f"{index}. {_text(row.get('store_name'))} "
+                    f"({_text(row.get('store_code'))}) — {_text(row.get('address'))}, "
+                    f"loại hình {_text(row.get('store_type'))}, "
+                    f"SĐT {_text(row.get('phone'))}."
+                )
+            blocks.append("DANH SÁCH CỬA HÀNG:\n" + "\n".join(lines))
+        except Exception:
+            pass
+
+    # --- Bang dieu khien ---------------------------------------------------
+    if "dashboard" in sections:
+        try:
+            dash = get_dashboard(db, store_id=store_id)
+            overview = dash["overview"]
+            summary = dash["alert_summary"]
+            lines = [
+                f"Tổng quan {scope}: doanh thu {_money(overview.get('total_revenue'))}, "
+                f"{_num(overview.get('total_orders'))} đơn hàng, "
+                f"{_num(overview.get('total_products'))} sản phẩm, "
+                f"{_num(overview.get('total_stores'))} cửa hàng, "
+                f"giá trị tồn kho {_money(overview.get('total_inventory_value'))}, "
+                f"{_num(overview.get('total_alerts_unread'))} cảnh báo chưa đọc."
+            ]
+            if dash["months"]:
+                lines.append(
+                    "Doanh thu các tháng gần nhất: "
+                    + "; ".join(
+                        f"{str(row.get('period_start'))[:7]}: {_money(row.get('revenue'))}"
+                        for row in dash["months"]
+                    )
+                    + "."
+                )
+            lines.append(
+                f"Cảnh báo {scope}: tổng {_num(summary.get('total'))}, "
+                f"chưa đọc {_num(summary.get('unread'))}, "
+                f"chưa xử lý {_num(summary.get('unresolved'))}, "
+                f"nghiêm trọng chưa đọc {_num(summary.get('critical_unread'))}."
+            )
+            lines.append(
+                f"Số lô sắp hết hạn trong 30 ngày tới {scope}: "
+                f"{_num(dash['expiring_lots'])} lô."
+            )
+            blocks.append("BẢNG ĐIỀU KHIỂN:\n" + "\n".join(lines))
         except Exception:
             pass
 
@@ -688,13 +1725,25 @@ def _fallback_answer(facts: dict[str, Any], offline: bool = True) -> str:
     if facts.get("open_alerts"):
         parts.append(f"Đang có {_num(facts['open_alerts'])} cảnh báo chưa xử lý.")
     if facts.get("top_products"):
-        lines = ["Bảng xếp hạng sản phẩm bán chạy:"]
+        title = facts.get("ranking_title") or "Bảng xếp hạng sản phẩm bán chạy"
+        lines = [f"{title}:"]
         for index, row in enumerate(facts["top_products"], start=1):
             lines.append(
-                f"{index}. {_text(row.get('product_name'))} — "
+                f"{index}. {row.get('product_name')} — "
                 f"{_num(row.get('total_quantity'))} "
-                f"{_text(row.get('unit'), 'sản phẩm')} bán ra, "
+                f"{row.get('unit') or 'sản phẩm'} bán ra, "
                 f"doanh thu {_money(row.get('total_revenue'))}"
+            )
+        parts.append("\n".join(lines))
+    if facts.get("expiring_products"):
+        lines = [
+            f"Sản phẩm sắp hết hạn trong {facts.get('expiring_days', 30)} ngày tới:"
+        ]
+        for index, item in enumerate(facts["expiring_products"], start=1):
+            lines.append(
+                f"{index}. {item.get('product_name')} — "
+                f"{_num(item.get('total_quantity'))} "
+                f"{item.get('unit') or 'sản phẩm'}, {item.get('lot_count')} lô"
             )
         parts.append("\n".join(lines))
     if facts.get("transfers_total"):
@@ -703,7 +1752,7 @@ def _fallback_answer(facts: dict[str, Any], offline: bool = True) -> str:
         )
     if facts.get("seasonal_brief"):
         parts.append("Về mùa vụ, tôi đã tổng hợp được danh sách mặt hàng nên nhập và nên hạn chế.")
-    if facts.get("top_products"):
+    if facts.get("top_products") or facts.get("expiring_products"):
         # Danh sach xep hang giu nguyen tung dong, khong ghep thanh doan van
         # va khong them cau moi xem chi tiet (tranh lan man).
         return "\n\n".join(parts)

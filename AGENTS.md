@@ -664,6 +664,34 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
       stress nội dung cao 1600 px → hộp chặn ở `100vh-32px`, top 16 px, cuộn trong hộp, vẫn
       căn giữa; Escape đóng modal; console 0 error.
 
+34. **Mở rộng Chatbot AI trả lời đủ 11 khối nghiệp vụ (20/12/2026):**
+    - `backend/app/routers/chat_router.py`: mở rộng `TYPO_MAP`, thay `SECTION_KEYWORDS` đủ
+      11 khối (`products`, `inventory`, `expiring_by_store`, `top_selling`, `orders`,
+      `forecasts`, `seasonal`, `alerts`, `transfers`, `stores`, `dashboard`) và thêm mở rộng
+      `RANK_KEYWORDS`/`NON_SELLING_TOPICS`/`CATALOG_KEYWORDS`/`STORE_LIST_KEYWORDS`/
+      `ALERT_TOPICS`/`EXPIRING_FOCUS_KEYWORDS`/`EXPIRED_FOCUS_KEYWORDS`.
+    - Thêm bộ hàm `get_products`, `get_inventory`, `get_top_selling`, `get_top_selling_by_season`,
+      `get_expiring_by_store`, `get_orders`, `get_forecasts`, `get_seasonal`, `get_alerts`,
+      `get_transfers`, `get_stores`, `get_dashboard` — tất cả đọc qua Stored Procedure hiện có
+      (không thêm procedure/schema). `_build_context` chỉ nạp khối liên quan câu hỏi, bọc
+      từng khối try/except, trả kèm `facts` cho `_fallback_answer`.
+    - **Xếp hạng bán chạy/bán ít theo mùa tính từ doanh số thật:** gọi `sp_Reports_Sales`
+      (`GroupBy='product'`, `Limit=100`) cho từng khoảng tháng của mùa qua các năm (Xuân
+      2–4, Hạ 5–7, Thu 8–10, Đông 11–1; cache RAM 300 giây theo `(season, store_id)`), cộng dồn
+      `quantity`/`revenue` theo `product_code`, map tên/đơn vị qua `sp_Products_List`. Chỉ số
+      mùa vụ (`sp_Forecasts_Seasonal`) chỉ dùng khi hỏi "nên nhập gì theo mùa".
+    - Câu hỏi nêu "một cửa hàng bất kì"/không nêu cửa hàng → trả lời phạm vi "trên toàn hệ
+      thống"; nhận diện đúng tên cửa hàng không dấu ("Hai Ba Trưng" → CH05). Câu hỏi mơ hồ
+      được trả lời rõ phạm vi; dữ liệu bằng 0 (vd 0 đơn chờ xử lý) trả lời "0", không nói thiếu.
+    - Kiểm chứng `POST /api/v1/chat` (owner) 4 câu bắt buộc: (1) "top 5 sản phẩm bán chạy của
+      1 cửa hàng bất kì" → Ca phe sua dinh huong 1.533.141 hộp / 39,86 tỷ đ…; (2) "top 5 sản
+      phẩm bán chạy vào mùa đông" → Keo mut 297.068 gói…; (3) "top 5 sản phẩm sắp hết hạn của
+      1 cửa hàng bất kì" → 311 lô/30 SP, top Sirap dau 3.488 chai (12 lô)…; (4) "top sản phẩm
+      bán ít của cửa hàng tiện lợi Hai Ba Trưng vào mùa đông" → Buoi Long An 4.614 kg… tại
+      CH05. Kiểm thêm: tồn kho, cảnh báo Q.3, đơn chờ xử lý (0 đơn), đơn đã hủy (1 đơn),
+      danh sách 10 cửa hàng, dashboard, mùa đông nên nhập gì, dự báo 30 ngày, điều chuyển,
+      "sản phẩm nào đã hết hạn" (614 lô). Không sửa frontend/DB.
+
 ## Rules (BẮT BUỘC TUÂN THỦ)
 
 - KHÔNG dùng PHP, ASP.NET, hay bất kỳ framework nào ngoài danh sách trên.
