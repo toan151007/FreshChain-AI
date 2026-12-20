@@ -239,8 +239,10 @@ export default function DashboardPage() {
       tone: 'amber',
     },
     {
-      label: 'Cảnh báo chưa đọc',
-      value: formatNumber(overview?.total_alerts_unread ?? 0),
+      /* Total alerts in scope, not just unread ones. Kept as a formatted
+         string so KpiCard renders a count instead of a currency amount. */
+      label: 'Tổng cảnh báo',
+      value: formatNumber(alertSummary?.total ?? 0),
       hint: `${formatNumber(alertSummary?.critical_unread ?? 0)} cảnh báo nghiêm trọng`,
       icon: 'alerts',
       tone: 'rose',

@@ -284,6 +284,13 @@ ngoài dự báo nhu cầu còn có **điều chuyển hàng giữa cửa hàng*
     - Đổi cửa hàng ở trang Mặt hàng bán chạy phải `setDate(null)` để API tự chọn ngày bán
       gần nhất **của cửa hàng đó**; giữ ngày của toàn chuỗi có thể rơi đúng ngày chi nhánh
       không có đơn.
+    - **Cập nhật 20/12/2026 — thẻ KPI cảnh báo:** đổi nhãn "Cảnh báo chưa đọc" thành
+      **"Tổng cảnh báo"**, số liệu lấy `alertSummary.total` từ `/dashboard/alerts-summary`
+      (tổng cảnh báo hiện có, không phải `overview.total_alerts_unread`), giữ nguyên dòng
+      phụ `alertSummary.critical_unread` → "578 cảnh báo nghiêm trọng". Vẫn truyền chuỗi đã
+      `formatNumber` để `KpiCard` không áp `formatCurrency`. Đo thật toàn chuỗi: 899 cảnh
+      báo / 578 nghiêm trọng (trước đây 895 chưa đọc); lọc `store_id=1`: 117 / 63. Các thẻ
+      KPI khác không đổi.
 
 23. **Bộ lọc Cửa hàng cho Dự báo + component dùng chung (06/12/2026):** hoàn tất việc
     đồng bộ bộ lọc cho **toàn bộ** trang phân tích. Không đổi cấu trúc bảng — migration
@@ -1737,6 +1744,12 @@ Chương 2 là cơ sở lý thuyết, trình bày cả 5 mô hình, chỉ **kỳ
       `size="avatar"` (`max-w-[480px]`). Logic upload không đổi. Kiểm chứng 1366×768 và
       1920×1080 (iframe) + stress nội dung 1600 px: căn giữa, tiêu đề/vùng kéo thả/2 nút hiển
       thị đủ, cuộn trong hộp, Escape đóng, console 0 error; lint 0 error, build PASS.
+- [x] **ĐỔI NHÃN THẺ KPI CẢNH BÁO TRÊN DASHBOARD (20/12/2026)**: `DashboardPage.jsx` đổi
+      "Cảnh báo chưa đọc" → **"Tổng cảnh báo"**, giá trị lấy `alertSummary.total` (tổng cảnh
+      báo từ `/dashboard/alerts-summary`) thay cho `overview.total_alerts_unread`; dòng phụ
+      vẫn `${critical_unread} cảnh báo nghiêm trọng`. Không sửa backend/CSDL; 3 thẻ KPI khác
+      giữ nguyên. Kiểm chứng trình duyệt: 899 / 578 cảnh báo nghiêm trọng, console 0 error;
+      API `store_id=1` → 117 / 63; lint 0 error, build PASS (1.017,16 kB).
 - [ ] T2: README con cho từng thư mục
 - [ ] Tích hợp AI Model
 
